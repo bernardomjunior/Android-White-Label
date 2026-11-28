@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Android(White Label"
+rootProject.name = "Android White Label"
 include(":app")
