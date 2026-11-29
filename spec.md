@@ -84,7 +84,8 @@ core/network/
     androidMain/kotlin/                  OkHttp engine binding
     jvmMain/kotlin/                      OkHttp engine binding
     commonTest/kotlin/                   Unit tests (run on JVM and Android host)
-build/generated/mockResources/files/mocks/   Generated at build time only when useMockNetwork=true
+  build/generated/mockResources/files/mocks/   Generated at build time (used only when useMockNetwork=true)
+build-logic/                             Included Gradle build: plugin whitelabel.mock-resources (index + copy), with tests
 ```
 
 ### 3.4 Public contract (package `network`, `commonMain`)
@@ -246,8 +247,10 @@ internal interface MockFileSource {
 | `response.body` | no | Inline JSON value or string. |
 | `response.bodyFile` | no | Path, relative to this mock file's folder, to a `*.body.json` file under `mocks/` for large payloads. Mutually exclusive with `body`. |
 | `response.delayMillis` | no | Simulated latency. |
-| `scenario` | no | Stateful sequences (first call 401, next call 200). |
-| `failure` | no | Simulates transport failures instead of a response: `timeout`, `no-connection`, `malformed-response`. |
+| `scenario` | no | Stateful sequences (first call 401, next call 200). Every scenario starts in state `Started`. A mock with `requiredState` matches only in that state; after a mock answers, its `newState` (if any) becomes the scenario's state. `name` is required when a state is set. |
+| `failure` | no | Simulates transport failures instead of a response: `timeout` (`Failure.Timeout`), `no-connection` (`Failure.Generic`), `malformed-response` (invalid JSON body, so `Failure.Serialization` for typed calls). `response` may be omitted when `failure` is set. |
+
+Other rules: unknown keys are rejected (catches typos). Without a `Content-Type` response header, string bodies are sent as `text/plain` and JSON bodies or `bodyFile` as `application/json`. `delayMillis` also applies before a simulated failure.
 | `enabled` | no | `false` skips the file. Default `true`. |
 
 Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) in `response.body` are a phase 2 feature.
@@ -256,7 +259,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 
 1. Load and validate all files once (lazily on first request) and cache them in memory.
 2. A request matches when method, URL, and every declared header, query param and body rule match.
-3. If several mocks match, the most specific wins (exact > template > prefix > regex; more constraints > fewer). A tie is a configuration error reported with both file names.
+3. If several mocks match, the most specific wins (exact > template > prefix > regex; more constraints > fewer). A tie is a configuration error reported with both file names (the call returns `NetworkResult.Failure.Generic`).
 4. If none match, return `NetworkResult.Failure.Generic` with a message like "No mock found for GET /x" and log the request.
 5. Invalid files never crash the app: they are skipped and logged with path and reason. A strict mode (for tests / CI) makes them throw.
 
@@ -297,7 +300,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 
 Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal command at a time; files are created with the Write/Edit tools.
 
-Status: steps 1 to 5 are **done**; step 6 is next.
+Status: steps 1 to 7 are **done**; step 8 is next.
 
 1. **Clean the baseline and add all dependencies up front** (done)
    - Remove `appcompat`, `material`, `espresso`, `core-ktx` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`. The XML themes were reduced to a bare platform theme (all styling comes from the Compose theme).
@@ -317,13 +320,14 @@ Status: steps 1 to 5 are **done**; step 6 is next.
 4. **Contract** (done): the public types from 3.4 in `:core:network` with KDoc and tests.
 5. **Shared implementation** (done): `KtorNetworkClient`, `HttpClientFactory`, error mapping, `networkModule`. Unit tests with a Ktor `MockEngine` (success, URL and header building, bodies, interceptors, HTTP / serialization / timeout / network failures, cancellation, Koin resolution).
 6. **Live engine** (done): `internal expect val platformEngineModule` with `actual`s in `androidMain` and `jvmMain` (both `OkHttp.create()`, closed when Koin closes), and the public `liveNetworkEngineModule` in `commonMain` that includes it. Tests check it binds a real (non-mock) engine and that `networkModule` resolves with it, on JVM and Android host.
-7. **Mock implementation**, each with tests:
-   1. `MockDefinition` + `MockParser`.
+7. **Mock implementation** (done), each with tests:
+   1. `MockDefinition` + `MockParser` (plus `MockPaths` for `bodyFile` resolution).
    2. `MockMatcher`.
    3. `ScenarioStateStore`.
    4. `MockRepository` + `MockFileSource` (in-memory fake for tests, `ResourceMockFileSource` for production).
-   5. Gradle logic (only active when `useMockNetwork=true`) that recursively copies `mocks/` (all subfolders, any depth) to `build/generated/mockResources/files/mocks/`, generates `index.json`, and registers that directory with `compose.resources { customDirectory(...) }`, plus its test.
-   6. `MockEngineFactory` and `mockNetworkEngineModule`.
+   5. Gradle logic in the `build-logic` included build (plugin `whitelabel.mock-resources`): the `generateMockResources` task recursively copies `mocks/` (all subfolders, any depth) to `build/generated/mockResources/files/mocks/` and generates `index.json`; `core/network/build.gradle.kts` registers that directory with `compose.resources { customDirectory(...) }` only when `useMockNetwork=true`. Tested by `MockResourcesTest` (`:build-logic:test`). The plugin also clears the output of the Compose Android asset copy before each run, because that task keeps files from earlier runs (without this, mock files from a mock build stayed in the next live AAR).
+   6. `MockEngineFactory` and `mockNetworkEngineModule`. Tested end to end through `KtorNetworkClient` with an in-memory file source.
+   - Checked: a `USE_MOCK_NETWORK=true` build packages `files/mocks/index.json` in the JVM resources and the AAR assets; the next default build packages neither.
 8. **Sample mocks**: a few files under `core/network/mocks/` (success, 404, scenario, timeout), organized in nested folders (at least three levels deep, one with a `*.body.json` file) to prove recursive discovery.
 9. **Shared startup in `:shared`**: `initKoin(useMockNetwork)` (loads `networkModule` and the chosen engine module), a placeholder `NetworkConfig` until the brand layer exists, and the root `App()` composable.
 10. **Wire both entry points**:
@@ -355,7 +359,7 @@ Common commands are stored in the root `Makefile` (it picks `gradlew.bat` on Win
 |---|---|
 | `make run desktop` | Runs the Desktop app (`:desktopApp:run`) |
 | `make run android` | Installs the debug app (`:app:installDebug`) and launches `MainActivity` with `adb` on a connected device or emulator |
-| `make test` | Runs `jvmTest` and `testAndroidHostTest` in all modules |
+| `make test` | Runs `jvmTest` and `testAndroidHostTest` in all modules, plus the `build-logic` tests (`:build-logic:test`) |
 
 `make run android` reads `ADB`, `APP_ID` and `MAIN_ACTIVITY` variables (defaults: `adb`, the current application ID, `.MainActivity`); override them on the command line when the brand changes.
 
@@ -363,6 +367,9 @@ Common commands are stored in the root `Makefile` (it picks `gradlew.bat` on Win
 
 - **Logging:** modules log through the `AppLogger` interface (`:core:common`), never directly through Kermit, so the logging library lives in one class.
 - **Response decoding:** done in `KtorNetworkClient` from the response text, not with the Ktor `ContentNegotiation` plugin, so any `KType` can be requested.
+- **Build logic:** custom Gradle code lives in the `build-logic` included build (`pluginManagement { includeBuild("build-logic") }`) as plain Kotlin with unit tests, not inline in module build scripts. The release guard and `verifyNoMockFiles` (step 10) go there too.
+- **Compose resources in `:core:network`:** the module applies the Compose plugins only to read packaged mock files (`Res.readBytes`). The `Res` class is internal (`publicResClass = false`, package `...core.network.mock.resources`) and always generated (`generateResClass = always`) so the mock code compiles in both modes. `ktor-client-mock` is a main (not test) dependency because the mock engine is production code of this module.
+- **Mock parsing is strict:** unknown keys are errors, so a typo such as `statuscode` is reported instead of silently ignored.
 - **Mock discovery:** the `mocks/` folder is all a developer touches. The `index.json` needed at runtime (Compose resources cannot list folders) is generated at build time from the folder contents and is never written or edited by hand, never committed, and only exists in the build directory.
 
 ## 8. Open questions

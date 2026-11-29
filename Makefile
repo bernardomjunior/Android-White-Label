@@ -38,4 +38,4 @@ desktop android:
 	@$(if $(filter run,$(MAKECMDGOALS)),:,echo "Usage: make run $@"; exit 1)
 
 test:
-	$(GRADLE) jvmTest testAndroidHostTest
+	$(GRADLE) jvmTest testAndroidHostTest :build-logic:test
