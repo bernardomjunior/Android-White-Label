@@ -65,7 +65,7 @@ startKoin {
   - It is a build input, so the Gradle configuration cache invalidates when it changes.
   - `:app` (Android): exposed through the Android `BuildConfig`, which is allowed there because `:app` is platform code.
   - `:desktopApp` (Windows/Linux): exposed through a small generated Kotlin constant (build-generated, not hand-written) so the value is fixed at build time, not read from the user's machine at runtime.
-- Platform engines are bound in `androidMain` and `jvmMain` through an `expect`/`actual` Koin module (`platformEngineModule`), used by `liveNetworkEngineModule`.
+- Platform engines are bound in `androidMain` and `jvmMain` through an `internal expect`/`actual` Koin module (`platformEngineModule`), included by the public `liveNetworkEngineModule`. The engine is closed when the Koin application closes. A new target (for example iOS with Darwin) only adds one `actual`.
 - **Mock files never ship unless mocking is on.** The same `USE_MOCK_NETWORK` environment variable that selects the Koin module also decides whether mock JSON files are packaged:
   - Mock files live in a plain folder (`core/network/mocks/`), **not** in a resource folder, so nothing packages them by default.
   - Only when `useMockNetwork=true` does `:core:network`'s build copy them (plus the generated `index.json`) into a build directory and register it as a Compose resources directory (`compose.resources { customDirectory(...) }`). With the default `false`, the directory is never registered.
@@ -316,7 +316,7 @@ Status: steps 1 to 5 are **done**; step 6 is next.
 3. **`:core:common`** (done): `DataResult` with helpers, `DispatcherProvider`, `AppLogger` + `KermitAppLogger`, `commonModule`, with tests.
 4. **Contract** (done): the public types from 3.4 in `:core:network` with KDoc and tests.
 5. **Shared implementation** (done): `KtorNetworkClient`, `HttpClientFactory`, error mapping, `networkModule`. Unit tests with a Ktor `MockEngine` (success, URL and header building, bodies, interceptors, HTTP / serialization / timeout / network failures, cancellation, Koin resolution).
-6. **Live engine**: `platformEngineModule` (`expect`/`actual` for android and jvm) and `liveNetworkEngineModule`.
+6. **Live engine** (done): `internal expect val platformEngineModule` with `actual`s in `androidMain` and `jvmMain` (both `OkHttp.create()`, closed when Koin closes), and the public `liveNetworkEngineModule` in `commonMain` that includes it. Tests check it binds a real (non-mock) engine and that `networkModule` resolves with it, on JVM and Android host.
 7. **Mock implementation**, each with tests:
    1. `MockDefinition` + `MockParser`.
    2. `MockMatcher`.
