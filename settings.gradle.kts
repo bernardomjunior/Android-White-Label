@@ -24,3 +24,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "Android White Label"
 include(":app")
+include(":desktopApp")
+include(":shared")
+include(":core:common")
+include(":core:network")
