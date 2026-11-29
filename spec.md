@@ -17,7 +17,7 @@ Living specification for the Android White Label project. It complements `CLAUDE
 :app                  Android application: thin entry point (Application, MainActivity), reads useMockNetwork, calls the shared startup
 :desktopApp           Desktop application (Windows and Linux): thin entry point (main function, window), reads useMockNetwork, calls the shared startup
 :shared               KMP library: root `App()` composable, Koin startup (`initKoin(useMockNetwork)`), sample screen. Used by both entry points
-:core:common          KMP library: result types, dispatchers, logger interface (pure Kotlin)
+:core:common          KMP library: `DataResult`, `DispatcherProvider`, `AppLogger` (Kermit-backed implementation), Koin `commonModule`
 :core:network         KMP library: public contract + live implementation + mock implementation
 :feature:<name>       KMP library, one per feature (added later)
 ```
@@ -25,7 +25,8 @@ Living specification for the Android White Label project. It complements `CLAUDE
 - **Targets (initial):** `android` and `jvm` (Desktop, which covers **Windows and Linux**). iOS and Web are not targets for now. Adding one later means adding the target and its platform glue (engine binding), with no change to `commonMain`.
 - **Library modules** use the Kotlin Multiplatform plugin with the AGP 9 KMP Android library plugin (`com.android.kotlin.multiplatform.library`) for the Android target.
 - **`:app`** stays a pure Android application module (AGP 9 does not allow combining it with the KMP plugin). `:desktopApp` is a Compose Desktop (JVM) application that runs on **Windows and Linux** from the start. Both entry points stay thin: all UI and DI setup live in `:shared`, so a new platform entry point only adds a `main`/`Application` and the flag value.
-- **Source sets:** `commonMain`, `commonTest`, plus `androidMain` and `jvmMain` only for platform glue.
+- **Source sets:** `commonMain`, `commonTest`, plus `androidMain` and `jvmMain` only for platform glue. `commonTest` runs on the JVM target (`jvmTest`) and on the Android host (`testAndroidHostTest`).
+- **Gradle DSL:** the KMP Android target is configured with the `android { }` block (the older `androidLibrary { }` name is deprecated).
 - Inside every module, the contract package is public and the implementation package is `internal`.
 
 ## 3. Goal 1: Network module (`:core:network`)
@@ -101,15 +102,15 @@ data class NetworkRequest(
     val path: String,                       // relative to base URL, or absolute URL
     val headers: Map<String, String> = emptyMap(),
     val queryParams: Map<String, String> = emptyMap(),
-    val body: NetworkBody? = null,          // Json(serializable) | Text | Empty
+    val body: NetworkBody? = null,          // Json(value + serializer) | Text(content, contentType) | Empty
     val timeoutMillis: Long? = null,
 )
 
 sealed interface NetworkResult<out T> {
-    data class Success<T>(val data: T, val statusCode: Int, val headers: Map<String, List<String>>) : NetworkResult<T>
+    data class Success<out T>(val data: T, val statusCode: Int, val headers: Map<String, List<String>>) : NetworkResult<T>
     sealed interface Failure : NetworkResult<Nothing> {
         data class Http(val statusCode: Int, val body: String?, val headers: Map<String, List<String>>) : Failure
-        data class Network(val cause: Throwable) : Failure      // no connectivity, DNS, TLS, no mock found
+        data class Generic(val cause: Throwable) : Failure      // anything not covered above: no connectivity, DNS, TLS, no mock found, unexpected errors
         data class Timeout(val cause: Throwable) : Failure
         data class Serialization(val cause: Throwable) : Failure
     }
@@ -124,7 +125,11 @@ interface NetworkConfig {          // implemented by the brand config layer
 }
 
 fun interface RequestInterceptor { suspend fun intercept(request: NetworkRequest): NetworkRequest }
+
+// helper: inline fun <reified T> jsonBody(value: T): NetworkBody   (picks the serializer of T)
 ```
+
+`NetworkBody.Json` holds the value together with its `KSerializer`, so encoding needs no reflection. `kotlinx-serialization-json` is exposed as `api` by `:core:network` because of this.
 
 Rules:
 - Errors are returned as `NetworkResult.Failure`, never thrown to feature code (except `CancellationException`).
@@ -134,8 +139,11 @@ Rules:
 ### 3.5 Shared implementation (`commonMain`, `internal`)
 
 - `KtorNetworkClient` implements `NetworkClient` over an injected `HttpClientEngine`.
-- Plugins: `ContentNegotiation` (kotlinx.serialization json), `HttpTimeout`, Kermit-backed logging, interceptor hook.
-- Maps Ktor exceptions and status codes to `NetworkResult.Failure`.
+- Plugins: `HttpTimeout` and Ktor `Logging` (forwarded to `AppLogger` from `:core:common`, with the `Authorization` header hidden). `ContentNegotiation` is **not** used: the client decodes the response text itself with kotlinx.serialization, which lets it accept any `KType` (`Unit` and `String` skip decoding).
+- Request building: relative paths are joined to `baseUrl` (absolute URLs are kept), default headers are merged with per-request headers (request wins, case-insensitive), query params are appended, a per-call timeout overrides the default.
+- Interceptors (`getAll<RequestInterceptor>()` from Koin) run in registration order before the call.
+- Maps Ktor exceptions and status codes to `NetworkResult.Failure` (timeouts, serialization, other IO errors, non-2xx as `Http` with the body). `CancellationException` is rethrown.
+- `networkModule` needs three bindings from elsewhere: an `HttpClientEngine` (live or mock engine module), a `NetworkConfig` (app / brand layer) and an `AppLogger` (`commonModule`).
 
 ### 3.6 Mock implementation
 
@@ -249,7 +257,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 1. Load and validate all files once (lazily on first request) and cache them in memory.
 2. A request matches when method, URL, and every declared header, query param and body rule match.
 3. If several mocks match, the most specific wins (exact > template > prefix > regex; more constraints > fewer). A tie is a configuration error reported with both file names.
-4. If none match, return `NetworkResult.Failure.Network` with a message like "No mock found for GET /x" and log the request.
+4. If none match, return `NetworkResult.Failure.Generic` with a message like "No mock found for GET /x" and log the request.
 5. Invalid files never crash the app: they are skipped and logged with path and reason. A strict mode (for tests / CI) makes them throw.
 
 #### 3.6.4 Components (all `internal`, `commonMain`)
@@ -281,31 +289,33 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 5. The default is live. A release build with `useMockNetwork=true` fails.
 6. **Release outputs contain no mock files:** the packaged release APK/AAB and Desktop distribution have no `files/mocks/` entries and no `index.json`, enforced by the `verifyNoMockFiles` task, not just by convention.
 7. Adding a JSON file under `mocks/` is enough to mock a new endpoint.
-7. The mock format is documented and covered by tests.
-8. The same shared code runs on Android and on Desktop (Windows and Linux): `:app` installs and launches on Android, and `:desktopApp` launches on Linux (`run`) and on Windows. The sample call works on both.
-9. No forbidden technology from `CLAUDE.md` section 2.3 is introduced, and no XML-era dependency remains in the build.
+8. The mock format is documented and covered by tests.
+9. The same shared code runs on Android and on Desktop (Windows and Linux): `:app` installs and launches on Android, and `:desktopApp` launches on Linux (`make run desktop`) and on Windows. The sample call works on both.
+10. No forbidden technology from `CLAUDE.md` section 2.3 is introduced, and no XML-era dependency remains in the build.
 
 ## 4. Implementation steps (Goal 1)
 
 Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal command at a time; files are created with the Write/Edit tools.
 
-1. **Clean the baseline and add all dependencies up front**
-   - Remove `appcompat`, `material`, `espresso` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`.
+Status: steps 1 to 5 are **done**; step 6 is next.
+
+1. **Clean the baseline and add all dependencies up front** (done)
+   - Remove `appcompat`, `material`, `espresso`, `core-ktx` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`. The XML themes were reduced to a bare platform theme (all styling comes from the Compose theme).
    - Add to `gradle/libs.versions.toml` (latest stable versions, looked up at implementation time; verify each publishes KMP artifacts for android and jvm):
      - **Plugins:** Kotlin Multiplatform, Kotlin Compose compiler, Compose Multiplatform (`org.jetbrains.compose`), kotlinx.serialization, AGP KMP library (`com.android.kotlin.multiplatform.library`), AGP application.
      - **Compose:** runtime, foundation, material3, ui, components-resources, plus `androidx.activity:activity-compose` for `:app` and `compose.desktop.currentOs` for `:desktopApp`.
      - **Koin:** `koin-core`, `koin-compose`, `koin-compose-viewmodel`, and `koin-android` for `:app`.
-     - **Ktor client:** core, content-negotiation, serialization-kotlinx-json, logging, `ktor-client-mock`, and the engine `ktor-client-okhttp` (android, jvm).
+     - **Ktor client:** core, logging, `ktor-client-mock`, and the engine `ktor-client-okhttp` (android, jvm). (`content-negotiation` and `serialization-kotlinx-json` are in the catalog but unused; see 3.5.)
      - **Other:** kotlinx-serialization-json, kotlinx-coroutines (core, test, `kotlinx-coroutines-android` for `:app`, `kotlinx-coroutines-swing` for `:desktopApp`), Kermit, kotlin-test, Turbine.
    - Do not add libraries for later goals (Room, DataStore, Coil, Navigation) yet.
-2. **Create the build structure**
+2. **Create the build structure** (done)
    - Register `:core:common`, `:core:network`, `:shared` and `:desktopApp` in `settings.gradle.kts`.
    - Configure the first three as KMP library modules with the targets from section 2.
    - Convert `:app` to a thin Compose Android application using the new catalog (no XML layouts or themes).
    - Create `:desktopApp` as a Compose Desktop JVM application (main class, window, native distribution formats: Deb/Rpm/AppImage for Linux, Msi/Exe for Windows).
-3. **`:core:common`**: result helpers, dispatcher provider, logger interface.
-4. **Contract**: add the public types from 3.4 to `:core:network` with KDoc.
-5. **Shared implementation**: `KtorNetworkClient`, plugin setup, error mapping, `networkModule`. Unit tests with an inline Ktor `MockEngine`.
+3. **`:core:common`** (done): `DataResult` with helpers, `DispatcherProvider`, `AppLogger` + `KermitAppLogger`, `commonModule`, with tests.
+4. **Contract** (done): the public types from 3.4 in `:core:network` with KDoc and tests.
+5. **Shared implementation** (done): `KtorNetworkClient`, `HttpClientFactory`, error mapping, `networkModule`. Unit tests with a Ktor `MockEngine` (success, URL and header building, bodies, interceptors, HTTP / serialization / timeout / network failures, cancellation, Koin resolution).
 6. **Live engine**: `platformEngineModule` (`expect`/`actual` for android and jvm) and `liveNetworkEngineModule`.
 7. **Mock implementation**, each with tests:
    1. `MockDefinition` + `MockParser`.
@@ -337,10 +347,24 @@ Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal comma
 - **GraphQL support** (the network module and the mock format are REST only for now; GraphQL is a later goal).
 - **Recording real responses into mock files** (a later goal). The mock format in 3.6.2 is the target format for recorded files, so it must stay stable and versioned through `schemaVersion`.
 
-## 6. Decisions log
+## 6. Developer commands (`Makefile`)
 
+Common commands are stored in the root `Makefile` (it picks `gradlew.bat` on Windows and `./gradlew` elsewhere). New common commands are added there.
+
+| Command | What it does |
+|---|---|
+| `make run desktop` | Runs the Desktop app (`:desktopApp:run`) |
+| `make run android` | Installs the debug app (`:app:installDebug`) and launches `MainActivity` with `adb` on a connected device or emulator |
+| `make test` | Runs `jvmTest` and `testAndroidHostTest` in all modules |
+
+`make run android` reads `ADB`, `APP_ID` and `MAIN_ACTIVITY` variables (defaults: `adb`, the current application ID, `.MainActivity`); override them on the command line when the brand changes.
+
+## 7. Decisions log
+
+- **Logging:** modules log through the `AppLogger` interface (`:core:common`), never directly through Kermit, so the logging library lives in one class.
+- **Response decoding:** done in `KtorNetworkClient` from the response text, not with the Ktor `ContentNegotiation` plugin, so any `KType` can be requested.
 - **Mock discovery:** the `mocks/` folder is all a developer touches. The `index.json` needed at runtime (Compose resources cannot list folders) is generated at build time from the folder contents and is never written or edited by hand, never committed, and only exists in the build directory.
 
-## 7. Open questions
+## 8. Open questions
 
 None at the moment.

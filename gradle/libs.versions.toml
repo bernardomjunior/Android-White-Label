@@ -10,8 +10,6 @@ coroutines = "1.11.0"
 serialization-json = "1.13.0"
 kermit = "2.2.0"
 turbine = "1.2.1"
-junit = "4.13.2"
-junitVersion = "1.1.5"
 
 [libraries]
 # Compose Multiplatform
@@ -50,8 +48,6 @@ kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 # Testing
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

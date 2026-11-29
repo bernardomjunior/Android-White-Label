@@ -19,8 +19,6 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:common"))
             implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ktor.client.logging)
             api(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
@@ -38,6 +36,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
             implementation(libs.ktor.client.mock)
+            implementation(libs.koin.test)
         }
     }
 }

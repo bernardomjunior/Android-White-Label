@@ -62,7 +62,7 @@ class NetworkContractTest {
     fun failuresAreValuesOfNetworkResult() {
         val results: List<NetworkResult<Nothing>> = listOf(
             NetworkResult.Failure.Http(statusCode = 404, body = null, headers = emptyMap()),
-            NetworkResult.Failure.Network(RuntimeException("offline")),
+            NetworkResult.Failure.Generic(RuntimeException("offline")),
             NetworkResult.Failure.Timeout(RuntimeException("slow")),
             NetworkResult.Failure.Serialization(RuntimeException("bad json")),
         )

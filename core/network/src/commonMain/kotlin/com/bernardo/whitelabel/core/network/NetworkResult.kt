@@ -22,8 +22,11 @@ sealed interface NetworkResult<out T> {
             val headers: Map<String, List<String>>,
         ) : Failure
 
-        /** The call could not reach a response: no connectivity, DNS, TLS, or no mock found. */
-        data class Network(val cause: Throwable) : Failure
+        /**
+         * Any failure not covered by a more specific subtype: no connectivity, DNS, TLS,
+         * no mock found, or an unexpected error.
+         */
+        data class Generic(val cause: Throwable) : Failure
 
         /** The call exceeded its time limit. */
         data class Timeout(val cause: Throwable) : Failure
