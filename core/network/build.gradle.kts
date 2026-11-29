@@ -5,7 +5,7 @@ plugins {
 }
 
 kotlin {
-    androidLibrary {
+    android {
         namespace = "com.bernardo.whitelabel.core.network"
         compileSdk = 37
         minSdk = 30
