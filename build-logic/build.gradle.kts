@@ -8,6 +8,10 @@ gradlePlugin {
             id = "whitelabel.mock-resources"
             implementationClass = "com.bernardo.whitelabel.buildlogic.mock.MockResourcesPlugin"
         }
+        register("mockGuard") {
+            id = "whitelabel.mock-guard"
+            implementationClass = "com.bernardo.whitelabel.buildlogic.guard.MockGuardPlugin"
+        }
     }
 }
 
