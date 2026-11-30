@@ -300,7 +300,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 
 Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal command at a time; files are created with the Write/Edit tools.
 
-Status: steps 1 to 10 are **done**; step 11 is next.
+Status: steps 1 to 11 are **done**; step 12 is next.
 
 1. **Clean the baseline and add all dependencies up front** (done)
    - Remove `appcompat`, `material`, `espresso`, `core-ktx` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`. The XML themes were reduced to a bare platform theme (all styling comes from the Compose theme).
@@ -344,7 +344,7 @@ Status: steps 1 to 10 are **done**; step 11 is next.
       - `guardMockRelease` fails when `USE_MOCK_NETWORK=true`. Android: required by `preReleaseBuild`. Desktop: required by every `package*`, `create*Distributable`, `run*Distributable` and `*UberJar` task.
       - `verifyNoMockFiles` fails when an inspected archive has any entry under `files/mocks/` (this covers `index.json`, which lives in that folder) or when there is nothing to inspect. Android: inspects `outputs/apk/release/*.apk` and `outputs/bundle/release/*.aab`, and runs right after `assembleRelease` / `bundleRelease`. Desktop: inspects the runtime classpath jars (the distribution is built from them) and runs before every distribution task. Deb/Rpm/Msi/Exe packages are not opened.
     - Checked: `USE_MOCK_NETWORK=true` makes `:app:assembleRelease` and `:desktopApp:createDistributable` fail at the guard; the default release APK and AAB pass `verifyNoMockFiles`; the Desktop runtime jars pass it too (84 jars).
-11. **Sample call**: a sample screen in `:shared` that performs one request (for example `GET /health`) and shows the result, proving the flow end to end on both platforms with `useMockNetwork=true`.
+11. **Sample call** (done, but not yet run on a device or window; that is step 13): the sample screen lives in `shared/.../health/`. `HealthViewModel` (Koin `viewModelOf`, bound in the internal `sharedModule` that `initKoin` loads) calls `GET /health` through `NetworkClient` on creation and on `HealthAction.Refresh`, and exposes one `StateFlow<HealthUiState>` (`Loading`, `Success(statusCode, body)`, `Failure(kind, statusCode, detail)`). `HealthRoute` is the only composable that touches the ViewModel; `HealthScreen` is stateless. `App()` now shows `HealthRoute`. Texts are Compose resources (`shared/src/commonMain/composeResources/values/strings.xml`, `Res` class package `com.bernardo.whitelabel.shared.generated.resources`, internal). With `USE_MOCK_NETWORK=true` the call is answered by `mocks/health/get-health-200.json`; with the default it goes to the placeholder `https://api.example.com` and shows the failure. `HealthViewModelTest` (3 tests) passes on JVM and Android host. `:app` also got `kotlinx-coroutines-android`.
 12. **Docs**: `core/network/README.md` with the contract, the Koin modules, the mock format, how to add a mock, how to swap the HTTP library.
 13. **Verification**: run unit tests (JVM and Android host), then confirm:
     - **Android:** the release guard fails with `useMockNetwork=true`; with the default (`false`), the release APK has no `files/mocks/` or `index.json` entries (inspect the APK and run `verifyNoMockFiles`); R8 removed the mock classes (inspect the APK/mapping), otherwise apply the fallback from 3.2; with `useMockNetwork=true` in debug, the mock files are packaged and the sample call works.
@@ -381,6 +381,8 @@ Common commands are stored in the root `Makefile` (it picks `gradlew.bat` on Win
 - **Compose resources in `:core:network`:** the module applies the Compose plugins only to read packaged mock files (`Res.readBytes`). The `Res` class is internal (`publicResClass = false`, package `...core.network.mock.resources`) and always generated (`generateResClass = always`) so the mock code compiles in both modes. `ktor-client-mock` is a main (not test) dependency because the mock engine is production code of this module.
 - **Mock parsing is strict:** unknown keys are errors, so a typo such as `statuscode` is reported instead of silently ignored.
 - **Mock discovery:** the `mocks/` folder is all a developer touches. The `index.json` needed at runtime (Compose resources cannot list folders) is generated at build time from the folder contents and is never written or edited by hand, never committed, and only exists in the build directory.
+
+- **Previews are mandatory for every screen** (rule in `CLAUDE.md` section 5): `@PreviewLightDark` (`androidx.compose.ui.tooling.preview`, from artifact `org.jetbrains.compose.ui:ui-tooling-preview` in `:shared`; light and dark in one annotation) on the stateless screen, one per meaningful state. `HealthScreen` has 4 (loading, success, HTTP error, timeout). The JetBrains `org.jetbrains.compose.ui.tooling.preview.Preview` (artifact `components-ui-tooling-preview`) is deprecated since Compose Multiplatform 1.10 and is not used. `:shared` adds `ui-tooling` to `androidRuntimeClasspath` and `:app` as `debugImplementation` so Android Studio can render them. Catalog aliases are `compose-tooling` and `compose-tooling-preview` (an alias such as `compose-ui-tooling` clashes with the existing `compose-ui`).
 
 ## 8. Open questions
 

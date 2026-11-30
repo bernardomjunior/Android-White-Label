@@ -11,6 +11,11 @@ kotlin {
         compileSdk = 37
         minSdk = 30
 
+        // Needed by Compose resources (strings.xml).
+        androidResources {
+            enable = true
+        }
+
         withHostTest { }
     }
 
@@ -24,6 +29,9 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.tooling.preview)
+            implementation(libs.kotlinx.coroutines.core)
             // api: initKoin exposes Koin types (extraModules), so entry points need them on their classpath.
             api(libs.koin.core)
             implementation(libs.koin.compose)
@@ -31,6 +39,17 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
+}
+
+dependencies {
+    // Lets Android Studio render the @Preview functions of this module.
+    androidRuntimeClasspath(libs.compose.tooling)
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "com.bernardo.whitelabel.shared.generated.resources"
 }

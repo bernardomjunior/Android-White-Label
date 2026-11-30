@@ -25,6 +25,7 @@ fun initKoin(
         module { single<NetworkConfig> { PlaceholderNetworkConfig() } },
         networkModule,
         if (useMockNetwork) mockNetworkEngineModule else liveNetworkEngineModule,
+        sharedModule,
     )
     modules(extraModules)
 }

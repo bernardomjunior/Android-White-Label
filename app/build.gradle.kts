@@ -46,6 +46,9 @@ dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)
+    implementation(libs.kotlinx.coroutines.android)
+    // Lets Android Studio render the @Preview functions of :shared.
+    debugImplementation(libs.compose.tooling)
 }
 
 // Release guard: any release build fails when USE_MOCK_NETWORK=true.
