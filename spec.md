@@ -300,7 +300,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 
 Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal command at a time; files are created with the Write/Edit tools.
 
-Status: steps 1 to 8 are **done**; step 9 is next.
+Status: steps 1 to 9 are **done**; step 10 is next.
 
 1. **Clean the baseline and add all dependencies up front** (done)
    - Remove `appcompat`, `material`, `espresso`, `core-ktx` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`. The XML themes were reduced to a bare platform theme (all styling comes from the Compose theme).
@@ -335,7 +335,7 @@ Status: steps 1 to 8 are **done**; step 9 is next.
    - `auth/session/get-session-unauthorized.json` and `get-session-ok.json`: scenario `session` (first `GET /session` is 401, later calls are 200).
    - `errors/transport/get-timeout.json`: `GET /slow` with `failure: timeout`.
    - Checked: `USE_MOCK_NETWORK=true ./gradlew :core:network:generateMockResources` copies all of them and generates `index.json`.
-9. **Shared startup in `:shared`**: `initKoin(useMockNetwork)` (loads `networkModule` and the chosen engine module), a placeholder `NetworkConfig` until the brand layer exists, and the root `App()` composable.
+9. **Shared startup in `:shared`** (done): `initKoin(useMockNetwork = false, extraModules = emptyList())` in `shared/.../di/InitKoin.kt` starts Koin with `commonModule`, a `NetworkConfig`, `networkModule` and the chosen engine module, then any extra modules from the entry point (this is where the brand layer will later override `NetworkConfig`). `PlaceholderNetworkConfig` (internal, `https://api.example.com`) stands in until the brand layer exists. The root `App()` composable already existed (still a placeholder; the sample screen comes in step 11). `:shared` now has `commonTest` and the Android host test; `InitKoinTest` (3 tests) checks `NetworkClient` resolves in live and mock mode, passing on JVM and Android host.
 10. **Wire both entry points**:
     - `:app`: `Application` starts Koin through `initKoin`, `MainActivity` shows `App()`, `useMockNetwork` from `BuildConfig` (default `false`).
     - `:desktopApp`: `main` starts Koin through `initKoin` and shows `App()` in a window, `useMockNetwork` from the build-generated constant (default `false`).

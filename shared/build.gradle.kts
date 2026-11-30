@@ -10,6 +10,8 @@ kotlin {
         namespace = "com.bernardo.whitelabel.shared"
         compileSdk = 37
         minSdk = 30
+
+        withHostTest { }
     }
 
     jvm()
@@ -25,6 +27,9 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }
