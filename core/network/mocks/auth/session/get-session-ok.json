@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Get session - after refresh",
+  "description": "Scenario: every call after the first 401 succeeds",
+  "request": {
+    "method": "GET",
+    "url": "/session"
+  },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "userId": "1", "active": true }
+  },
+  "scenario": { "name": "session", "requiredState": "Refreshed" }
+}

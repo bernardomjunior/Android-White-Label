@@ -300,7 +300,7 @@ Template variables (`{{path.id}}`, `{{query.page}}`, `{{request.body.field}}`) i
 
 Each step ends in a compiling, tested state. Per `CLAUDE.md`, one terminal command at a time; files are created with the Write/Edit tools.
 
-Status: steps 1 to 7 are **done**; step 8 is next.
+Status: steps 1 to 8 are **done**; step 9 is next.
 
 1. **Clean the baseline and add all dependencies up front** (done)
    - Remove `appcompat`, `material`, `espresso`, `core-ktx` and other View-based dependencies from `app/build.gradle.kts` and `gradle/libs.versions.toml`. The XML themes were reduced to a bare platform theme (all styling comes from the Compose theme).
@@ -328,7 +328,13 @@ Status: steps 1 to 7 are **done**; step 8 is next.
    5. Gradle logic in the `build-logic` included build (plugin `whitelabel.mock-resources`): the `generateMockResources` task recursively copies `mocks/` (all subfolders, any depth) to `build/generated/mockResources/files/mocks/` and generates `index.json`; `core/network/build.gradle.kts` registers that directory with `compose.resources { customDirectory(...) }` only when `useMockNetwork=true`. Tested by `MockResourcesTest` (`:build-logic:test`). The plugin also clears the output of the Compose Android asset copy before each run, because that task keeps files from earlier runs (without this, mock files from a mock build stayed in the next live AAR).
    6. `MockEngineFactory` and `mockNetworkEngineModule`. Tested end to end through `KtorNetworkClient` with an in-memory file source.
    - Checked: a `USE_MOCK_NETWORK=true` build packages `files/mocks/index.json` in the JVM resources and the AAR assets; the next default build packages neither.
-8. **Sample mocks**: a few files under `core/network/mocks/` (success, 404, scenario, timeout), organized in nested folders (at least three levels deep, one with a `*.body.json` file) to prove recursive discovery.
+8. **Sample mocks** (done): 8 files under `core/network/mocks/`, in nested folders to prove recursive discovery:
+   - `health/get-health-200.json`: `GET /health` (used by the sample screen in step 11).
+   - `users/get-user-200.json` (`GET /users/1`) and `users/get-user-404.json` (`GET /users/{id}` template, so any other id is a 404; the exact mock wins for id 1).
+   - `users/list/active/get-active-users.json`: `GET /users?status=active`, body from `users/list/active/bodies/active-users.body.json` through `bodyFile` (the body file sits 5 folders deep).
+   - `auth/session/get-session-unauthorized.json` and `get-session-ok.json`: scenario `session` (first `GET /session` is 401, later calls are 200).
+   - `errors/transport/get-timeout.json`: `GET /slow` with `failure: timeout`.
+   - Checked: `USE_MOCK_NETWORK=true ./gradlew :core:network:generateMockResources` copies all of them and generates `index.json`.
 9. **Shared startup in `:shared`**: `initKoin(useMockNetwork)` (loads `networkModule` and the chosen engine module), a placeholder `NetworkConfig` until the brand layer exists, and the root `App()` composable.
 10. **Wire both entry points**:
     - `:app`: `Application` starts Koin through `initKoin`, `MainActivity` shows `App()`, `useMockNetwork` from `BuildConfig` (default `false`).

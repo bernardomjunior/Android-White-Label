@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Get user - not found",
+  "description": "Any user id other than 1 does not exist (template match is less specific than the exact /users/1 mock)",
+  "request": {
+    "method": "GET",
+    "url": "/users/{id}",
+    "urlMatch": "template"
+  },
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "user_not_found" }
+  }
+}

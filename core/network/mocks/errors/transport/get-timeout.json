@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "Slow endpoint - timeout",
+  "description": "Simulates a transport timeout (Failure.Timeout)",
+  "request": {
+    "method": "GET",
+    "url": "/slow"
+  },
+  "failure": "timeout"
+}

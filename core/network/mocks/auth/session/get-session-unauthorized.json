@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Get session - first call unauthorized",
+  "description": "Scenario: the first call returns 401, then the scenario moves to Refreshed",
+  "request": {
+    "method": "GET",
+    "url": "/session"
+  },
+  "response": {
+    "statusCode": 401,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "token_expired" }
+  },
+  "scenario": { "name": "session", "requiredState": "Started", "newState": "Refreshed" }
+}
