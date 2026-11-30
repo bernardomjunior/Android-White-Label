@@ -134,3 +134,12 @@ When adding a dependency, check that it publishes artifacts for Kotlin Multiplat
 - Public composables take a `modifier: Modifier = Modifier` parameter as their first optional parameter.
 - Every user-visible string goes through Compose resources so it can be localized.
 - **Every screen gets a preview.** Each screen composable (the stateless `XxxScreen(state, onAction)`, not the ViewModel-bound route) must have `@Preview` functions in `commonMain`, annotated with `@PreviewLightDark` (`androidx.compose.ui.tooling.preview.PreviewLightDark`, which shows every preview in light and dark), never the deprecated `org.jetbrains.compose.ui.tooling.preview.Preview` or a plain `@Preview` (use plain `@Preview` only for a case where light and dark make no difference, and say why). Add one preview per meaningful `UiState` (for example loading, success, error), wrapped in `MaterialTheme` and fed with hardcoded sample state, never a ViewModel or Koin. Previews are `private`, named `<Screen><State>Preview`, and are created in the same change as the screen. A screen without previews is not finished.
+
+---
+
+## 6. Project layout and mock network
+
+- Modules and commands are described in `README.md`; the network library and the mock file format in `core/network/README.md`. Keep them current when modules, commands or the mock format change.
+- `:core:network` must stay a reusable library: no project mock files, no Compose. Mock files belong to the app (`shared/mocks/`) and reach the library through `MockFileSource`.
+- The mock engine lives in `:core:network-mock`, which `:core:network` depends on only when `USE_MOCK_NETWORK=true`. Release builds must never contain mock code or files; never weaken `verifyNoMockFiles` or the release guard.
+- Run `make test` before reporting work as done.

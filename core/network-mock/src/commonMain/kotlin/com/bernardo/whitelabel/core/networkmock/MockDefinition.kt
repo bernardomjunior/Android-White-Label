@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
-/** One mock file (format v1). See `spec.md` section 3.6.2 and `core/network/README.md`. */
+/** One mock file (format v1). See `core/network/README.md` for the format. */
 @Serializable
 internal data class MockDefinition(
     val schemaVersion: Int,

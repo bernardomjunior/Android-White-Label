@@ -26,7 +26,7 @@ internal sealed interface MockMatch {
     data class Ambiguous(val mocks: List<LoadedMock>) : MockMatch
 }
 
-/** Pure matching: `(request, mocks, scenario states) -> mock`. See spec section 3.6.3. */
+/** Pure matching: `(request, mocks, scenario states) -> mock`. See the matching rules in `core/network/README.md`. */
 internal object MockMatcher {
 
     private val json = Json
