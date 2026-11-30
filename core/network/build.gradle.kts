@@ -1,14 +1,16 @@
-import com.bernardo.whitelabel.buildlogic.mock.GenerateMockResourcesTask
-import com.bernardo.whitelabel.buildlogic.mock.MockResourcesPlugin
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.compose.multiplatform)
-    id("whitelabel.mock-resources")
 }
+
+// Mock support is compiled in only when the USE_MOCK_NETWORK environment variable is `true`
+// (read at build time, default false). In every other build, including release, :core:network-mock
+// is not even a dependency, so no mock code ships.
+val useMockNetwork: Boolean = providers.environmentVariable("USE_MOCK_NETWORK")
+    .map { it.trim().equals("true", ignoreCase = true) }
+    .orElse(false)
+    .get()
 
 kotlin {
     android {
@@ -16,28 +18,29 @@ kotlin {
         compileSdk = 37
         minSdk = 30
 
-        // Needed by Compose resources (the mock files, only when USE_MOCK_NETWORK=true).
-        androidResources {
-            enable = true
-        }
-
         withHostTest { }
     }
 
     jvm()
 
     sourceSets {
-        commonMain.dependencies {
-            implementation(project(":core:common"))
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.logging)
-            implementation(libs.ktor.client.mock)
-            api(libs.kotlinx.serialization.json)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.koin.core)
-            implementation(libs.kermit)
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.components.resources)
+        commonMain {
+            // Both folders declare the same public `mockNetworkEngineModule`: the real one binds the mock
+            // engine, the stub fails with a clear message. Exactly one of them is compiled.
+            kotlin.srcDir(if (useMockNetwork) "src/mockEnabled/kotlin" else "src/mockDisabled/kotlin")
+
+            dependencies {
+                implementation(project(":core:common"))
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.logging)
+                api(libs.kotlinx.serialization.json)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.koin.core)
+                implementation(libs.kermit)
+                if (useMockNetwork) {
+                    implementation(project(":core:network-mock"))
+                }
+            }
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -50,23 +53,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
             implementation(libs.koin.test)
+            implementation(libs.ktor.client.mock)
         }
-    }
-}
-
-compose.resources {
-    publicResClass = false
-    packageOfResClass = "com.bernardo.whitelabel.core.network.mock.resources"
-    // The Res class must exist even when no mock files are packaged, so the mock code always compiles.
-    generateResClass = always
-
-    // Mock files are packaged only when USE_MOCK_NETWORK=true. Otherwise this directory is never registered.
-    if (mockResources.useMockNetwork.get()) {
-        customDirectory(
-            sourceSetName = "commonMain",
-            directoryProvider = tasks
-                .named<GenerateMockResourcesTask>(MockResourcesPlugin.TASK_NAME)
-                .flatMap { it.outputDirectory },
-        )
     }
 }

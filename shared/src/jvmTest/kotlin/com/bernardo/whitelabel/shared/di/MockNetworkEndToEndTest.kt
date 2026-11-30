@@ -1,0 +1,89 @@
+package com.bernardo.whitelabel.shared.di
+
+import com.bernardo.whitelabel.core.network.HttpMethod
+import com.bernardo.whitelabel.core.network.NetworkClient
+import com.bernardo.whitelabel.core.network.NetworkRequest
+import com.bernardo.whitelabel.core.network.NetworkResult
+import com.bernardo.whitelabel.core.network.execute
+import kotlinx.coroutines.test.runTest
+import org.koin.core.context.stopKoin
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/**
+ * Runs the real flow (`initKoin`, mock engine, packaged sample mock files) on the JVM.
+ *
+ * The mock code and the mock files are part of the build only when `USE_MOCK_NETWORK=true`, so the
+ * tests that need them do nothing otherwise (and one test checks the opposite case). Run them with
+ * `USE_MOCK_NETWORK=true ./gradlew :shared:jvmTest`.
+ */
+class MockNetworkEndToEndTest {
+
+    private val mockBuild = System.getenv("USE_MOCK_NETWORK").equals("true", ignoreCase = true)
+
+    @AfterTest
+    fun tearDown() = stopKoin()
+
+    private fun client(): NetworkClient = initKoin(useMockNetwork = true).koin.get()
+
+    private fun get(path: String, query: Map<String, String> = emptyMap()) =
+        NetworkRequest(HttpMethod.GET, path, queryParams = query)
+
+    @Test
+    fun buildsWithoutMockSupportFailWithAClearMessage() {
+        if (mockBuild) return
+
+        val failure = runCatching { client() }.exceptionOrNull()
+
+        val messages = generateSequence(failure) { it.cause }.mapNotNull { it.message }.toList()
+        assertTrue(failure != null && messages.any { "USE_MOCK_NETWORK" in it }, "Unexpected failure: $failure")
+    }
+
+    @Test
+    fun healthReturnsOk() = runTest {
+        if (!mockBuild) return@runTest
+
+        val result = client().execute<String>(get("/health"))
+
+        val success = assertIs<NetworkResult.Success<String>>(result)
+        assertEquals(200, success.statusCode)
+        assertTrue("ok" in success.data)
+    }
+
+    @Test
+    fun exactUserMockWinsOverTemplateAndOtherIdsAre404() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        assertEquals(200, assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/users/1"))).statusCode)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/users/999"))).statusCode)
+    }
+
+    @Test
+    fun activeUsersAreReadFromTheBodyFile() = runTest {
+        if (!mockBuild) return@runTest
+
+        val result = client().execute<String>(get("/users", mapOf("status" to "active")))
+
+        assertTrue("Maria" in assertIs<NetworkResult.Success<String>>(result).data)
+    }
+
+    @Test
+    fun sessionScenarioAnswers401ThenOk() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        assertEquals(401, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/session"))).statusCode)
+        assertEquals(200, assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/session"))).statusCode)
+    }
+
+    @Test
+    fun slowEndpointTimesOut() = runTest {
+        if (!mockBuild) return@runTest
+
+        assertIs<NetworkResult.Failure.Timeout>(client().execute<String>(get("/slow")))
+    }
+}

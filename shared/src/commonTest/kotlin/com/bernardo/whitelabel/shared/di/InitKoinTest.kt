@@ -21,13 +21,6 @@ class InitKoinTest {
     }
 
     @Test
-    fun resolvesNetworkClientWithMockNetwork() {
-        val koin = initKoin(useMockNetwork = true).koin
-
-        assertNotNull(koin.get<NetworkClient>())
-    }
-
-    @Test
     fun bindsThePlaceholderNetworkConfig() {
         val koin = initKoin().koin
 
