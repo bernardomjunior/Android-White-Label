@@ -11,6 +11,8 @@ data class SpellbookUiState(
     val level: Int? = null,
     val school: SpellSchool? = null,
     val list: SpellListState = SpellListState.Loading,
+    /** API indexes of the spells saved as favorites. */
+    val favorites: Set<String> = emptySet(),
 )
 
 sealed interface SpellListState {
@@ -24,15 +26,17 @@ sealed interface SpellbookAction {
     data class QueryChanged(val query: String) : SpellbookAction
     data class LevelSelected(val level: Int?) : SpellbookAction
     data class SchoolSelected(val school: SpellSchool?) : SpellbookAction
+    data class ToggleFavorite(val spell: SpellSummary) : SpellbookAction
     data object Retry : SpellbookAction
 }
 
 sealed interface SpellDetailUiState {
     data object Loading : SpellDetailUiState
-    data class Content(val spell: Spell) : SpellDetailUiState
+    data class Content(val spell: Spell, val isFavorite: Boolean = false) : SpellDetailUiState
     data class Error(val error: DataError) : SpellDetailUiState
 }
 
 sealed interface SpellDetailAction {
+    data object ToggleFavorite : SpellDetailAction
     data object Retry : SpellDetailAction
 }

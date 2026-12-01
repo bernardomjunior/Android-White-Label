@@ -15,7 +15,7 @@ import org.koin.core.parameter.parametersOf
 
 /**
  * The spellbook destination: spell list and description in an adaptive list-detail layout.
- * The only spellbook composable that talks to ViewModels.
+ * Talks to ViewModels, together with [SpellDetailRoute].
  */
 @Composable
 fun SpellbookRoute(modifier: Modifier = Modifier) {
@@ -31,12 +31,7 @@ fun SpellbookRoute(modifier: Modifier = Modifier) {
                 selectedIndex = selectedKey,
             )
         },
-        detail = { index, onBack ->
-            // One ViewModel per spell, keyed by its index.
-            val viewModel = koinViewModel<SpellDetailViewModel>(key = "spell-$index") { parametersOf(index) }
-            val state by viewModel.state.collectAsState()
-            SpellDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack)
-        },
+        detail = { index, onBack -> SpellDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.spellbook_select_title),
@@ -44,4 +39,19 @@ fun SpellbookRoute(modifier: Modifier = Modifier) {
             )
         },
     )
+}
+
+/**
+ * The description of one spell, with its own ViewModel (one per [index]). Public so other
+ * features (favorites) can show it.
+ */
+@Composable
+fun SpellDetailRoute(
+    index: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel = koinViewModel<SpellDetailViewModel>(key = "spell-$index") { parametersOf(index) }
+    val state by viewModel.state.collectAsState()
+    SpellDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack, modifier = modifier)
 }

@@ -26,6 +26,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.ChallengeRatings
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
@@ -97,8 +98,10 @@ fun BestiaryScreen(
                 )
                 is MonsterListState.Content -> MonsterList(
                     monsters = list.monsters,
+                    favorites = state.favorites,
                     selectedIndex = selectedIndex,
                     onMonsterClick = onMonsterClick,
+                    onToggleFavorite = { onAction(BestiaryAction.ToggleFavorite(it)) },
                 )
             }
         }
@@ -108,8 +111,10 @@ fun BestiaryScreen(
 @Composable
 private fun MonsterList(
     monsters: List<MonsterSummary>,
+    favorites: Set<String>,
     selectedIndex: String?,
     onMonsterClick: (String) -> Unit,
+    onToggleFavorite: (MonsterSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -124,6 +129,12 @@ private fun MonsterList(
                 onClick = { onMonsterClick(monster.index) },
                 modifier = Modifier.fillMaxWidth(),
                 leadingContent = { Monogram(monster.name.take(1).uppercase()) },
+                trailingContent = {
+                    FavoriteToggle(
+                        isFavorite = monster.index in favorites,
+                        onToggle = { onToggleFavorite(monster) },
+                    )
+                },
             ) {
                 Text(monster.name, style = MaterialTheme.typography.titleMedium)
             }
@@ -148,6 +159,7 @@ private fun BestiaryScreenContentPreview() {
                 state = BestiaryUiState(
                     challengeRating = 0.25,
                     list = MonsterListState.Content(PreviewMonsters.summaries),
+                    favorites = setOf("goblin"),
                 ),
                 onAction = {},
                 onMonsterClick = {},

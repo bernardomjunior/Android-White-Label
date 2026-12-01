@@ -2,6 +2,7 @@ package com.bernardo.whitelabel
 
 import android.app.Application
 import com.bernardo.whitelabel.shared.di.initKoin
+import org.koin.android.ext.koin.androidContext
 
 /**
  * Android application class. Starts the shared Koin setup; `USE_MOCK_NETWORK` is a build-time
@@ -10,6 +11,7 @@ import com.bernardo.whitelabel.shared.di.initKoin
 class WhiteLabelApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        initKoin(useMockNetwork = BuildConfig.USE_MOCK_NETWORK)
+        // androidContext gives the sample's storage (database, settings) the application context.
+        initKoin(useMockNetwork = BuildConfig.USE_MOCK_NETWORK).androidContext(this)
     }
 }

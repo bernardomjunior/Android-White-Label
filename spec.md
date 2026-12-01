@@ -163,6 +163,19 @@ Same structure as phase 1 for spells: filter by level, class and school, detail 
 - Settings screen with DataStore Preferences: theme mode (system, light, dark), and a brand-flag-controlled option or two.
 - Feature flags from `BrandConfig` decide which destinations are visible (this is the white-label demonstration).
 
+**Progress (2026-12-01):** code complete, tests and builds pass; installed on the phone (starts, Room's native library loads, no crash), but the phone screen was locked, so the new tabs were not looked at yet.
+
+- Build: Room 2.8.5 (KMP, bundled SQLite driver 2.6.2) with KSP 2.3.14 (`kspAndroid` and `kspJvm`, schema exported to `sample/dnd/schemas/`, to be committed), DataStore Preferences 1.3.0. Verified that this combination works with Kotlin 2.4.21 and AGP 9.5.3 on both targets.
+- Storage per platform: `platformStorageModule` (`expect`/`actual`, like the network engine). Android uses `androidContext()` (so `WhiteLabelApplication` calls `initKoin(...).androidContext(this)` and `:app` depends on `koin-android`); Desktop uses `~/.white-label-sample/` (`dnd.db`, `dnd_settings.preferences_pb`).
+- `:core:brand`: new `BrandFeatures` (`bestiary`, `spellbook`, `favorites`, `settings`, all on by default); `BrandConfig.features`; `SampleBrand` sets them explicitly.
+- `common/` (shared by features): `Favorite`, `FavoriteKind`, `FavoriteRepository` (+ `observeIndexes`, `toggle`), `ThemeMode`, `SettingsRepository`; Room `DndDatabase`, `FavoriteEntity` (key = kind + `apiIndex`), `FavoriteDao`; `FavoriteRepositoryImpl`, `SettingsRepositoryImpl`; shared UI `FavoriteToggle`.
+- Bestiary and spellbook: a star on every list row and in the detail top bar; their ViewModels observe favorites (`favorites` set in the list state, `isFavorite` in the detail state). `MonsterDetailRoute` and `SpellDetailRoute` are now public.
+- `favorites/` feature: list grouped into Monsters and Spells with a remove star, adaptive list-detail whose detail pane shows `MonsterDetailRoute` or `SpellDetailRoute` (a deliberate exception to "features do not import each other": this feature composes the others' public routes). Keys are `Monster/goblin`.
+- `settings/` feature: theme mode (System, Light, Dark) as a segmented button row, stored in DataStore. `AppViewModel` feeds `DndApp`, which passes `darkTheme` to `BrandTheme`.
+- `DndShell` builds its destinations from `BrandFeatures` (a disabled tab is hidden, a hidden selected tab falls back to the first). `AppTopBarLayout` got an `actions` slot.
+- Tests: 49 in `:sample:dnd` (24 new or updated): ViewModels with an in-memory `FakeFavoriteRepository` and `FakeSettingsRepository`, `SettingsRepositoryImplTest` (in-memory DataStore), and `FavoriteRepositoryImplTest` on the real Room database in memory (JVM only). `make test`, mock end-to-end, `assembleDebug`, `assembleRelease` (`verifyNoMockFiles`) and `desktopApp:jvmJar` pass.
+- Known gaps: the saved theme is read asynchronously, so a user with a saved non-system theme may see one frame of the system theme at startup; the JVM prints a native-access warning from the bundled SQLite loader; Room migrations are not needed yet (schema version 1); the favorites row stores name and level only, so a favorite opened offline still needs the network for its detail until phase 4 caching.
+
 ### Phase 4: caching and offline
 
 - Cache list and detail responses in the database with a freshness policy. Show cached data first, refresh in the background, show an offline indicator.
@@ -203,7 +216,7 @@ Accessibility pass (content descriptions, contrast, font scaling, keyboard focus
 - **Adaptive versions must match Compose Multiplatform.** The CMP what's-new pages list the paired `org.jetbrains.compose.material3.adaptive` version (1.12.2 uses 1.3.0, 1.13.0-rc01 uses 1.4.0-alpha01). With the wrong one, `NavigableListDetailPaneScaffold` and `AnimatedPane` did not resolve on JVM. `ListDetailLayout` therefore uses the plain `ListDetailPaneScaffold` and `NavigationBackHandler` (`org.jetbrains.androidx.navigationevent:navigationevent-compose`), the documented multiplatform back API. Pane animations can be added later with `AnimatedPane` once confirmed for JVM.
 - **N+1 requests** for list enrichment (section 2). Mitigated by lazy loading and caching.
 - **API changes or downtime.** The API is community-run, so everything must degrade to cached data and clear error states.
-- **Room KMP on Desktop** needs the bundled SQLite driver and a database file location per OS.
+- **Room KMP on Desktop** needs the bundled SQLite driver and a database file location per OS. Solved with `~/.white-label-sample/` (works on Linux, macOS and Windows); not yet run in a real Desktop window.
 - **Payload size**: monster details are large. Parse only the fields the UI uses (`ignoreUnknownKeys`) and keep DTOs separate from domain models.
 
 ## 9. Open questions

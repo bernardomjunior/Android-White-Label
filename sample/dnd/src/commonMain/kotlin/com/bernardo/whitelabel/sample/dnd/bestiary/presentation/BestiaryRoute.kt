@@ -15,7 +15,7 @@ import org.koin.core.parameter.parametersOf
 
 /**
  * The bestiary destination: monster list and stat block in an adaptive list-detail layout.
- * The only bestiary composable that talks to ViewModels.
+ * Talks to ViewModels, together with [MonsterDetailRoute].
  */
 @Composable
 fun BestiaryRoute(modifier: Modifier = Modifier) {
@@ -31,12 +31,7 @@ fun BestiaryRoute(modifier: Modifier = Modifier) {
                 selectedIndex = selectedKey,
             )
         },
-        detail = { index, onBack ->
-            // One ViewModel per monster, keyed by its index.
-            val viewModel = koinViewModel<MonsterDetailViewModel>(key = "monster-$index") { parametersOf(index) }
-            val state by viewModel.state.collectAsState()
-            MonsterDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack)
-        },
+        detail = { index, onBack -> MonsterDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
@@ -44,4 +39,19 @@ fun BestiaryRoute(modifier: Modifier = Modifier) {
             )
         },
     )
+}
+
+/**
+ * The stat block of one monster, with its own ViewModel (one per [index]). Public so other
+ * features (favorites) can show it.
+ */
+@Composable
+fun MonsterDetailRoute(
+    index: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel = koinViewModel<MonsterDetailViewModel>(key = "monster-$index") { parametersOf(index) }
+    val state by viewModel.state.collectAsState()
+    MonsterDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack, modifier = modifier)
 }

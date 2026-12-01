@@ -19,4 +19,7 @@ interface BrandConfig {
 
     /** Colors for light and dark mode. */
     val colors: BrandColors
+
+    /** Which parts of the app this brand ships. Everything is on unless a brand turns it off. */
+    val features: BrandFeatures get() = BrandFeatures()
 }

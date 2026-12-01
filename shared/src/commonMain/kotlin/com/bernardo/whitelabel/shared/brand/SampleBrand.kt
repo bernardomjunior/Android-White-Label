@@ -3,6 +3,7 @@ package com.bernardo.whitelabel.shared.brand
 import com.bernardo.whitelabel.core.brand.BrandColorScheme
 import com.bernardo.whitelabel.core.brand.BrandColors
 import com.bernardo.whitelabel.core.brand.BrandConfig
+import com.bernardo.whitelabel.core.brand.BrandFeatures
 
 /**
  * The brand this repository ships with: placeholder values for the sample app. A fork replaces
@@ -13,6 +14,14 @@ internal object SampleBrand : BrandConfig {
 
     // The D&D 5e API, 2014 ruleset. Mock files in shared/mocks/ use paths relative to this URL.
     override val apiBaseUrl: String = "https://www.dnd5eapi.co/api/2014"
+
+    // Which tabs this brand ships. A fork turns a feature off here; no feature code changes.
+    override val features: BrandFeatures = BrandFeatures(
+        bestiary = true,
+        spellbook = true,
+        favorites = true,
+        settings = true,
+    )
 
     override val colors: BrandColors = BrandColors(
         light = BrandColorScheme(

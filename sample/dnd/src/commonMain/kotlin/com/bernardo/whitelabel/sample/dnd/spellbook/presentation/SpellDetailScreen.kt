@@ -25,6 +25,7 @@ import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -61,6 +62,14 @@ fun SpellDetailScreen(
         title = spell?.name.orEmpty(),
         subtitle = spell?.let { spellSubtitle(it) },
         navigationIcon = { BackNavigationIcon(onBack) },
+        actions = {
+            if (state is SpellDetailUiState.Content) {
+                FavoriteToggle(
+                    isFavorite = state.isFavorite,
+                    onToggle = { onAction(SpellDetailAction.ToggleFavorite) },
+                )
+            }
+        },
         modifier = modifier,
     ) {
         Box(modifier = Modifier.weight(1f)) {

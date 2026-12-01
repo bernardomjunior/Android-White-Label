@@ -8,6 +8,8 @@ data class BestiaryUiState(
     val query: String = "",
     val challengeRating: Double? = null,
     val list: MonsterListState = MonsterListState.Loading,
+    /** API indexes of the monsters saved as favorites. */
+    val favorites: Set<String> = emptySet(),
 )
 
 sealed interface MonsterListState {
@@ -20,5 +22,6 @@ sealed interface MonsterListState {
 sealed interface BestiaryAction {
     data class QueryChanged(val query: String) : BestiaryAction
     data class ChallengeRatingSelected(val challengeRating: Double?) : BestiaryAction
+    data class ToggleFavorite(val monster: MonsterSummary) : BestiaryAction
     data object Retry : BestiaryAction
 }

@@ -30,6 +30,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -77,6 +78,14 @@ fun MonsterDetailScreen(
         title = (state as? MonsterDetailUiState.Content)?.monster?.name.orEmpty(),
         subtitle = (state as? MonsterDetailUiState.Content)?.monster?.let { monsterSubtitle(it) },
         navigationIcon = { BackNavigationIcon(onBack) },
+        actions = {
+            if (state is MonsterDetailUiState.Content) {
+                FavoriteToggle(
+                    isFavorite = state.isFavorite,
+                    onToggle = { onAction(MonsterDetailAction.ToggleFavorite) },
+                )
+            }
+        },
         modifier = modifier,
     ) {
         Box(modifier = Modifier.weight(1f)) {

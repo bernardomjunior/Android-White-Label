@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 kotlin {
@@ -41,6 +43,14 @@ kotlin {
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
+            // Local storage: Room (favorites) with the bundled SQLite driver, DataStore (settings).
+            implementation(libs.room.runtime)
+            implementation(libs.sqlite.bundled)
+            implementation(libs.datastore.preferences.core)
+        }
+        androidMain.dependencies {
+            // androidContext() gives the platform storage code the application context.
+            implementation(libs.koin.android)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -53,6 +63,15 @@ kotlin {
 dependencies {
     // Lets Android Studio render the @Preview functions of this module.
     androidRuntimeClasspath(libs.compose.tooling)
+
+    // Room's compiler runs once per target that holds Room annotations (the database is in commonMain).
+    add("kspAndroid", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
+}
+
+room {
+    // Exported schemas are checked in, so migrations can be tested against them later.
+    schemaDirectory("$projectDir/schemas")
 }
 
 compose.resources {

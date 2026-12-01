@@ -1,6 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +32,7 @@ class BestiaryViewModelTest {
     @Test
     fun loadsEveryMonsterOnStart() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository)
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
 
         assertEquals(MonsterListState.Loading, viewModel.state.value.list)
         advanceUntilIdle()
@@ -41,7 +44,7 @@ class BestiaryViewModelTest {
     @Test
     fun typingIsDebouncedIntoOneSearch() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository)
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.QueryChanged("g"))
@@ -58,7 +61,7 @@ class BestiaryViewModelTest {
     @Test
     fun challengeRatingIsSentAndShown() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository)
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.ChallengeRatingSelected(0.25))
@@ -70,7 +73,10 @@ class BestiaryViewModelTest {
 
     @Test
     fun noResultsShowTheEmptyState() = runTest(dispatcher) {
-        val viewModel = BestiaryViewModel(FakeMonsterRepository(listResults = listOf(DataResult.Success(emptyList()))))
+        val viewModel = BestiaryViewModel(
+            FakeMonsterRepository(listResults = listOf(DataResult.Success(emptyList()))),
+            FakeFavoriteRepository(),
+        )
         advanceUntilIdle()
 
         assertEquals(MonsterListState.Empty, viewModel.state.value.list)
@@ -81,7 +87,7 @@ class BestiaryViewModelTest {
         val repository = FakeMonsterRepository(
             listResults = listOf(DataResult.Failure(DataError.Network), DataResult.Success(PreviewMonsters.summaries)),
         )
-        val viewModel = BestiaryViewModel(repository)
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
         advanceUntilIdle()
         assertEquals(MonsterListState.Error(DataError.Network), viewModel.state.value.list)
 
@@ -90,5 +96,35 @@ class BestiaryViewModelTest {
 
         assertEquals(MonsterListState.Content(PreviewMonsters.summaries), viewModel.state.value.list)
         assertEquals(2, repository.listCalls.size)
+    }
+
+    @Test
+    fun togglingAMonsterAddsAndRemovesItAsAFavorite() = runTest(dispatcher) {
+        val favorites = FakeFavoriteRepository()
+        val viewModel = BestiaryViewModel(FakeMonsterRepository(), favorites)
+        advanceUntilIdle()
+        val goblin = PreviewMonsters.summaries.first()
+
+        viewModel.onAction(BestiaryAction.ToggleFavorite(goblin))
+        advanceUntilIdle()
+
+        assertEquals(setOf(goblin.index), viewModel.state.value.favorites)
+        assertEquals(listOf(Favorite(FavoriteKind.Monster, goblin.index, goblin.name)), favorites.current)
+
+        viewModel.onAction(BestiaryAction.ToggleFavorite(goblin))
+        advanceUntilIdle()
+
+        assertEquals(emptySet(), viewModel.state.value.favorites)
+    }
+
+    @Test
+    fun onlyMonsterFavoritesAreShownAsFavorites() = runTest(dispatcher) {
+        val favorites = FakeFavoriteRepository(
+            listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3), Favorite(FavoriteKind.Monster, "lion", "Lion")),
+        )
+        val viewModel = BestiaryViewModel(FakeMonsterRepository(), favorites)
+        advanceUntilIdle()
+
+        assertEquals(setOf("lion"), viewModel.state.value.favorites)
     }
 }

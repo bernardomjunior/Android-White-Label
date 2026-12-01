@@ -23,6 +23,7 @@ import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
@@ -106,8 +107,10 @@ fun SpellbookScreen(
                 )
                 is SpellListState.Content -> SpellList(
                     spells = list.spells,
+                    favorites = state.favorites,
                     selectedIndex = selectedIndex,
                     onSpellClick = onSpellClick,
+                    onToggleFavorite = { onAction(SpellbookAction.ToggleFavorite(it)) },
                 )
             }
         }
@@ -117,8 +120,10 @@ fun SpellbookScreen(
 @Composable
 private fun SpellList(
     spells: List<SpellSummary>,
+    favorites: Set<String>,
     selectedIndex: String?,
     onSpellClick: (String) -> Unit,
+    onToggleFavorite: (SpellSummary) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -133,6 +138,12 @@ private fun SpellList(
                 modifier = Modifier.fillMaxWidth(),
                 leadingContent = { Monogram(spell.level.toString()) },
                 supportingContent = { Text(spellLevelLabel(spell.level)) },
+                trailingContent = {
+                    FavoriteToggle(
+                        isFavorite = spell.index in favorites,
+                        onToggle = { onToggleFavorite(spell) },
+                    )
+                },
             ) {
                 Text(spell.name, style = MaterialTheme.typography.titleMedium)
             }
@@ -157,6 +168,7 @@ private fun SpellbookScreenContentPreview() {
                 state = SpellbookUiState(
                     school = SpellSchool.Evocation,
                     list = SpellListState.Content(PreviewSpells.summaries),
+                    favorites = setOf("fireball"),
                 ),
                 onAction = {},
                 onSpellClick = {},

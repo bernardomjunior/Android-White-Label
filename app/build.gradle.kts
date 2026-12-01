@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.koin.android)
     // Lets Android Studio render the @Preview functions of :shared.
     debugImplementation(libs.compose.tooling)
 }

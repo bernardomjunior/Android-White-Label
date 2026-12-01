@@ -3,6 +3,11 @@ package com.bernardo.whitelabel.sample.dnd.spellbook.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
+import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellRepository
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
 import kotlinx.coroutines.FlowPreview
@@ -18,9 +23,10 @@ import kotlinx.coroutines.launch
 /** Typing pauses this long before a search request is sent. */
 internal const val SPELL_SEARCH_DEBOUNCE_MILLIS = 300L
 
-/** Spell list: search by name (debounced), filter by level and school. */
+/** Spell list: search by name (debounced), filter by level and school, mark favorites. */
 class SpellbookViewModel(
     private val repository: SpellRepository,
+    private val favorites: FavoriteRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SpellbookUiState())
@@ -33,6 +39,11 @@ class SpellbookViewModel(
 
     init {
         viewModelScope.launch { loadOnChanges() }
+        viewModelScope.launch {
+            favorites.observeIndexes(FavoriteKind.Spell).collect { indexes ->
+                _state.update { it.copy(favorites = indexes) }
+            }
+        }
     }
 
     fun onAction(action: SpellbookAction) {
@@ -48,6 +59,13 @@ class SpellbookViewModel(
             is SpellbookAction.SchoolSelected -> {
                 _state.update { it.copy(school = action.school) }
                 school.value = action.school
+            }
+            is SpellbookAction.ToggleFavorite -> {
+                val spell = action.spell
+                val isFavorite = spell.index in _state.value.favorites
+                viewModelScope.launch {
+                    favorites.toggle(Favorite(FavoriteKind.Spell, spell.index, spell.name, spell.level), isFavorite)
+                }
             }
             SpellbookAction.Retry -> retries.update { it + 1 }
         }

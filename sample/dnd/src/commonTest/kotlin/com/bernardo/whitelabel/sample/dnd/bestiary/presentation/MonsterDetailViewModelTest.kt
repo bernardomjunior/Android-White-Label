@@ -2,10 +2,14 @@ package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
 import app.cash.turbine.test
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -28,7 +32,7 @@ class MonsterDetailViewModelTest {
     @Test
     fun loadsTheMonsterForItsIndex() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = MonsterDetailViewModel("goblin", repository)
+        val viewModel = MonsterDetailViewModel("goblin", repository, FakeFavoriteRepository())
 
         viewModel.state.test {
             assertEquals(MonsterDetailUiState.Loading, awaitItem())
@@ -42,7 +46,7 @@ class MonsterDetailViewModelTest {
         val repository = FakeMonsterRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewMonsters.goblin)),
         )
-        val viewModel = MonsterDetailViewModel("goblin", repository)
+        val viewModel = MonsterDetailViewModel("goblin", repository, FakeFavoriteRepository())
 
         viewModel.state.test {
             assertEquals(MonsterDetailUiState.Loading, awaitItem())
@@ -53,5 +57,44 @@ class MonsterDetailViewModelTest {
             assertEquals(MonsterDetailUiState.Loading, awaitItem())
             assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin), awaitItem())
         }
+    }
+
+    @Test
+    fun aSavedMonsterIsShownAsFavorite() = runTest(dispatcher) {
+        val favorites = FakeFavoriteRepository(listOf(Favorite(FavoriteKind.Monster, "goblin", "Goblin")))
+        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+        advanceUntilIdle()
+
+        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true), viewModel.state.value)
+    }
+
+    @Test
+    fun togglingSavesAndRemovesTheMonster() = runTest(dispatcher) {
+        val favorites = FakeFavoriteRepository()
+        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+        advanceUntilIdle()
+
+        viewModel.onAction(MonsterDetailAction.ToggleFavorite)
+        advanceUntilIdle()
+
+        assertEquals(listOf(Favorite(FavoriteKind.Monster, "goblin", "Goblin")), favorites.current)
+        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true), viewModel.state.value)
+
+        viewModel.onAction(MonsterDetailAction.ToggleFavorite)
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), favorites.current)
+        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = false), viewModel.state.value)
+    }
+
+    @Test
+    fun togglingBeforeTheMonsterLoadsDoesNothing() = runTest(dispatcher) {
+        val favorites = FakeFavoriteRepository()
+        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+
+        viewModel.onAction(MonsterDetailAction.ToggleFavorite)
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), favorites.current)
     }
 }

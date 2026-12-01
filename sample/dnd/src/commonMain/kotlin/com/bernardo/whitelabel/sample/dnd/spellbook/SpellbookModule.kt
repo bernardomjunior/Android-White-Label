@@ -12,5 +12,5 @@ import org.koin.dsl.module
 internal val spellbookModule = module {
     single<SpellRepository> { SpellRepositoryImpl(get()) }
     viewModelOf(::SpellbookViewModel)
-    viewModel { (index: String) -> SpellDetailViewModel(index, get()) }
+    viewModel { (index: String) -> SpellDetailViewModel(index, get(), get()) }
 }
