@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "List classes - success",
+  "description": "A subset of the SRD class list.",
+  "request": { "method": "GET", "url": "/classes" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "barbarian", "name": "Barbarian", "url": "/api/2014/classes/barbarian" },
+        { "index": "bard", "name": "Bard", "url": "/api/2014/classes/bard" },
+        { "index": "wizard", "name": "Wizard", "url": "/api/2014/classes/wizard" }
+      ]
+    },
+    "delayMillis": 400
+  }
+}

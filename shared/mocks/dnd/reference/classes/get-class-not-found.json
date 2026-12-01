@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Class detail - not found",
+  "description": "Any class without its own mock answers 404 (bard and barbarian show the error state).",
+  "request": { "method": "GET", "url": "/classes/{index}", "urlMatch": "template" },
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "Not found" }
+  }
+}

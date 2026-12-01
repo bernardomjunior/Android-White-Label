@@ -19,6 +19,7 @@ internal object SampleBrand : BrandConfig {
     override val features: BrandFeatures = BrandFeatures(
         bestiary = true,
         spellbook = true,
+        reference = true,
         favorites = true,
         settings = true,
     )

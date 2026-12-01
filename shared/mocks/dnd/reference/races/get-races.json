@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "List races - success",
+  "description": "A subset of the SRD race list.",
+  "request": { "method": "GET", "url": "/races" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "dwarf", "name": "Dwarf", "url": "/api/2014/races/dwarf" },
+        { "index": "elf", "name": "Elf", "url": "/api/2014/races/elf" },
+        { "index": "halfling", "name": "Halfling", "url": "/api/2014/races/halfling" }
+      ]
+    },
+    "delayMillis": 400
+  }
+}

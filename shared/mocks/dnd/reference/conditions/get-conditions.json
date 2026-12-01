@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "List conditions - success",
+  "description": "A subset of the SRD condition list.",
+  "request": { "method": "GET", "url": "/conditions" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "blinded", "name": "Blinded", "url": "/api/2014/conditions/blinded" },
+        { "index": "charmed", "name": "Charmed", "url": "/api/2014/conditions/charmed" },
+        { "index": "prone", "name": "Prone", "url": "/api/2014/conditions/prone" }
+      ]
+    },
+    "delayMillis": 400
+  }
+}

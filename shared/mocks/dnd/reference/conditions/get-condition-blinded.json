@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "Condition detail - blinded",
+  "description": "Real API payload (captured 2026-12-01): each effect is a '- ' bullet.",
+  "request": { "method": "GET", "url": "/conditions/blinded" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "index": "blinded",
+      "name": "Blinded",
+      "desc": [
+        "- A blinded creature can't see and automatically fails any ability check that requires sight.",
+        "- Attack rolls against the creature have advantage, and the creature's attack rolls have disadvantage."
+      ],
+      "url": "/api/2014/conditions/blinded"
+    }
+  }
+}

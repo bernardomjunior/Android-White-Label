@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Equipment detail - not found",
+  "description": "Any item without its own mock answers 404.",
+  "request": { "method": "GET", "url": "/equipment/{index}", "urlMatch": "template" },
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "Not found" }
+  }
+}

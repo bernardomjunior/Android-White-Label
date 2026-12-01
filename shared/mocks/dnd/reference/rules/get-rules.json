@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "List rules - success",
+  "description": "A subset of the SRD rules list (the real list has 137 entries, top-level and nested together).",
+  "request": { "method": "GET", "url": "/rules" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "adventuring", "name": "Adventuring", "url": "/api/2014/rules/adventuring" },
+        { "index": "time", "name": "Time", "url": "/api/2014/rules/time" },
+        { "index": "traps", "name": "Traps", "url": "/api/2014/rules/traps" }
+      ]
+    },
+    "delayMillis": 400
+  }
+}

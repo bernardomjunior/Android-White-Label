@@ -108,6 +108,24 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
+    fun dndReferenceListsAndDetailsForEveryKind() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(client.execute<String>(get(path))).data
+
+        assertTrue("wizard" in body("/classes") && "Spellbook" in body("/classes/wizard"))
+        assertTrue("halfling" in body("/races") && "Fey Ancestry" in body("/races/elf"))
+        assertTrue("shield" in body("/equipment") && "two_handed_damage" in body("/equipment/longsword"))
+        assertTrue("prone" in body("/conditions") && "can't see" in body("/conditions/blinded"))
+        assertTrue("traps" in body("/rules") && "between-adventures" in body("/rules/adventuring"))
+        assertTrue("**minutes**" in body("/rules/time"))
+        listOf("/classes/bard", "/races/dwarf", "/equipment/dagger", "/conditions/prone", "/rules/traps").forEach { path ->
+            assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get(path))).statusCode, path)
+        }
+    }
+
+    @Test
     fun dndMonsterDetailsNotFoundAndTimeout() = runTest {
         if (!mockBuild) return@runTest
         val client = client()

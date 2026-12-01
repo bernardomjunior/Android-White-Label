@@ -7,6 +7,7 @@ package com.bernardo.whitelabel.core.brand
 data class BrandFeatures(
     val bestiary: Boolean = true,
     val spellbook: Boolean = true,
+    val reference: Boolean = true,
     val favorites: Boolean = true,
     val settings: Boolean = true,
 )

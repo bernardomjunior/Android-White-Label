@@ -31,12 +31,15 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_me
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_bestiary
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_favorites
+import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_reference
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_settings
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_spellbook
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_bestiary
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_reference
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_settings
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_spellbook
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_star
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceRoute
 import com.bernardo.whitelabel.sample.dnd.settings.presentation.SettingsRoute
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellbookRoute
 import org.jetbrains.compose.resources.painterResource
@@ -46,6 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private const val BESTIARY = "bestiary"
 private const val SPELLBOOK = "spellbook"
+private const val REFERENCE = "reference"
 private const val FAVORITES = "favorites"
 private const val SETTINGS = "settings"
 
@@ -70,6 +74,7 @@ fun DndApp(modifier: Modifier = Modifier) {
             when (destination) {
                 BESTIARY -> BestiaryRoute()
                 SPELLBOOK -> SpellbookRoute()
+                REFERENCE -> ReferenceRoute()
                 FAVORITES -> FavoritesRoute()
                 SETTINGS -> SettingsRoute()
             }
@@ -105,6 +110,15 @@ internal fun DndShell(
                     key = SPELLBOOK,
                     label = stringResource(Res.string.destination_spellbook),
                     icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
+                ),
+            )
+        }
+        if (features.reference) {
+            add(
+                AppDestination(
+                    key = REFERENCE,
+                    label = stringResource(Res.string.destination_reference),
+                    icon = { Icon(painterResource(Res.drawable.ic_reference), contentDescription = null) },
                 ),
             )
         }

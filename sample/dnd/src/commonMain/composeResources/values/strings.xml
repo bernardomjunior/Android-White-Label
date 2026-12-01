@@ -11,6 +11,53 @@
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
 
+    <!-- Reference -->
+    <string name="destination_reference">Reference</string>
+    <string name="reference_title">Reference</string>
+    <string name="reference_search_placeholder">Search this list</string>
+    <string name="reference_empty_title">Nothing found</string>
+    <string name="reference_empty_message">Try another name or another list.</string>
+    <string name="reference_select_title">Pick an entry</string>
+    <string name="reference_select_message">Its details will show here.</string>
+    <plurals name="reference_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="reference_kind_classes">Classes</string>
+    <string name="reference_kind_races">Races</string>
+    <string name="reference_kind_equipment">Equipment</string>
+    <string name="reference_kind_conditions">Conditions</string>
+    <string name="reference_kind_rules">Rules</string>
+    <string name="fact_hit_die">Hit die</string>
+    <string name="fact_saving_throws">Saving throws</string>
+    <string name="fact_spellcasting_ability">Spellcasting</string>
+    <string name="fact_speed">Speed</string>
+    <string name="fact_size">Size</string>
+    <string name="fact_ability_bonuses">Ability bonuses</string>
+    <string name="fact_languages">Languages</string>
+    <string name="fact_category">Category</string>
+    <string name="fact_cost">Cost</string>
+    <string name="fact_weight">Weight</string>
+    <string name="fact_weapon_type">Weapon type</string>
+    <string name="fact_damage">Damage</string>
+    <string name="fact_two_handed_damage">Two-handed damage</string>
+    <string name="fact_range">Range</string>
+    <string name="fact_armor_class">Armor class</string>
+    <string name="fact_properties">Properties</string>
+    <string name="section_description">Description</string>
+    <string name="section_proficiencies">Proficiencies</string>
+    <string name="section_skill_choices">Skill choices</string>
+    <string name="section_starting_equipment">Starting equipment</string>
+    <string name="section_subclasses">Subclasses</string>
+    <string name="section_age">Age</string>
+    <string name="section_alignment">Alignment</string>
+    <string name="section_size_details">Size</string>
+    <string name="section_language_details">Languages</string>
+    <string name="section_traits">Traits</string>
+    <string name="section_subraces">Subraces</string>
+    <string name="section_contents">Contents</string>
+    <string name="section_sub_rules">Related rules</string>
+
     <!-- Favorites -->
     <string name="favorites_title">Favorites</string>
     <plurals name="favorites_count">

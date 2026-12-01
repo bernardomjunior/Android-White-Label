@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "List equipment - success",
+  "description": "A subset of the SRD equipment list.",
+  "request": { "method": "GET", "url": "/equipment" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "dagger", "name": "Dagger", "url": "/api/2014/equipment/dagger" },
+        { "index": "longsword", "name": "Longsword", "url": "/api/2014/equipment/longsword" },
+        { "index": "shield", "name": "Shield", "url": "/api/2014/equipment/shield" }
+      ]
+    },
+    "delayMillis": 400
+  }
+}

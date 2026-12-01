@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "Class detail - wizard",
+  "description": "Real API payload (captured 2026-12-01), trimmed to the fields the app reads (the API also sends option sets, multi-classing and level links).",
+  "request": { "method": "GET", "url": "/classes/wizard" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "index": "wizard",
+      "name": "Wizard",
+      "hit_die": 6,
+      "proficiency_choices": [
+        { "desc": "Choose two from Arcana, History, Insight, Investigation, Medicine, and Religion", "choose": 2, "type": "proficiencies" }
+      ],
+      "proficiencies": [
+        { "index": "daggers", "name": "Daggers", "url": "/api/2014/proficiencies/daggers" },
+        { "index": "darts", "name": "Darts", "url": "/api/2014/proficiencies/darts" },
+        { "index": "slings", "name": "Slings", "url": "/api/2014/proficiencies/slings" },
+        { "index": "quarterstaffs", "name": "Quarterstaffs", "url": "/api/2014/proficiencies/quarterstaffs" },
+        { "index": "crossbows-light", "name": "Crossbows, light", "url": "/api/2014/proficiencies/crossbows-light" }
+      ],
+      "saving_throws": [
+        { "index": "int", "name": "INT", "url": "/api/2014/ability-scores/int" },
+        { "index": "wis", "name": "WIS", "url": "/api/2014/ability-scores/wis" }
+      ],
+      "starting_equipment": [
+        { "equipment": { "index": "spellbook", "name": "Spellbook", "url": "/api/2014/equipment/spellbook" }, "quantity": 1 }
+      ],
+      "starting_equipment_options": [
+        { "desc": "(a) a quarterstaff or (b) a dagger", "choose": 1, "type": "equipment" },
+        { "desc": "(a) a component pouch or (b) an arcane focus", "choose": 1, "type": "equipment" },
+        { "desc": "(a) a scholar's pack or (b) an explorer's pack", "choose": 1, "type": "equipment" }
+      ],
+      "subclasses": [
+        { "index": "evocation", "name": "Evocation", "url": "/api/2014/subclasses/evocation" }
+      ],
+      "spellcasting": {
+        "level": 1,
+        "spellcasting_ability": { "index": "int", "name": "INT", "url": "/api/2014/ability-scores/int" },
+        "info": [
+          {
+            "name": "Cantrips",
+            "desc": ["At 1st level, you know three cantrips of your choice from the wizard spell list. You learn additional wizard cantrips of your choice at higher levels, as shown in the Cantrips Known column of the Wizard table."]
+          },
+          {
+            "name": "Spellbook",
+            "desc": ["At 1st level, you have a spellbook containing six 1st- level wizard spells of your choice. Your spellbook is the repository of the wizard spells you know, except your cantrips, which are fixed in your mind."]
+          }
+        ]
+      },
+      "url": "/api/2014/classes/wizard"
+    }
+  }
+}

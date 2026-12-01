@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Condition detail - not found",
+  "description": "Any condition without its own mock answers 404.",
+  "request": { "method": "GET", "url": "/conditions/{index}", "urlMatch": "template" },
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "Not found" }
+  }
+}
