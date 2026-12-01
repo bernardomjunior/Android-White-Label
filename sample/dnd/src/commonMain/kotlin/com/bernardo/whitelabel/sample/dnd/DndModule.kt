@@ -2,6 +2,7 @@ package com.bernardo.whitelabel.sample.dnd
 
 import com.bernardo.whitelabel.sample.dnd.bestiary.bestiaryModule
 import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
+import com.bernardo.whitelabel.sample.dnd.spellbook.spellbookModule
 import org.koin.dsl.module
 
 /**
@@ -10,5 +11,5 @@ import org.koin.dsl.module
  */
 val dndModule = module {
     single { SrdApi(get()) }
-    includes(bestiaryModule)
+    includes(bestiaryModule, spellbookModule)
 }

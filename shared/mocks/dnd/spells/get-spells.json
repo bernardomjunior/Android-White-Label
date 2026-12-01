@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "List spells - success",
+  "description": "A subset of the SRD spell list (list entries carry the level). Also answers name searches (extra query params are ignored).",
+  "request": {
+    "method": "GET",
+    "url": "/spells"
+  },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 3,
+      "results": [
+        { "index": "fire-bolt", "name": "Fire Bolt", "level": 0, "url": "/api/2014/spells/fire-bolt" },
+        { "index": "fireball", "name": "Fireball", "level": 3, "url": "/api/2014/spells/fireball" },
+        { "index": "forgotten-spell", "name": "Forgotten Spell", "level": 9, "url": "/api/2014/spells/forgotten-spell" }
+      ]
+    },
+    "delayMillis": 600
+  }
+}

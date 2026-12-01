@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -21,12 +22,16 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_bestiary
+import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_spellbook
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_bestiary
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_spellbook
+import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellbookRoute
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 private const val BESTIARY = "bestiary"
+private const val SPELLBOOK = "spellbook"
 
 /**
  * Entry composable of the D&D sample app, the only one `:shared` calls. It reads the brand from
@@ -39,6 +44,7 @@ fun DndApp(modifier: Modifier = Modifier) {
         DndShell(modifier = modifier) { destination ->
             when (destination) {
                 BESTIARY -> BestiaryRoute()
+                SPELLBOOK -> SpellbookRoute()
             }
         }
     }
@@ -60,7 +66,14 @@ internal fun DndShell(
             label = stringResource(Res.string.destination_bestiary),
             icon = { Icon(painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
         ),
+        AppDestination(
+            key = SPELLBOOK,
+            label = stringResource(Res.string.destination_spellbook),
+            icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
+        ),
     )
+    // Keeps each destination's saved state (selection, scroll) while another one is shown.
+    val stateHolder = rememberSaveableStateHolder()
 
     AppScaffold(
         destinations = destinations,
@@ -69,7 +82,9 @@ internal fun DndShell(
         modifier = modifier,
     ) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            destinationContent(selectedKey)
+            stateHolder.SaveableStateProvider(selectedKey) {
+                destinationContent(selectedKey)
+            }
         }
     }
 }

@@ -146,6 +146,17 @@ Done when: the user can search, filter and open monsters on Android and Desktop,
 
 Same structure as phase 1 for spells: filter by level, class and school, detail with description, components and the classes that can cast it. Adds the second navigation destination, which exercises the navigation suite.
 
+**Progress (2026-12-01):** done, except filtering by class (left out: the API's `/spells` has no class filter; classes are listed in the detail) and a hand check on device and desktop.
+
+- `spellbook/domain`: `SpellSummary` (with level), `Spell`, `SpellLevels` (0 to 9), `SpellSchool` (enum of the eight schools, API index), `SpellRepository`.
+- `spellbook/data`: `SpellDto`, mappers, `SpellRepositoryImpl` (`name`, `level` and `school` query params; level 0 is a real filter).
+- `spellbook/presentation`: `SpellbookViewModel` (debounced search, level and school filters, retry), `SpellDetailViewModel`, `SpellbookScreen` (search, two filter chips; 4 previews), `SpellDetailScreen` (casting time, range, components, duration cards, concentration and ritual chips, material, description, at higher levels, classes; 3 previews), `SpellbookRoute`, `spellbookModule`.
+- Shared building blocks extracted to `common/presentation` and used by both features: `SearchField`, `FilterMenuChip` (generic), `Monogram`, `StatCard`, `BackNavigationIcon`.
+- `:core:ui`: `AppTopBar` became `AppTopBarLayout`, which collapses the large bar on scroll (`exitUntilCollapsedScrollBehavior` + nested scroll), fixing the always-large bar seen on the device. Both features use it.
+- `DndShell`: second destination (Spellbook), with `rememberSaveableStateHolder` so each tab keeps its selection and scroll when switching.
+- Mocks in `shared/mocks/dnd/spells/`: list, level 3 filter, Fireball and Fire Bolt details (real payloads), 404 template (`forgotten-spell`).
+- Tests: 12 new (repository mapping and errors, both ViewModels), 26 in `:sample:dnd`; 8 mock end-to-end tests (one new for spells). `make test`, `assembleRelease` (with `verifyNoMockFiles`), `desktopApp:jvmJar` pass. The install failed only because the phone was not connected.
+
 ### Phase 3: favorites and settings
 
 - Favorites for monsters and spells, stored locally (Room KMP with the bundled SQLite driver, see Q2). Favorites screen and a favorite toggle on lists and details.
@@ -201,7 +212,7 @@ Accessibility pass (content descriptions, contrast, font scaling, keyboard focus
 - **Q2. Local database. Resolved (2026-11-30):** Room KMP, confirmed at the start of phase 3.
 - **Q3. List card detail. Resolved:** names only in phase 1, type and challenge rating added in phase 4.
 - **Q4. App name and brand. Resolved:** placeholder name and tokens, kept in `BrandConfig`.
-- **Q5. Navigation library. Partly resolved (phase 1):** inside a destination, list to detail uses the adaptive list-detail navigator (keys are API indexes), not a NavHost. Top-level destinations are local state in `DndShell`. Navigation Compose with `@Serializable` routes is decided in phase 2, when a second destination and cross-feature links (a spell opened from a monster) appear.
+- **Q5. Navigation library. Partly resolved (phase 1):** inside a destination, list to detail uses the adaptive list-detail navigator (keys are API indexes), not a NavHost. Top-level destinations are local state in `DndShell`. Phase 2 added the second top-level destination and it still works as local state in `DndShell`. Navigation Compose with `@Serializable` routes is deferred to the first real cross-feature link (for example a spell opened from a monster's description), or phase 3.
 
 ## 10. Decisions log
 

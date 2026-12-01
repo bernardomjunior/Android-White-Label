@@ -91,6 +91,23 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
+    fun dndSpellListsAndDetails() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        val all = assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/spells"))).data
+        val level3 = assertIs<NetworkResult.Success<String>>(
+            client.execute<String>(get("/spells", mapOf("level" to "3"))),
+        ).data
+
+        assertTrue("fire-bolt" in all && "forgotten-spell" in all)
+        assertTrue("fireball" in level3 && "fire-bolt" !in level3)
+        assertTrue("bat guano" in assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/spells/fireball"))).data)
+        assertTrue("cantrip" !in assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/spells/fire-bolt"))).data)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/spells/forgotten-spell"))).statusCode)
+    }
+
+    @Test
     fun dndMonsterDetailsNotFoundAndTimeout() = runTest {
         if (!mockBuild) return@runTest
         val client = client()

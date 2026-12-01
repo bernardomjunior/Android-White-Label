@@ -1,37 +1,54 @@
 package com.bernardo.whitelabel.core.ui.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 
 /**
- * Expressive large top app bar with an optional subtitle and navigation icon. Texts are localized
- * by the caller. Wraps the experimental Material API so features do not need the opt-in.
+ * A screen with the expressive large top app bar above [content]. When scrollable content (a lazy
+ * list, a vertical scroll) scrolls down, the bar collapses to its small size, and it expands again
+ * when scrolled back to the top. Texts are localized by the caller. Wraps the experimental Material
+ * APIs so features do not need the opt-ins.
  */
 @Composable
-fun AppTopBar(
+fun AppTopBarLayout(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     navigationIcon: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    LargeFlexibleTopAppBar(
-        title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-        navigationIcon = navigationIcon,
-        modifier = modifier,
-    )
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Column(modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
+        LargeFlexibleTopAppBar(
+            title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+            navigationIcon = navigationIcon,
+            scrollBehavior = scrollBehavior,
+        )
+        content()
+    }
 }
 
 @PreviewLightDark
 @Composable
-private fun AppTopBarPreview() {
+private fun AppTopBarLayoutPreview() {
     PreviewTheme {
-        Surface { AppTopBar(title = "Bestiary", subtitle = "4 monsters") }
+        Surface {
+            AppTopBarLayout(title = "Bestiary", subtitle = "4 monsters") {
+                LazyColumn { items(20) { Text("Row $it") } }
+            }
+        }
     }
 }

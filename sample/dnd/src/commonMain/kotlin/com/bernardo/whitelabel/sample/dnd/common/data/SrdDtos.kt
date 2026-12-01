@@ -15,4 +15,6 @@ internal data class ResourceRefDto(
     val index: String,
     val name: String,
     val url: String? = null,
+    /** Only on spell list entries. */
+    val level: Int? = null,
 )

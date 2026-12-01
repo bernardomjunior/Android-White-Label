@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.components.AppTopBar
+import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
@@ -31,6 +29,8 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_charisma
@@ -39,10 +39,8 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_dexterity
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_intelligence
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_strength
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_wisdom
-import com.bernardo.whitelabel.sample.dnd.generated.resources.action_back
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
 import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
-import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_arrow_back
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_actions
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_armor_class
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_challenge
@@ -60,7 +58,6 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_subtitle_w
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_traits
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_unknown
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -76,21 +73,12 @@ fun MonsterDetailScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        AppTopBar(
-            title = (state as? MonsterDetailUiState.Content)?.monster?.name.orEmpty(),
-            subtitle = (state as? MonsterDetailUiState.Content)?.monster?.let { monsterSubtitle(it) },
-            navigationIcon = {
-                if (onBack != null) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painterResource(Res.drawable.ic_arrow_back),
-                            contentDescription = stringResource(Res.string.action_back),
-                        )
-                    }
-                }
-            },
-        )
+    AppTopBarLayout(
+        title = (state as? MonsterDetailUiState.Content)?.monster?.name.orEmpty(),
+        subtitle = (state as? MonsterDetailUiState.Content)?.monster?.let { monsterSubtitle(it) },
+        navigationIcon = { BackNavigationIcon(onBack) },
+        modifier = modifier,
+    ) {
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 MonsterDetailUiState.Loading -> LoadingState()
@@ -168,21 +156,6 @@ private fun CoreStats(monster: Monster, modifier: Modifier = Modifier) {
                 monster.xp,
             ),
         )
-    }
-}
-
-@Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-            Text(value, style = MaterialTheme.typography.titleMediumEmphasized)
-        }
     }
 }
 

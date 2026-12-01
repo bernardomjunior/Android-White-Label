@@ -3,6 +3,8 @@
     <string name="destination_bestiary">Bestiary</string>
     <string name="action_back">Back</string>
     <string name="action_retry">Try again</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="destination_spellbook">Spellbook</string>
 
     <!-- Errors -->
     <string name="error_title">Something went wrong</string>
@@ -17,7 +19,6 @@
         <item quantity="other">%1$d monsters</item>
     </plurals>
     <string name="bestiary_search_placeholder">Search monsters</string>
-    <string name="bestiary_search_clear">Clear search</string>
     <string name="bestiary_cr_any">Any challenge</string>
     <string name="bestiary_cr_value">Challenge %1$s</string>
     <string name="bestiary_empty_title">No monsters found</string>
@@ -48,4 +49,41 @@
     <string name="ability_intelligence">INT</string>
     <string name="ability_wisdom">WIS</string>
     <string name="ability_charisma">CHA</string>
+
+    <!-- Spellbook list -->
+    <string name="spellbook_title">Spellbook</string>
+    <plurals name="spellbook_count">
+        <item quantity="one">%1$d spell</item>
+        <item quantity="other">%1$d spells</item>
+    </plurals>
+    <string name="spellbook_search_placeholder">Search spells</string>
+    <string name="spellbook_level_any">Any level</string>
+    <string name="spellbook_level_cantrip">Cantrip</string>
+    <string name="spellbook_level_value">Level %1$d</string>
+    <string name="spellbook_school_any">Any school</string>
+    <string name="spellbook_empty_title">No spells found</string>
+    <string name="spellbook_empty_message">Try another name, level or school.</string>
+    <string name="spellbook_select_title">Pick a spell</string>
+    <string name="spellbook_select_message">Its description will show here.</string>
+    <string name="school_abjuration">Abjuration</string>
+    <string name="school_conjuration">Conjuration</string>
+    <string name="school_divination">Divination</string>
+    <string name="school_enchantment">Enchantment</string>
+    <string name="school_evocation">Evocation</string>
+    <string name="school_illusion">Illusion</string>
+    <string name="school_necromancy">Necromancy</string>
+    <string name="school_transmutation">Transmutation</string>
+
+    <!-- Spell detail -->
+    <string name="spell_subtitle">Level %1$d %2$s</string>
+    <string name="spell_subtitle_cantrip">%1$s cantrip</string>
+    <string name="spell_casting_time">Casting time</string>
+    <string name="spell_range">Range</string>
+    <string name="spell_components">Components</string>
+    <string name="spell_duration">Duration</string>
+    <string name="spell_concentration">Concentration</string>
+    <string name="spell_ritual">Ritual</string>
+    <string name="spell_material">Material: %1$s</string>
+    <string name="spell_at_higher_levels">At higher levels</string>
+    <string name="spell_classes">Classes</string>
 </resources>
