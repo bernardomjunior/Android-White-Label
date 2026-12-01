@@ -1,6 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -22,6 +24,7 @@ import com.bernardo.whitelabel.core.ui.theme.BrandTheme
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
+import com.bernardo.whitelabel.sample.dnd.common.presentation.OfflineBanner
 import com.bernardo.whitelabel.sample.dnd.favorites.presentation.FavoritesRoute
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
@@ -56,13 +59,14 @@ fun DndApp(modifier: Modifier = Modifier) {
     val brand: BrandConfig = koinInject()
     val appViewModel = koinViewModel<AppViewModel>()
     val themeMode by appViewModel.themeMode.collectAsState()
+    val isOffline by appViewModel.isOffline.collectAsState()
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
     BrandTheme(brand, darkTheme = darkTheme) {
-        DndShell(features = brand.features, modifier = modifier) { destination ->
+        DndShell(features = brand.features, isOffline = isOffline, modifier = modifier) { destination ->
             when (destination) {
                 BESTIARY -> BestiaryRoute()
                 SPELLBOOK -> SpellbookRoute()
@@ -81,6 +85,7 @@ fun DndApp(modifier: Modifier = Modifier) {
 @Composable
 internal fun DndShell(
     features: BrandFeatures,
+    isOffline: Boolean,
     modifier: Modifier = Modifier,
     destinationContent: @Composable (key: String) -> Unit,
 ) {
@@ -136,8 +141,14 @@ internal fun DndShell(
         modifier = modifier,
     ) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            stateHolder.SaveableStateProvider(selectedKey) {
-                destinationContent(selectedKey)
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f)) {
+                    stateHolder.SaveableStateProvider(selectedKey) {
+                        destinationContent(selectedKey)
+                    }
+                }
+                // At the bottom so it never sits under the status bar or the screens' own top bars.
+                OfflineBanner(visible = isOffline)
             }
         }
     }
@@ -147,7 +158,7 @@ internal fun DndShell(
 @Composable
 private fun DndShellPreview() {
     PreviewTheme {
-        DndShell(features = BrandFeatures()) {
+        DndShell(features = BrandFeatures(), isOffline = true) {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
                 message = stringResource(Res.string.bestiary_select_message),
@@ -160,7 +171,7 @@ private fun DndShellPreview() {
 @Composable
 private fun DndShellTwoFeaturesPreview() {
     PreviewTheme {
-        DndShell(features = BrandFeatures(favorites = false, settings = false)) {
+        DndShell(features = BrandFeatures(favorites = false, settings = false), isOffline = false) {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
                 message = stringResource(Res.string.bestiary_select_message),

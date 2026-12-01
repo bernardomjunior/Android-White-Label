@@ -11,7 +11,8 @@ import kotlinx.serialization.json.JsonPrimitive
 internal fun ResourceListDto.toMonsterSummaries(): List<MonsterSummary> =
     results.map { MonsterSummary(index = it.index, name = it.name) }
 
-internal fun MonsterDto.toMonster(): Monster = Monster(
+/** [origin] is the API's scheme and host; the API sends the image as a path on it. */
+internal fun MonsterDto.toMonster(origin: String): Monster = Monster(
     index = index,
     name = name,
     size = size,
@@ -38,6 +39,7 @@ internal fun MonsterDto.toMonster(): Monster = Monster(
     actions = actions.map { it.toTrait() },
     legendaryActions = legendaryActions.map { it.toTrait() },
     reactions = reactions.map { it.toTrait() },
+    imageUrl = image?.takeIf { it.isNotBlank() }?.let { origin + it },
 )
 
 private fun TraitDto.toTrait() = MonsterTrait(name = name, description = desc)

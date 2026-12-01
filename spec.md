@@ -182,6 +182,23 @@ Same structure as phase 1 for spells: filter by level, class and school, detail 
 - Resolve the list-item enrichment problem (Q3), probably by loading details lazily for visible rows and caching them.
 - Image caching through Coil 3 (`coil-network-ktor`), with monster images where the API has them and a themed placeholder otherwise.
 
+**Progress (2026-12-01):** code complete, tests and builds pass; not yet seen running (the phone was not connected), so the offline banner, the row details and the images are unchecked by eye.
+
+Decisions that differ from the bullets above:
+
+- **Time to live plus stale fallback, not stale-while-revalidate.** The SRD almost never changes, so a cached response younger than 7 days (`DndCacheConfig.timeToLive`) is used without asking the API; an older one is refreshed, and kept as a fallback if the API cannot be reached. This avoids a second emission (and a flicker) in every ViewModel. A 404 is never replaced by cached data.
+- **One global offline banner**, not one per screen: `OfflineTracker` (behind the `OfflineStatus` interface) turns true when a request fails for lack of connection and false on the next success; `AppViewModel` exposes it and `DndShell` shows `OfflineBanner` at the bottom of the content (so it never sits under the status bar or a screen's top bar).
+- **Cache lives in the existing Room database**, version 2, with an automatic migration (`AutoMigration(1, 2)`; schemas `1.json` and `2.json` in `sample/dnd/schemas/`). Table `cached_responses` (`cacheKey`, raw JSON `body`, `fetchedAt`). The key is the path plus the query in alphabetical order. Raw JSON is cached, so cached and live data go through the same decoding.
+- **Mock builds never cache** (`DndCacheConfig(enabled = !useMockNetwork)` in `initKoin`), so mock data cannot shadow the real API later. `dndModule` is therefore a function: `dndModule(cache = DndCacheConfig())`.
+
+What exists:
+
+- `common/data`: `SrdApi` is now the caching layer (constructor: client, `CachedResponseDao`, `OfflineTracker`, `origin`, config, clock); `get<T>(path, query)` returns `DataResult<T, DataError>`; `origin` is the API host, used to build image URLs; helpers `cacheKey`, `originOf`.
+- Q3 resolved: list rows show "Type · CR n" (for example "Beast · CR 1"). The list only has names, so each row's detail is loaded as the row is composed (`BestiaryAction.RowShown`, at most 4 at a time via a semaphore, each at most once, retried after a failure). Because the detail is cached, opening the monster later is instant and works offline. `MonsterBrief` (type, challenge rating, image URL) is kept in `BestiaryUiState.briefs`.
+- Images: Coil 3.6.3 (`coil-compose`, `coil-network-ktor3`) with the OkHttp Ktor engine on Android and JVM. `Monster.imageUrl` = API origin + the `image` path. `AvatarImage` (round, the monogram stays underneath until the picture loads or if it fails) on list rows once the brief is known; `HeroImage` at the top of the stat block, which takes no space when there is no picture or it fails to load. Coil's default caches apply (memory on every platform, disk on Android).
+- Tests: 72 in `:sample:dnd` (23 new or updated): `SrdApiTest` (fresh hit, stale refresh, stale fallback when offline, server error fallback, 404 is final, unreadable response not cached, unreadable cache entry replaced, caching off, key and origin helpers), image URL mapping, row brief loading (once per row, retry, at most 4 in parallel), `AppViewModelTest`, and `CachedResponseDaoTest` on real Room. `make test`, mock end-to-end, `assembleDebug`, `assembleRelease` (R8 with Coil, Ktor and Room, `verifyNoMockFiles`) and `desktopApp:jvmJar` pass.
+- Known gaps: the room migration 1 to 2 is generated but not run against a real version 1 database (Room's migration test helper needs an instrumented test); images are not loaded in mock mode (the mock files serve no images, so rows keep their monogram); spells have no pictures (the API has none); the favorites list still shows saved name and level only; no cache clearing in settings yet; Desktop has no disk image cache (Coil default).
+
 ### Phase 5: reference browsers
 
 Classes, races, equipment, conditions and rules as simple searchable reference lists, reusing the list-detail scaffold. Mostly data work, almost no new UI.
@@ -214,7 +231,7 @@ Accessibility pass (content descriptions, contrast, font scaling, keyboard focus
 - **Expressive APIs are experimental** and can change between releases. Contain the opt-in inside `:core:ui` so fixes are in one place.
 - **Release candidate dependencies.** Compose Multiplatform and Material 3 are on `1.13.0-rc01` (needed for public Expressive APIs). Move to `1.13.0` stable when it ships.
 - **Adaptive versions must match Compose Multiplatform.** The CMP what's-new pages list the paired `org.jetbrains.compose.material3.adaptive` version (1.12.2 uses 1.3.0, 1.13.0-rc01 uses 1.4.0-alpha01). With the wrong one, `NavigableListDetailPaneScaffold` and `AnimatedPane` did not resolve on JVM. `ListDetailLayout` therefore uses the plain `ListDetailPaneScaffold` and `NavigationBackHandler` (`org.jetbrains.androidx.navigationevent:navigationevent-compose`), the documented multiplatform back API. Pane animations can be added later with `AnimatedPane` once confirmed for JVM.
-- **N+1 requests** for list enrichment (section 2). Mitigated by lazy loading and caching.
+- **N+1 requests** for list enrichment (section 2). Mitigated by lazy loading, caching and at most 4 parallel requests (done in phase 4).
 - **API changes or downtime.** The API is community-run, so everything must degrade to cached data and clear error states.
 - **Room KMP on Desktop** needs the bundled SQLite driver and a database file location per OS. Solved with `~/.white-label-sample/` (works on Linux, macOS and Windows); not yet run in a real Desktop window.
 - **Payload size**: monster details are large. Parse only the fields the UI uses (`ignoreUnknownKeys`) and keep DTOs separate from domain models.

@@ -1,9 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.data.FakeNetworkClient
-import com.bernardo.whitelabel.sample.dnd.bestiary.data.FakeResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
+import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
@@ -20,7 +20,7 @@ class SpellRepositoryImplTest {
     fun listIsMappedAndFiltersAreSentAsQueryParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
 
-        val result = SpellRepositoryImpl(SrdApi(client)).spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
+        val result = SpellRepositoryImpl(testSrdApi(client)).spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
 
         assertEquals(
             listOf(SpellSummary("fire-bolt", "Fire Bolt", 0), SpellSummary("fireball", "Fireball", 3)),
@@ -34,7 +34,7 @@ class SpellRepositoryImplTest {
     @Test
     fun levelZeroIsAFilterAndNoFiltersSendNoParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
-        val repository = SpellRepositoryImpl(SrdApi(client))
+        val repository = SpellRepositoryImpl(testSrdApi(client))
 
         repository.spells(query = "", level = 0, school = null)
         repository.spells(query = "", level = null, school = null)
@@ -47,7 +47,7 @@ class SpellRepositoryImplTest {
     fun detailIsMapped() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val result = SpellRepositoryImpl(SrdApi(client)).spell("fireball")
+        val result = SpellRepositoryImpl(testSrdApi(client)).spell("fireball")
 
         val spell: Spell = assertIs<DataResult.Success<Spell>>(result).value
         assertEquals("/spells/fireball", client.requests.single().path)
@@ -66,7 +66,7 @@ class SpellRepositoryImplTest {
     fun cantripWithoutMaterialOrHigherLevel() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(CANTRIP_JSON) }
 
-        val spell = assertIs<DataResult.Success<Spell>>(SpellRepositoryImpl(SrdApi(client)).spell("fire-bolt")).value
+        val spell = assertIs<DataResult.Success<Spell>>(SpellRepositoryImpl(testSrdApi(client)).spell("fire-bolt")).value
 
         assertEquals(0, spell.level)
         assertNull(spell.material)
@@ -75,8 +75,8 @@ class SpellRepositoryImplTest {
 
     @Test
     fun failuresAreMappedToDataErrors() = runTest {
-        val notFound = SpellRepositoryImpl(SrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
-        val timeout = SpellRepositoryImpl(SrdApi(FakeNetworkClient { FakeResponse.Timeout }))
+        val notFound = SpellRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
+        val timeout = SpellRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
         assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.spell("x")).error)
         assertEquals(DataError.Network, assertIs<DataResult.Failure<DataError>>(timeout.spells("", null, null)).error)

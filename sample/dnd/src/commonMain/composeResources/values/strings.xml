@@ -7,6 +7,7 @@
     <string name="destination_spellbook">Spellbook</string>
     <string name="destination_favorites">Favorites</string>
     <string name="destination_settings">Settings</string>
+    <string name="offline_banner">You are offline. Showing saved data.</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
 
@@ -46,6 +47,7 @@
     <string name="bestiary_search_placeholder">Search monsters</string>
     <string name="bestiary_cr_any">Any challenge</string>
     <string name="bestiary_cr_value">Challenge %1$s</string>
+    <string name="monster_row_info">%1$s · CR %2$s</string>
     <string name="bestiary_empty_title">No monsters found</string>
     <string name="bestiary_empty_message">Try another name or challenge rating.</string>
     <string name="bestiary_select_title">Pick a monster</string>

@@ -1,10 +1,15 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -126,5 +131,82 @@ class BestiaryViewModelTest {
         advanceUntilIdle()
 
         assertEquals(setOf("lion"), viewModel.state.value.favorites)
+    }
+
+    @Test
+    fun aRowShownLoadsItsBriefOnlyOnce() = runTest(dispatcher) {
+        val repository = FakeMonsterRepository()
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+
+        viewModel.onAction(BestiaryAction.RowShown("goblin"))
+        viewModel.onAction(BestiaryAction.RowShown("goblin"))
+        advanceUntilIdle()
+        viewModel.onAction(BestiaryAction.RowShown("goblin"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("goblin"), repository.detailCalls)
+        assertEquals(
+            mapOf("goblin" to MonsterBrief(type = "humanoid", challengeRating = 0.25, imageUrl = null)),
+            viewModel.state.value.briefs,
+        )
+    }
+
+    @Test
+    fun aFailedBriefIsTriedAgainTheNextTimeTheRowIsShown() = runTest(dispatcher) {
+        val repository = FakeMonsterRepository(
+            detailResults = listOf(DataResult.Failure(DataError.Network), DataResult.Success(PreviewMonsters.goblin)),
+        )
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+
+        viewModel.onAction(BestiaryAction.RowShown("goblin"))
+        advanceUntilIdle()
+        assertEquals(emptyMap(), viewModel.state.value.briefs)
+
+        viewModel.onAction(BestiaryAction.RowShown("goblin"))
+        advanceUntilIdle()
+
+        assertEquals(2, repository.detailCalls.size)
+        assertEquals(setOf("goblin"), viewModel.state.value.briefs.keys)
+    }
+
+    @Test
+    fun atMostFourBriefsLoadAtTheSameTime() = runTest(dispatcher) {
+        val repository = GatedMonsterRepository()
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+
+        repeat(10) { viewModel.onAction(BestiaryAction.RowShown("monster-$it")) }
+        advanceUntilIdle()
+
+        assertEquals(MAX_PARALLEL_BRIEFS, repository.running)
+        assertEquals(MAX_PARALLEL_BRIEFS, repository.maxRunning)
+
+        repository.gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(10, viewModel.state.value.briefs.size)
+        assertEquals(MAX_PARALLEL_BRIEFS, repository.maxRunning)
+    }
+}
+
+/** Detail requests wait on [gate], and the number running at once is recorded. */
+private class GatedMonsterRepository : MonsterRepository {
+    val gate = CompletableDeferred<Unit>()
+    var running = 0
+        private set
+    var maxRunning = 0
+        private set
+
+    override suspend fun monsters(query: String, challengeRating: Double?): DataResult<List<MonsterSummary>, DataError> =
+        DataResult.Success(emptyList())
+
+    override suspend fun monster(index: String): DataResult<Monster, DataError> {
+        running++
+        maxRunning = maxOf(maxRunning, running)
+        gate.await()
+        running--
+        return DataResult.Success(PreviewMonsters.goblin)
     }
 }

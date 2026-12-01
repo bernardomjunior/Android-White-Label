@@ -31,6 +31,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
+import com.bernardo.whitelabel.sample.dnd.common.presentation.HeroImage
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -127,6 +128,9 @@ private fun StatBlock(monster: Monster, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (monster.imageUrl != null) {
+            item { HeroImage(imageUrl = monster.imageUrl, contentDescription = monster.name) }
+        }
         item { CoreStats(monster, section) }
         item { AbilityScoresRow(monster, section) }
         item { Details(monster, section) }

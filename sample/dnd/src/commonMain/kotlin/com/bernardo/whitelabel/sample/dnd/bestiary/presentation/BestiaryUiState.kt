@@ -1,5 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 
@@ -10,6 +11,8 @@ data class BestiaryUiState(
     val list: MonsterListState = MonsterListState.Loading,
     /** API indexes of the monsters saved as favorites. */
     val favorites: Set<String> = emptySet(),
+    /** Type, challenge rating and picture of the rows loaded so far, by API index. */
+    val briefs: Map<String, MonsterBrief> = emptyMap(),
 )
 
 sealed interface MonsterListState {
@@ -23,5 +26,8 @@ sealed interface BestiaryAction {
     data class QueryChanged(val query: String) : BestiaryAction
     data class ChallengeRatingSelected(val challengeRating: Double?) : BestiaryAction
     data class ToggleFavorite(val monster: MonsterSummary) : BestiaryAction
+
+    /** A row came into view: load its [MonsterBrief] if it is not loaded yet. */
+    data class RowShown(val index: String) : BestiaryAction
     data object Retry : BestiaryAction
 }

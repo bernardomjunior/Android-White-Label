@@ -47,10 +47,18 @@ kotlin {
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
             implementation(libs.datastore.preferences.core)
+            // Images: Coil 3 loads over the Ktor client.
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
         androidMain.dependencies {
             // androidContext() gives the platform storage code the application context.
             implementation(libs.koin.android)
+            // The Ktor engine Coil uses (same engine as :core:network).
+            implementation(libs.ktor.client.okhttp)
+        }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -33,6 +33,8 @@ internal data class MonsterDto(
     val actions: List<TraitDto> = emptyList(),
     @SerialName("legendary_actions") val legendaryActions: List<TraitDto> = emptyList(),
     val reactions: List<TraitDto> = emptyList(),
+    /** Path on the API host (`/api/images/monsters/lion.png`), absent for monsters without a picture. */
+    val image: String? = null,
 )
 
 @Serializable

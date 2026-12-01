@@ -4,6 +4,7 @@ import com.bernardo.whitelabel.core.common.di.commonModule
 import com.bernardo.whitelabel.core.network.di.liveNetworkEngineModule
 import com.bernardo.whitelabel.core.network.di.mockNetworkEngineModule
 import com.bernardo.whitelabel.core.network.di.networkModule
+import com.bernardo.whitelabel.sample.dnd.DndCacheConfig
 import com.bernardo.whitelabel.sample.dnd.dndModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
@@ -24,7 +25,8 @@ fun initKoin(
         networkModule,
         if (useMockNetwork) mockNetworkEngineModule else liveNetworkEngineModule,
         sharedModule,
-        dndModule,
+        // Mock responses must never be cached, or they would shadow the real API later.
+        dndModule(DndCacheConfig(enabled = !useMockNetwork)),
     )
     modules(extraModules)
 }

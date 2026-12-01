@@ -29,7 +29,21 @@ data class Monster(
     val actions: List<MonsterTrait>,
     val legendaryActions: List<MonsterTrait>,
     val reactions: List<MonsterTrait>,
+    /** Full URL of the picture, or null when the monster has none. */
+    val imageUrl: String? = null,
 )
+
+/**
+ * What a list row shows about a monster beyond its name. The list endpoint only returns names, so
+ * a brief is taken from the monster's detail (loaded, and cached, as the row comes into view).
+ */
+data class MonsterBrief(
+    val type: String,
+    val challengeRating: Double,
+    val imageUrl: String?,
+)
+
+fun Monster.toBrief() = MonsterBrief(type = type, challengeRating = challengeRating, imageUrl = imageUrl)
 
 /** A named block of rules text: a trait, an action, a reaction. */
 data class MonsterTrait(

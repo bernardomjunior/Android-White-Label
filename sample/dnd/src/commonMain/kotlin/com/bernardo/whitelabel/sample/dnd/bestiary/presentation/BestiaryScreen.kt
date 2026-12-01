@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -23,9 +24,11 @@ import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.ChallengeRatings
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
@@ -41,6 +44,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_empty_tit
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_search_placeholder
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_row_info
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,9 +103,11 @@ fun BestiaryScreen(
                 is MonsterListState.Content -> MonsterList(
                     monsters = list.monsters,
                     favorites = state.favorites,
+                    briefs = state.briefs,
                     selectedIndex = selectedIndex,
                     onMonsterClick = onMonsterClick,
                     onToggleFavorite = { onAction(BestiaryAction.ToggleFavorite(it)) },
+                    onRowShown = { onAction(BestiaryAction.RowShown(it)) },
                 )
             }
         }
@@ -112,9 +118,11 @@ fun BestiaryScreen(
 private fun MonsterList(
     monsters: List<MonsterSummary>,
     favorites: Set<String>,
+    briefs: Map<String, MonsterBrief>,
     selectedIndex: String?,
     onMonsterClick: (String) -> Unit,
     onToggleFavorite: (MonsterSummary) -> Unit,
+    onRowShown: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -123,12 +131,31 @@ private fun MonsterList(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items(monsters, key = { it.index }) { monster ->
+            // Rows are only composed near the screen, so this loads details for what the user sees.
+            LaunchedEffect(monster.index) { onRowShown(monster.index) }
+            val brief = briefs[monster.index]
             // Expressive single-selection list item: selected colors and shape morphing come from Material.
             ListItem(
                 selected = monster.index == selectedIndex,
                 onClick = { onMonsterClick(monster.index) },
                 modifier = Modifier.fillMaxWidth(),
-                leadingContent = { Monogram(monster.name.take(1).uppercase()) },
+                leadingContent = {
+                    AvatarImage(
+                        imageUrl = brief?.imageUrl,
+                        fallback = { Monogram(monster.name.take(1).uppercase()) },
+                    )
+                },
+                supportingContent = brief?.let { info ->
+                    {
+                        Text(
+                            stringResource(
+                                Res.string.monster_row_info,
+                                info.type.replaceFirstChar { it.uppercase() },
+                                formatChallengeRating(info.challengeRating),
+                            ),
+                        )
+                    }
+                },
                 trailingContent = {
                     FavoriteToggle(
                         isFavorite = monster.index in favorites,
@@ -160,6 +187,10 @@ private fun BestiaryScreenContentPreview() {
                     challengeRating = 0.25,
                     list = MonsterListState.Content(PreviewMonsters.summaries),
                     favorites = setOf("goblin"),
+                    briefs = mapOf(
+                        "goblin" to MonsterBrief(type = "humanoid", challengeRating = 0.25, imageUrl = null),
+                        "lion" to MonsterBrief(type = "beast", challengeRating = 1.0, imageUrl = null),
+                    ),
                 ),
                 onAction = {},
                 onMonsterClick = {},

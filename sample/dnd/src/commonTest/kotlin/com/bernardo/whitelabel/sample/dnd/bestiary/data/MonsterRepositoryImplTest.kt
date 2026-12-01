@@ -1,26 +1,25 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.core.network.NetworkClient
-import com.bernardo.whitelabel.core.network.NetworkRequest
-import com.bernardo.whitelabel.core.network.NetworkResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
-import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
+import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.TEST_ORIGIN
+import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.serializer
-import kotlin.reflect.KType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class MonsterRepositoryImplTest {
 
     @Test
     fun listIsMappedAndFiltersAreSentAsQueryParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
-        val repository = MonsterRepositoryImpl(SrdApi(client))
+        val repository = MonsterRepositoryImpl(testSrdApi(client))
 
         val result = repository.monsters(query = " gob ", challengeRating = 0.25)
 
@@ -37,7 +36,7 @@ class MonsterRepositoryImplTest {
     fun blankQueryAndNoFilterSendNoParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
 
-        MonsterRepositoryImpl(SrdApi(client)).monsters(query = "", challengeRating = 1.0)
+        MonsterRepositoryImpl(testSrdApi(client)).monsters(query = "", challengeRating = 1.0)
 
         assertEquals(mapOf("challenge_rating" to "1"), client.requests.single().queryParams)
     }
@@ -46,8 +45,7 @@ class MonsterRepositoryImplTest {
     fun detailIsMapped() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val monster = assertIs<DataResult.Success<*>>(MonsterRepositoryImpl(SrdApi(client)).monster("lion"))
-            .value as com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
+        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
 
         assertEquals("/monsters/lion", client.requests.single().path)
         assertEquals("Lion", monster.name)
@@ -62,10 +60,29 @@ class MonsterRepositoryImplTest {
     }
 
     @Test
+    fun theImagePathBecomesAFullUrlOnTheApiHost() = runTest {
+        val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
+
+        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
+
+        assertEquals("$TEST_ORIGIN/api/images/monsters/lion.png", monster.imageUrl)
+    }
+
+    @Test
+    fun aMonsterWithoutAPictureHasNoImageUrl() = runTest {
+        val noImage = DETAIL_JSON.replace(""""image":"/api/images/monsters/lion.png"""", """"image":null""")
+        val client = FakeNetworkClient { FakeResponse.Ok(noImage) }
+
+        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
+
+        assertNull(monster.imageUrl)
+    }
+
+    @Test
     fun failuresAreMappedToDataErrors() = runTest {
-        val notFound = MonsterRepositoryImpl(SrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
-        val serverError = MonsterRepositoryImpl(SrdApi(FakeNetworkClient { FakeResponse.Status(500) }))
-        val timeout = MonsterRepositoryImpl(SrdApi(FakeNetworkClient { FakeResponse.Timeout }))
+        val notFound = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
+        val serverError = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(500) }))
+        val timeout = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
         assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.monster("x")).error)
         assertEquals(DataError.Unexpected, assertIs<DataResult.Failure<DataError>>(serverError.monsters("", null)).error)
@@ -90,32 +107,5 @@ class MonsterRepositoryImplTest {
              "actions":[{"name":"Bite","desc":"Melee Weapon Attack.","attack_bonus":5}],
              "image":"/api/images/monsters/lion.png"}
         """.trimIndent()
-    }
-}
-
-internal sealed interface FakeResponse {
-    data class Ok(val body: String) : FakeResponse
-    data class Status(val code: Int) : FakeResponse
-    data object Timeout : FakeResponse
-}
-
-/** Answers every request with [respond] and decodes JSON bodies the way the real client does. */
-internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeResponse) : NetworkClient {
-
-    val requests = mutableListOf<NetworkRequest>()
-    private val json = Json { ignoreUnknownKeys = true }
-
-    @Suppress("UNCHECKED_CAST")
-    override suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> {
-        requests += request
-        return when (val response = respond(request)) {
-            is FakeResponse.Ok -> NetworkResult.Success(
-                data = json.decodeFromString(serializer(responseType), response.body) as T,
-                statusCode = 200,
-                headers = emptyMap(),
-            )
-            is FakeResponse.Status -> NetworkResult.Failure.Http(response.code, null, emptyMap())
-            FakeResponse.Timeout -> NetworkResult.Failure.Timeout(IllegalStateException("timeout"))
-        }
     }
 }
