@@ -9,7 +9,9 @@ plugins {
 kotlin {
     android {
         namespace = "com.bernardo.whitelabel.core.networkmock"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 30
 
         withHostTest { }

@@ -6,7 +6,9 @@ plugins {
 kotlin {
     android {
         namespace = "com.bernardo.whitelabel.core.common"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 30
 
         withHostTest { }

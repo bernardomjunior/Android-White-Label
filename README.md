@@ -1,6 +1,6 @@
 # Android White Label
 
-A white-label baseline for apps: Compose Multiplatform (Android and Desktop today, iOS and Web later), Koin, Ktor and kotlinx.serialization. Future projects are forked from it. See `CLAUDE.md` for the rules every change must follow.
+A white-label baseline for apps: Compose Multiplatform (Android and Desktop today, iOS and Web later), Material 3 Expressive, Koin, Ktor and kotlinx.serialization. Future projects are forked from it. See `CLAUDE.md` for the rules every change must follow, and `spec.md` for the sample app plan.
 
 ## Modules
 
@@ -8,11 +8,16 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 |---|---|
 | `:app` | Android entry point (application class, manifest, release mock guard). |
 | `:desktopApp` | Desktop (JVM) entry point. |
-| `:shared` | Shared UI, Koin startup (`initKoin`), sample health screen and the project's mock JSON files (`shared/mocks/`). |
+| `:shared` | Root composable (`App()`, which starts the sample app), Koin startup (`initKoin`), the brand instance (`SampleBrand`) and the project's mock JSON files (`shared/mocks/`). |
+| `:sample:dnd` | The sample app: a D&D 5e companion on the free D&D 5e API. Each feature is a package with `presentation`, `domain` and `data` folders. |
+| `:core:brand` | `BrandConfig`: app name, API base URL and color tokens. Pure Kotlin. |
+| `:core:ui` | `BrandTheme` (Material 3 Expressive from the brand tokens), the adaptive app shell (bottom bar on phones, navigation rail on wider windows) and shared state components. |
 | `:core:common` | Small shared utilities (logging abstraction). |
 | `:core:network` | Network library: contract, Ktor implementation, Koin module. See `core/network/README.md`. |
 | `:core:network-mock` | Mock engine, used only by `:core:network` and only in mock builds. |
 | `build-logic` | Gradle plugins that package the mock files and keep them out of release builds. |
+
+Compose Multiplatform and Material 3 are on `1.13.0-rc01` (public Expressive APIs), which needs Android SDK platform **37.1** installed (`compileSdk`). `minSdk` is 30.
 
 ## Commands
 
@@ -26,9 +31,9 @@ Use `gradlew.bat` instead of `./gradlew` on Windows. The `make` targets already 
 
 ## Mock network
 
-By default the app calls the real network configuration. The placeholder base URL (`api.example.com`) does not exist, so the sample screen shows "The request failed" until you set a real URL or use mocks.
+By default the app calls the real API configured in the brand (`SampleBrand.apiBaseUrl`, the D&D 5e API).
 
-To answer requests from the JSON files in `shared/mocks/`, set `USE_MOCK_NETWORK=true` before Gradle or Android Studio starts:
+To answer requests from the JSON files in `shared/mocks/` instead, set `USE_MOCK_NETWORK=true` before Gradle or Android Studio starts:
 
 ```
 USE_MOCK_NETWORK=true make run desktop
@@ -42,6 +47,6 @@ The mock file format is documented in `core/network/README.md`.
 
 ## Using this project as a fork
 
-1. Replace `PlaceholderNetworkConfig` in `:shared` with the real base URL and settings.
+1. Replace `SampleBrand` in `:shared` with your brand (name, API base URL, colors).
 2. Replace the sample `shared/mocks/` files with mocks for your API.
-3. Replace the sample health screen with your own features, each with `@PreviewLightDark` previews (see `CLAUDE.md`).
+3. Replace `:sample:dnd` with your own feature modules (and the call in `App()` and `initKoin`), each screen with `@PreviewLightDark` previews (see `CLAUDE.md`).

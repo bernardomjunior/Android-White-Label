@@ -15,7 +15,9 @@ val useMockNetwork: Boolean = providers.environmentVariable("USE_MOCK_NETWORK")
 kotlin {
     android {
         namespace = "com.bernardo.whitelabel.core.network"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 30
 
         withHostTest { }

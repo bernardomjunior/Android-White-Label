@@ -12,7 +12,9 @@ plugins {
 kotlin {
     android {
         namespace = "com.bernardo.whitelabel.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) { minorApiLevel = 1 }
+        }
         minSdk = 30
 
         // Needed by Compose resources (strings.xml, and the mock files in mock builds).
@@ -28,7 +30,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:common"))
+            implementation(project(":core:brand"))
             implementation(project(":core:network"))
+            implementation(project(":sample:dnd"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

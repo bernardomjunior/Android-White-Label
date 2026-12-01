@@ -1,10 +1,2 @@
 <resources>
-    <string name="health_title">Network sample</string>
-    <string name="health_loading">Calling GET /health…</string>
-    <string name="health_success">HTTP %1$d: %2$s</string>
-    <string name="health_error_http">The server answered with HTTP %1$d.</string>
-    <string name="health_error_timeout">The request timed out.</string>
-    <string name="health_error_serialization">The response could not be decoded.</string>
-    <string name="health_error_generic">The request failed.</string>
-    <string name="health_refresh">Call again</string>
 </resources>

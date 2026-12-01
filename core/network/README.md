@@ -121,7 +121,7 @@ Put a `.json` file anywhere under `shared/mocks/` (the project's mocks folder). 
 | `request.queryParams` | no | Query params that must be present. Extra params are ignored. |
 | `request.body` | no | Expected request body (JSON value or string). |
 | `request.bodyMatch` | no | `none` (default), `exact`, `json-subset`, `regex`. |
-| `response.statusCode` | yes* | Any HTTP status, 100 to 599. *Not needed when `failure` is set. |
+| `response.statusCode` | yes* | Any HTTP status, 100 to 599. *The whole `response` block can be left out when `failure` is set; if `response` is present (for example to add `delayMillis` before a failure), `statusCode` is still required. |
 | `response.headers` | no | Response headers. |
 | `response.body` | no | Inline JSON value or string. |
 | `response.bodyFile` | no | Path relative to this file's folder, to a `*.body.json` file under `mocks/` (`../` is allowed, leaving `mocks/` is not). Exclusive with `body`. |

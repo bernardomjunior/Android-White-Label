@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "name": "List monsters - challenge rating 1",
+  "description": "Filtered list. Wins over the unfiltered list because it has more constraints.",
+  "request": {
+    "method": "GET",
+    "url": "/monsters",
+    "queryParams": { "challenge_rating": "1" }
+  },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 1,
+      "results": [
+        { "index": "lion", "name": "Lion", "url": "/api/2014/monsters/lion" }
+      ]
+    }
+  }
+}

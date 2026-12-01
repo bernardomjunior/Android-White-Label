@@ -43,17 +43,6 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
-    fun healthReturnsOk() = runTest {
-        if (!mockBuild) return@runTest
-
-        val result = client().execute<String>(get("/health"))
-
-        val success = assertIs<NetworkResult.Success<String>>(result)
-        assertEquals(200, success.statusCode)
-        assertTrue("ok" in success.data)
-    }
-
-    @Test
     fun exactUserMockWinsOverTemplateAndOtherIdsAre404() = runTest {
         if (!mockBuild) return@runTest
         val client = client()
@@ -85,5 +74,30 @@ class MockNetworkEndToEndTest {
         if (!mockBuild) return@runTest
 
         assertIs<NetworkResult.Failure.Timeout>(client().execute<String>(get("/slow")))
+    }
+
+    @Test
+    fun dndMonsterListAndFilteredList() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        val all = assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/monsters"))).data
+        val cr1 = assertIs<NetworkResult.Success<String>>(
+            client.execute<String>(get("/monsters", mapOf("challenge_rating" to "1"))),
+        ).data
+
+        assertTrue("goblin" in all && "unknown-horror" in all)
+        assertTrue("lion" in cr1 && "goblin" !in cr1)
+    }
+
+    @Test
+    fun dndMonsterDetailsNotFoundAndTimeout() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        assertTrue("Pack Tactics" in assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/monsters/lion"))).data)
+        assertTrue("goblinoid" in assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/monsters/goblin"))).data)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/monsters/unknown-horror"))).statusCode)
+        assertIs<NetworkResult.Failure.Timeout>(client.execute<String>(get("/monsters/tarrasque")))
     }
 }

@@ -1,13 +1,12 @@
 package com.bernardo.whitelabel.shared.di
 
 import com.bernardo.whitelabel.core.common.di.commonModule
-import com.bernardo.whitelabel.core.network.NetworkConfig
 import com.bernardo.whitelabel.core.network.di.liveNetworkEngineModule
 import com.bernardo.whitelabel.core.network.di.mockNetworkEngineModule
 import com.bernardo.whitelabel.core.network.di.networkModule
+import com.bernardo.whitelabel.sample.dnd.dndModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
-import org.koin.dsl.module
 
 /**
  * Shared Koin startup, called once by every platform entry point.
@@ -22,10 +21,10 @@ fun initKoin(
 ): KoinApplication = startKoin {
     modules(
         commonModule,
-        module { single<NetworkConfig> { PlaceholderNetworkConfig() } },
         networkModule,
         if (useMockNetwork) mockNetworkEngineModule else liveNetworkEngineModule,
         sharedModule,
+        dndModule,
     )
     modules(extraModules)
 }

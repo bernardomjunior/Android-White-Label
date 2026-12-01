@@ -1,0 +1,9 @@
+{
+  "count": 4,
+  "results": [
+    { "index": "goblin", "name": "Goblin", "url": "/api/2014/monsters/goblin" },
+    { "index": "lion", "name": "Lion", "url": "/api/2014/monsters/lion" },
+    { "index": "tarrasque", "name": "Tarrasque", "url": "/api/2014/monsters/tarrasque" },
+    { "index": "unknown-horror", "name": "Unknown Horror", "url": "/api/2014/monsters/unknown-horror" }
+  ]
+}

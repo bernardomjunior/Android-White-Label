@@ -1,5 +1,6 @@
 package com.bernardo.whitelabel.shared.di
 
+import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.network.NetworkClient
 import com.bernardo.whitelabel.core.network.NetworkConfig
 import org.koin.core.context.stopKoin
@@ -21,9 +22,9 @@ class InitKoinTest {
     }
 
     @Test
-    fun bindsThePlaceholderNetworkConfig() {
+    fun networkBaseUrlComesFromTheBrand() {
         val koin = initKoin().koin
 
-        assertEquals("https://api.example.com", koin.get<NetworkConfig>().baseUrl)
+        assertEquals(koin.get<BrandConfig>().apiBaseUrl, koin.get<NetworkConfig>().baseUrl)
     }
 }

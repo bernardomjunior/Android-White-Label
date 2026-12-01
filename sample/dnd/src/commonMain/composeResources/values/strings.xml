@@ -1,0 +1,5 @@
+<resources>
+    <string name="destination_bestiary">Bestiary</string>
+    <string name="bestiary_placeholder_title">Nothing here yet</string>
+    <string name="bestiary_placeholder_message">Monsters will appear here soon.</string>
+</resources>

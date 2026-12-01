@@ -1,0 +1,208 @@
+# Sample app spec: D&D 5e companion
+
+Status: **phase 0 in progress.** This spec replaces the one-screen health sample with an app that looks like a real project, built on the D&D 5e API. It also exercises the white-label template (brand layer, mocks, Koin, KMP source sets).
+
+## 1. Goals
+
+1. Show the template's features in a realistic app: lists, search, detail navigation, images, offline data, settings, feature flags.
+2. Look good on **mobile and desktop** with **Material 3 Expressive** and an adaptive layout.
+3. Grow slowly: every phase ends with a working, tested, previewed app. Nothing in a later phase blocks an earlier one.
+
+Out of scope for now: GraphQL (the API offers it, we use REST only), iOS and Web targets, accounts or sync, full books content (the API only has the SRD).
+
+## 2. The API
+
+- Free, open source, **no key and no authentication**. Plain GET requests, JSON responses. Fair-use rate limiting, so we cache.
+- Content is the 5e **SRD only** (about 330 monsters, about 320 spells, classes, races, equipment, rules).
+- Base URL: `https://www.dnd5eapi.co` with a versioned path. **Verified 2026-11-30:** `/api/2014/...` answers 200, and a `/api/2024/...` path also exists (we use 2014, the 2024 ruleset can be a later brand or settings option). The base URL lives in the app's `NetworkConfig`, never in feature code.
+- Verified response facts (curl, 2026-11-30): `GET /api/2014/monsters?challenge_rating=1` returns `{count, results:[{index,name,url}]}` (25 results, so the `challenge_rating` filter works). A monster detail has `size`, `type`, `alignment`, `armor_class` (a list of `{type,value}`), `hit_points`, `hit_dice`, `speed` (map of strings like `"50 ft."`), six ability scores, `proficiencies`, `senses`, `challenge_rating` (a number, can be a fraction), `xp`, `special_abilities`, `actions`, `legendary_actions`, `reactions` and `image`. The image is a path without the ruleset segment (`/api/images/monsters/lion.png`), so the full URL is the host plus that path.
+- Shape: a list endpoint returns `{ "count": n, "results": [ { "index", "name", "url" } ] }` (spells also carry `level`). A detail endpoint takes the `index` (`/monsters/aboleth`). Details link to related resources by `{ index, name, url }`.
+- Filters on lists (to verify per endpoint): `name`, `level`, `challenge_rating`.
+- Main resources: `monsters`, `spells`, `classes`, `subclasses`, `races`, `backgrounds`, `equipment`, `magic-items`, `conditions`, `skills`, `ability-scores`, `damage-types`, `features`, `traits`, `proficiencies`.
+- Monster images are partial and spells have none. UI must work without an image.
+
+Known limitation: list items have no type or challenge rating, only the detail does. Showing them on cards needs one request per visible item (see open question Q3).
+
+## 3. Rules from CLAUDE.md that shape this work
+
+- Only multiplatform libraries (Ktor, kotlinx.serialization, Koin, Room KMP or SQLDelight, DataStore, Coil 3, kotlinx-datetime, Kermit).
+- Layers: `presentation` (Compose + ViewModel) → `domain` (pure Kotlin) → `data` (Ktor, database), as folders inside the feature module (section 4). One immutable `StateFlow<UiState>` per ViewModel, stateless screen composables.
+- No hardcoded brand names, colors, fonts or strings in feature code. Colors and typography come from `MaterialTheme`. Every string is a Compose resource.
+- Every screen gets `@PreviewLightDark` previews, one per meaningful state, in the same change as the screen.
+- `:core:network` stays a reusable library. Mock files for this API live in `shared/mocks/`.
+- `make test` before reporting work as done.
+
+## 4. Module plan
+
+Two structural rules (decided by the user):
+
+1. **The D&D sample app is its own module**, `:sample:dnd`. `:shared` only holds the project's mock JSON files and starts the D&D app (`initKoin` loads its Koin module, `App()` shows its entry composable). `:shared` contains no D&D screens, models or API code.
+2. **Clean architecture inside a module, not across modules.** A feature never gets one Gradle module per layer. Its `presentation`, `domain` and `data` layers are **folders (packages) inside the feature module**. The layer rules still apply and are checked in review: `domain` imports no Compose, Ktor or database code; `presentation` depends on `domain` only; `data` implements the `domain` interfaces.
+
+| Module | Content |
+|---|---|
+| `:core:ui` | Expressive theme (`BrandTheme`), shapes, motion, adaptive scaffold, shared components (search bar, loading, error, empty state, image with placeholder). No feature knowledge. |
+| `:core:brand` | `BrandConfig` (app name, color tokens, typography, feature flags, base URL). The single place a fork edits. |
+| `:sample:dnd` | The whole D&D app: every feature below, one Koin module, one public entry composable. Depends on `:core:network`, `:core:ui`, `:core:brand`, `:core:common`. |
+| `:shared` | Mocks (`shared/mocks/`), `ResourceMockFileSource`, `initKoin`, and the call that starts the D&D app. |
+
+Folder layout inside `:sample:dnd` (source set `commonMain`, package `com.bernardo.whitelabel.sample.dnd`):
+
+```
+dnd/
+  DndApp.kt              public entry composable (navigation, adaptive shell)
+  DndModule.kt           public Koin module, the only thing :shared calls
+  common/                code used by more than one feature (SrdApi, paging DTOs, error mapping)
+  bestiary/
+    presentation/        screens, ViewModels, UiState, previews
+    domain/              Monster, MonsterRepository, use cases
+    data/                DTOs, mappers, MonsterRepositoryImpl, cache
+  spellbook/             same three folders
+  favorites/             same three folders (phase 3)
+  character/ encounter/ tracker/   later phases, same three folders
+```
+
+Rules for the features inside the module:
+
+- A feature does not import another feature's folders. Anything two features need goes in `common/` (or a small `:core:*` module if it is not D&D specific).
+- Cross-feature links (for example a spell opening from a monster) use navigation routes declared in `common/`.
+- Each feature has a Koin module registered from `DndModule`.
+- If a feature outgrows the module and needs to be replaceable on its own, moving its folder into its own module is a mechanical change because it already follows the same layout.
+
+## 5. UI and design
+
+### 5.1 Material 3 Expressive
+
+- Use the Compose Multiplatform Material 3 artifact already in the catalog (`compose-material3`). Expressive APIs are experimental there (`@ExperimentalMaterial3ExpressiveApi`), so opt in per module with a compiler option rather than per call site. **Verified in phase 0:** `compose-material3` 1.9.0 keeps `MaterialExpressiveTheme`, `MotionScheme` and `LoadingIndicator` internal. They are public in 1.13.0-rc01, so the catalog now uses Compose Multiplatform and Material 3 `1.13.0-rc01`, which requires `compileSdk` 37.1 (all modules use `release(37) { minorApiLevel = 1 }`; `minSdk` stays 30, `targetSdk` 37). The opt-in is a compiler option in `:core:ui` only; other modules use its `BrandTheme` and `PreviewTheme`.
+- Theme: `BrandTheme` wraps `MaterialExpressiveTheme` with a color scheme, typography and shapes built from `BrandConfig` tokens, plus the expressive motion scheme. Light and dark, dynamic color on Android 12+ only if the brand enables it.
+- Components to use where they fit: `LargeFlexibleTopAppBar`, `ButtonGroup` / connected button groups for filters, `FloatingToolbar`, `LoadingIndicator` (wavy), expressive `FloatingActionButton` variants, `SearchBar`, `AssistChip` / `FilterChip`, expressive list items, shape morphing on selection.
+- Typography: emphasized styles for titles and numbers (stat blocks, spell levels). Typography is a brand token, never a literal font size in a feature.
+- Motion: spatial springs for navigation and pane changes, effects springs for color and alpha. No custom hardcoded durations.
+
+### 5.2 Adaptive layout (mobile and desktop)
+
+Driven by the window size class, not by platform checks.
+
+| Window width | Navigation | Content |
+|---|---|---|
+| Compact (phones) | Bottom navigation bar | Single pane, list then detail screen |
+| Medium (small tablets, narrow desktop window) | Navigation rail | List and detail side by side when the detail is open |
+| Expanded (desktop, large tablets) | Permanent or expanded rail with labels | List-detail with a persistent detail pane, optional third pane for related items |
+
+- Use the multiplatform Material 3 adaptive artifacts (`adaptive`, `adaptive-layout`, `adaptive-navigation-suite`) for the navigation suite and list-detail scaffold. **Verified in phase 0:** the navigation suite is `org.jetbrains.compose.material3:material3-adaptive-navigation-suite` (same version as `compose-material3`, package `androidx.compose.material3.adaptive.navigationsuite`) and builds for `android` and `jvm`. The list-detail scaffold (`org.jetbrains.compose.material3.adaptive:adaptive-layout`, own version line, 1.3.0 stable) is added in phase 1.
+- Desktop specifics: resizable window with a sensible minimum size, hover and focus states, visible scrollbars, keyboard support (arrow keys in lists, Enter to open, `Ctrl+K` to focus search, Esc to go back), tooltips on icon buttons, right-click optional later.
+- Content width is capped on very wide windows (detail text is not stretched across 1900 px).
+- Previews cover compact, medium and expanded widths for each screen where the layout differs (each is still `@PreviewLightDark`).
+
+### 5.3 Screen states
+
+Every list and detail screen defines: loading (skeleton or `LoadingIndicator`), content, empty (no results), error with retry, and offline (once caching exists).
+
+## 6. Phased plan
+
+Start slow: phases 0 and 1 deliver one polished vertical slice. Later phases only start when the previous one is merged and green.
+
+### Phase 0: foundations (no new features)
+
+1. Verify the API facts listed in section 2 and the Expressive and adaptive artifact availability in section 5. Record the results here.
+2. Add `:core:brand` with a minimal `BrandConfig` and the first brand tokens (the template currently has no brand layer, see the fork notes in `README.md`).
+3. Add `:core:ui` with `BrandTheme` (Expressive), the adaptive app scaffold (navigation suite with one destination for now) and the shared state components. Previews for each component.
+4. Create the `:sample:dnd` module (build file, registration in `settings.gradle.kts`, `commonMain` and tests) with an empty `DndApp` (the themed adaptive shell) and `DndModule`, following the folder layout in section 4.
+5. `:shared` starts the D&D app: `initKoin` loads `DndModule`, `App()` shows `DndApp`. Replace `PlaceholderNetworkConfig` with a config that reads the base URL from `BrandConfig`. The health sample is already removed (files deleted, `App()` is empty until `DndApp` exists).
+6. Add `shared/mocks/` files for the endpoints used in phase 1 (a monster list, two or three monster details, one failure, one slow response). Check them in both mock and live mode.
+
+Done when: the app launches on Android and Desktop with the themed adaptive shell from `:sample:dnd`, light and dark, and `make test` passes.
+
+**Progress (2026-11-30):** steps 1 to 6 done. `make test`, `:app:assembleDebug`, `:app:assembleRelease` (with `verifyNoMockFiles`: no mock files) and the mock end-to-end tests (`USE_MOCK_NETWORK=true`, 7 of 7, including the new D&D mocks) pass. What exists:
+
+- `:core:brand`: `BrandConfig` (`appName`, `apiBaseUrl`, `colors`), `BrandColors`, `BrandColorScheme` (ARGB tokens). Feature flags come in phase 3.
+- `:core:ui`: `BrandTheme` (Material Expressive + expressive motion), `PreviewTheme`, `AppScaffold` (navigation suite: bottom bar on compact, rail on wider windows), `LoadingState`, `EmptyState`, `ErrorState`, `Modifier.contentMaxWidth()`, previews, mapping tests.
+- `:sample:dnd`: `DndApp` (reads the brand from Koin, applies the theme, one Bestiary destination with a placeholder empty state), `DndModule` (empty), strings and icon as Compose resources, preview.
+- `:shared`: `SampleBrand` (placeholder name and colors, base URL `https://www.dnd5eapi.co/api/2014`), `BrandNetworkConfig`, Koin bindings, `App()` shows `DndApp`. Mocks in `shared/mocks/dnd/monsters/` (list, filtered list, lion and goblin details from real payloads, a 404 template, a timeout).
+
+Still open: **launching both apps to look at the shell** (not done: needs a device or an interactive desktop window), and deleting the now unused `shared/.../di/PlaceholderNetworkConfig.kt` (user).
+
+### Phase 1: bestiary, read only (first real slice)
+
+1. In `:sample:dnd`, `common/` holds `SrdApi` (`monsters()`, `monster(index)`) and the error mapping from `NetworkResult`. In `bestiary/domain`: `Monster` and `MonsterRepository`. In `bestiary/data`: DTOs, mappers and `MonsterRepositoryImpl`. Unit tests with the mock engine.
+2. `bestiary/presentation`: `BestiaryViewModel` (query, challenge rating filter, list state) and `MonsterDetailViewModel`. Stateless `BestiaryScreen` and `MonsterDetailScreen`.
+3. UI: search with debounce, challenge rating filter chips, list, detail "stat block" (abilities, AC, HP, speeds, senses, actions). Compact: list then detail. Expanded: list-detail.
+4. Previews: loading, content, empty, error, and compact/expanded for the list and the detail.
+5. Register the bestiary Koin module in `DndModule` and its routes (type-safe) in `DndApp`.
+
+Done when: the user can search, filter and open monsters on Android and Desktop, using either mocks or the live API, with all states reachable, and the ViewModels are covered by tests (Turbine).
+
+### Phase 2: spellbook
+
+Same structure as phase 1 for spells: filter by level, class and school, detail with description, components and the classes that can cast it. Adds the second navigation destination, which exercises the navigation suite.
+
+### Phase 3: favorites and settings
+
+- Favorites for monsters and spells, stored locally (Room KMP with the bundled SQLite driver, see Q2). Favorites screen and a favorite toggle on lists and details.
+- Settings screen with DataStore Preferences: theme mode (system, light, dark), and a brand-flag-controlled option or two.
+- Feature flags from `BrandConfig` decide which destinations are visible (this is the white-label demonstration).
+
+### Phase 4: caching and offline
+
+- Cache list and detail responses in the database with a freshness policy. Show cached data first, refresh in the background, show an offline indicator.
+- Resolve the list-item enrichment problem (Q3), probably by loading details lazily for visible rows and caching them.
+- Image caching through Coil 3 (`coil-network-ktor`), with monster images where the API has them and a themed placeholder otherwise.
+
+### Phase 5: reference browsers
+
+Classes, races, equipment, conditions and rules as simple searchable reference lists, reusing the list-detail scaffold. Mostly data work, almost no new UI.
+
+### Phase 6: character builder
+
+Multi-step form: race, class, background, ability scores (standard array, point buy, manual), derived modifiers, proficiencies and starting equipment. Characters saved locally. Pure domain logic in `character/domain` with unit tests; stepper UI with expressive buttons.
+
+### Phase 7: encounter builder
+
+Choose party size and level and monsters, compute XP budget and difficulty. Domain rules in pure Kotlin, covered by tests.
+
+### Phase 8: combat tracker
+
+Offline-first initiative tracker with HP, conditions and turn order, using monsters from the bestiary and saved characters.
+
+### Phase 9: polish
+
+Accessibility pass (content descriptions, contrast, font scaling, keyboard focus order), localization of all strings, performance check (list scrolling, large payloads), desktop packaging check, README and `core/network/README.md` kept current.
+
+## 7. Testing and quality
+
+- Unit tests: mappers, repositories (with the mock engine), use cases, ViewModels (Turbine and `kotlinx-coroutines-test`).
+- Mock files cover every endpoint the app calls, including failure and slow cases, so the whole app runs in mock mode without internet.
+- Screens: previews are the visual check. Add a few `runComposeUiTest` tests for the flows that matter (search, open detail, back).
+- Every phase: `make test` passes, `:app:assembleDebug` and `:desktopApp:jvmJar` build, `verifyNoMockFiles` still passes on release.
+
+## 8. Risks
+
+- **Expressive APIs are experimental** and can change between releases. Contain the opt-in inside `:core:ui` so fixes are in one place.
+- **Release candidate dependencies.** Compose Multiplatform and Material 3 are on `1.13.0-rc01` (needed for public Expressive APIs). Move to `1.13.0` stable when it ships.
+- **Adaptive list-detail on Desktop** is not yet tried (the navigation suite builds on `jvm`). Fallback: use `BoxWithConstraints` and our own window size class in `:core:ui`.
+- **N+1 requests** for list enrichment (section 2). Mitigated by lazy loading and caching.
+- **API changes or downtime.** The API is community-run, so everything must degrade to cached data and clear error states.
+- **Room KMP on Desktop** needs the bundled SQLite driver and a database file location per OS.
+- **Payload size**: monster details are large. Parse only the fields the UI uses (`ignoreUnknownKeys`) and keep DTOs separate from domain models.
+
+## 9. Open questions
+
+- **Q1. Module granularity. Resolved by the user:** the D&D app is one module (`:sample:dnd`), `:shared` only holds mocks and starts it, and layers are folders, not modules. Remaining assumption to confirm: bestiary, spellbook and the other features are packages inside `:sample:dnd` (section 4), not separate Gradle modules. Say so if you want each feature in its own module, with the layer folders inside it.
+- **Q2. Local database. Resolved (2026-11-30):** Room KMP, confirmed at the start of phase 3.
+- **Q3. List card detail. Resolved:** names only in phase 1, type and challenge rating added in phase 4.
+- **Q4. App name and brand. Resolved:** placeholder name and tokens, kept in `BrandConfig`.
+- **Q5. Navigation library. Open:** Navigation Compose multiplatform with `@Serializable` routes together with the adaptive list-detail scaffold, to be confirmed when the navigation is added in phase 1 (phase 0 has a single destination).
+
+## 10. Decisions log
+
+| Decision | Reason |
+|---|---|
+| D&D 5e API as the sample data source | No key, rich data, fits list/detail/search/offline well. |
+| REST only | GraphQL is out of scope for now. |
+| The D&D app is its own module, `:sample:dnd`; `:shared` only holds mocks and starts it | User decision. Keeps `:shared` free of sample code so a fork can drop the sample by removing one module. |
+| Clean architecture layers are folders inside the feature module, never one Gradle module per layer | User decision. Layer boundaries are kept by package rules and review, with less build overhead. |
+| Material 3 Expressive, adaptive by window size class | Requested. One layout logic for mobile and desktop. |
+| Start with a read-only bestiary | Smallest slice that proves theme, adaptive layout, network, mocks and previews together. |
+| Compose Multiplatform and Material 3 `1.13.0-rc01`, `compileSdk` 37.1 | Expressive APIs are internal in Material 3 1.9.0. The user installed SDK 37.1 for this. |
+| Brand colors are ARGB `Long` tokens in pure Kotlin (`:core:brand`); `:core:ui` maps them to a Material color scheme | Keeps the brand layer free of Compose so any module can read it. |
+| The concrete brand (`SampleBrand`) lives in `:shared` | A fork replaces one object; feature modules only see `BrandConfig`. |

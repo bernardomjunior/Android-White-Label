@@ -7,7 +7,10 @@ plugins {
 android {
     namespace = "com.bernardo.whitelabel"
     compileSdk {
-        version = release(37)
+        // Compose 1.13 requires API 37.1 or later.
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
