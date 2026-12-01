@@ -19,8 +19,11 @@ kotlin {
     jvm()
 
     compilerOptions {
-        // Material 3 Expressive is experimental. The opt-in lives here, in the one module that wraps it.
+        // Material 3 Expressive and the adaptive list-detail scaffold are experimental. The opt-ins
+        // live here, in the one module that wraps them.
         optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
+        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
+        optIn.add("androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi")
     }
 
     sourceSets {
@@ -32,6 +35,10 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
             implementation(libs.compose.material3.adaptive.navigation.suite)
+            implementation(libs.compose.adaptive.layout)
+            implementation(libs.compose.adaptive.navigation)
+            implementation(libs.navigationevent.compose)
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.compose.tooling.preview)
         }
         commonTest.dependencies {

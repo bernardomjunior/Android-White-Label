@@ -132,6 +132,16 @@ Still open: **launching both apps to look at the shell** (not done: needs a devi
 
 Done when: the user can search, filter and open monsters on Android and Desktop, using either mocks or the live API, with all states reachable, and the ViewModels are covered by tests (Turbine).
 
+**Progress (2026-12-01):** code complete, tests and builds pass; not yet run by hand on a device or desktop window.
+
+- `:core:ui`: `ListDetailLayout` (Material `ListDetailPaneScaffold` + `rememberListDetailPaneScaffoldNavigator`, keyed by String; one pane on compact windows with a back button and system back through `NavigationBackHandler`, two panes on wider windows with an empty-detail placeholder) and `AppTopBar` (`LargeFlexibleTopAppBar`).
+- `:sample:dnd` `common/`: `SrdApi` (generic GET), `ResourceListDto`, `DataError`, network-to-data error mapping, `DataError.message()`.
+- `bestiary/domain`: `Monster`, `MonsterSummary`, `AbilityScores`, `abilityModifier`, `ChallengeRatings`, `formatChallengeRating`, `MonsterRepository`.
+- `bestiary/data`: `MonsterDto` (speed and senses as JSON maps, boolean flags dropped), mappers, `MonsterRepositoryImpl` (`name` and `challenge_rating` query params).
+- `bestiary/presentation`: `BestiaryViewModel` (300 ms debounced search, challenge rating filter, retry), `MonsterDetailViewModel` (per index, retry), `BestiaryScreen` (expressive single-selection `ListItem`, monogram avatar, search field, challenge rating chip with menu; 4 previews), `MonsterDetailScreen` (core stats, ability scores, senses, languages, traits, actions, legendary actions, reactions, width capped; 3 previews), `BestiaryRoute`, `bestiaryModule`.
+- Tests: 14 in `:sample:dnd` (challenge rating and modifiers, repository mapping and errors with a fake `NetworkClient`, both ViewModels; Turbine in the detail tests). `make test`, `:app:assembleDebug`, `:app:assembleRelease` (`verifyNoMockFiles`), `:desktopApp:jvmJar` and the mock end-to-end tests pass.
+- Known gaps: in mock mode the name search returns the full mock list (extra query params are ignored by the matcher); a detail ViewModel is kept per opened monster until the window closes; Esc and `Ctrl+K` keyboard shortcuts are not done yet (phase 9 polish).
+
 ### Phase 2: spellbook
 
 Same structure as phase 1 for spells: filter by level, class and school, detail with description, components and the classes that can cast it. Adds the second navigation destination, which exercises the navigation suite.
@@ -179,7 +189,7 @@ Accessibility pass (content descriptions, contrast, font scaling, keyboard focus
 
 - **Expressive APIs are experimental** and can change between releases. Contain the opt-in inside `:core:ui` so fixes are in one place.
 - **Release candidate dependencies.** Compose Multiplatform and Material 3 are on `1.13.0-rc01` (needed for public Expressive APIs). Move to `1.13.0` stable when it ships.
-- **Adaptive list-detail on Desktop** is not yet tried (the navigation suite builds on `jvm`). Fallback: use `BoxWithConstraints` and our own window size class in `:core:ui`.
+- **Adaptive versions must match Compose Multiplatform.** The CMP what's-new pages list the paired `org.jetbrains.compose.material3.adaptive` version (1.12.2 uses 1.3.0, 1.13.0-rc01 uses 1.4.0-alpha01). With the wrong one, `NavigableListDetailPaneScaffold` and `AnimatedPane` did not resolve on JVM. `ListDetailLayout` therefore uses the plain `ListDetailPaneScaffold` and `NavigationBackHandler` (`org.jetbrains.androidx.navigationevent:navigationevent-compose`), the documented multiplatform back API. Pane animations can be added later with `AnimatedPane` once confirmed for JVM.
 - **N+1 requests** for list enrichment (section 2). Mitigated by lazy loading and caching.
 - **API changes or downtime.** The API is community-run, so everything must degrade to cached data and clear error states.
 - **Room KMP on Desktop** needs the bundled SQLite driver and a database file location per OS.
@@ -191,7 +201,7 @@ Accessibility pass (content descriptions, contrast, font scaling, keyboard focus
 - **Q2. Local database. Resolved (2026-11-30):** Room KMP, confirmed at the start of phase 3.
 - **Q3. List card detail. Resolved:** names only in phase 1, type and challenge rating added in phase 4.
 - **Q4. App name and brand. Resolved:** placeholder name and tokens, kept in `BrandConfig`.
-- **Q5. Navigation library. Open:** Navigation Compose multiplatform with `@Serializable` routes together with the adaptive list-detail scaffold, to be confirmed when the navigation is added in phase 1 (phase 0 has a single destination).
+- **Q5. Navigation library. Partly resolved (phase 1):** inside a destination, list to detail uses the adaptive list-detail navigator (keys are API indexes), not a NavHost. Top-level destinations are local state in `DndShell`. Navigation Compose with `@Serializable` routes is decided in phase 2, when a second destination and cross-feature links (a spell opened from a monster) appear.
 
 ## 10. Decisions log
 

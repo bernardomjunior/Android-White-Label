@@ -1,5 +1,51 @@
 <resources>
+    <!-- Navigation -->
     <string name="destination_bestiary">Bestiary</string>
-    <string name="bestiary_placeholder_title">Nothing here yet</string>
-    <string name="bestiary_placeholder_message">Monsters will appear here soon.</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try again</string>
+
+    <!-- Errors -->
+    <string name="error_title">Something went wrong</string>
+    <string name="error_network">Check your connection and try again.</string>
+    <string name="error_not_found">This entry does not exist.</string>
+    <string name="error_unexpected">The server sent something unexpected. Try again later.</string>
+
+    <!-- Bestiary list -->
+    <string name="bestiary_title">Bestiary</string>
+    <plurals name="bestiary_count">
+        <item quantity="one">%1$d monster</item>
+        <item quantity="other">%1$d monsters</item>
+    </plurals>
+    <string name="bestiary_search_placeholder">Search monsters</string>
+    <string name="bestiary_search_clear">Clear search</string>
+    <string name="bestiary_cr_any">Any challenge</string>
+    <string name="bestiary_cr_value">Challenge %1$s</string>
+    <string name="bestiary_empty_title">No monsters found</string>
+    <string name="bestiary_empty_message">Try another name or challenge rating.</string>
+    <string name="bestiary_select_title">Pick a monster</string>
+    <string name="bestiary_select_message">Its stat block will show here.</string>
+
+    <!-- Monster detail -->
+    <string name="monster_subtitle">%1$s %2$s, %3$s</string>
+    <string name="monster_subtitle_with_subtype">%1$s %2$s (%3$s), %4$s</string>
+    <string name="monster_armor_class">Armor class</string>
+    <string name="monster_hit_points">Hit points</string>
+    <string name="monster_hit_points_value">%1$d (%2$s)</string>
+    <string name="monster_speed">Speed</string>
+    <string name="monster_challenge">Challenge</string>
+    <string name="monster_challenge_value">%1$s (%2$d XP)</string>
+    <string name="monster_senses">Senses</string>
+    <string name="monster_languages">Languages</string>
+    <string name="monster_none">None</string>
+    <string name="monster_unknown">Unknown</string>
+    <string name="monster_traits">Traits</string>
+    <string name="monster_actions">Actions</string>
+    <string name="monster_legendary_actions">Legendary actions</string>
+    <string name="monster_reactions">Reactions</string>
+    <string name="ability_strength">STR</string>
+    <string name="ability_dexterity">DEX</string>
+    <string name="ability_constitution">CON</string>
+    <string name="ability_intelligence">INT</string>
+    <string name="ability_wisdom">WIS</string>
+    <string name="ability_charisma">CHA</string>
 </resources>

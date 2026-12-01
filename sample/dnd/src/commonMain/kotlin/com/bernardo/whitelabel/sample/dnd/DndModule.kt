@@ -1,9 +1,14 @@
 package com.bernardo.whitelabel.sample.dnd
 
+import com.bernardo.whitelabel.sample.dnd.bestiary.bestiaryModule
+import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
 import org.koin.dsl.module
 
 /**
- * Koin bindings of the D&D sample app. The only thing `:shared` loads from this module; each
- * feature's own bindings are included here as the features are added.
+ * Koin bindings of the D&D sample app. The only thing `:shared` loads from this module; it
+ * includes each feature's own module. Needs a `NetworkClient` (from `:core:network`).
  */
-val dndModule = module { }
+val dndModule = module {
+    single { SrdApi(get()) }
+    includes(bestiaryModule)
+}

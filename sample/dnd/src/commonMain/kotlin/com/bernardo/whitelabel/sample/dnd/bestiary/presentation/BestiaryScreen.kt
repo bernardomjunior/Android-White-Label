@@ -1,0 +1,298 @@
+package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.components.AppTopBar
+import com.bernardo.whitelabel.core.ui.components.EmptyState
+import com.bernardo.whitelabel.core.ui.components.ErrorState
+import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.ChallengeRatings
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
+import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.presentation.message
+import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
+import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_count
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_cr_any
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_cr_value
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_empty_message
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_empty_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_search_clear
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_search_placeholder
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_arrow_drop_down
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_close
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_search
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Monster list with search and a challenge rating filter. Stateless: state in, actions out.
+ *
+ * @param selectedIndex the monster shown in the detail pane (highlighted on wide windows), if any.
+ */
+@Composable
+fun BestiaryScreen(
+    state: BestiaryUiState,
+    onAction: (BestiaryAction) -> Unit,
+    onMonsterClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    selectedIndex: String? = null,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        val list = state.list
+        AppTopBar(
+            title = stringResource(Res.string.bestiary_title),
+            subtitle = if (list is MonsterListState.Content) {
+                pluralStringResource(Res.plurals.bestiary_count, list.monsters.size, list.monsters.size)
+            } else {
+                null
+            },
+        )
+        SearchField(
+            query = state.query,
+            onQueryChange = { onAction(BestiaryAction.QueryChanged(it)) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
+        Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            ChallengeRatingFilter(
+                selected = state.challengeRating,
+                onSelected = { onAction(BestiaryAction.ChallengeRatingSelected(it)) },
+            )
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            when (list) {
+                MonsterListState.Loading -> LoadingState()
+                MonsterListState.Empty -> EmptyState(
+                    title = stringResource(Res.string.bestiary_empty_title),
+                    message = stringResource(Res.string.bestiary_empty_message),
+                )
+                is MonsterListState.Error -> ErrorState(
+                    title = stringResource(Res.string.error_title),
+                    message = list.error.message(),
+                    retryLabel = stringResource(Res.string.action_retry),
+                    onRetry = { onAction(BestiaryAction.Retry) },
+                )
+                is MonsterListState.Content -> MonsterList(
+                    monsters = list.monsters,
+                    selectedIndex = selectedIndex,
+                    onMonsterClick = onMonsterClick,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier,
+        singleLine = true,
+        shape = MaterialTheme.shapes.extraLarge,
+        placeholder = { Text(stringResource(Res.string.bestiary_search_placeholder)) },
+        leadingIcon = { Icon(painterResource(Res.drawable.ic_search), contentDescription = null) },
+        trailingIcon = if (query.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        painterResource(Res.drawable.ic_close),
+                        contentDescription = stringResource(Res.string.bestiary_search_clear),
+                    )
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ChallengeRatingFilter(
+    selected: Double?,
+    onSelected: (Double?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        FilterChip(
+            selected = selected != null,
+            onClick = { expanded = true },
+            label = {
+                Text(
+                    if (selected == null) {
+                        stringResource(Res.string.bestiary_cr_any)
+                    } else {
+                        stringResource(Res.string.bestiary_cr_value, formatChallengeRating(selected))
+                    },
+                )
+            },
+            trailingIcon = { Icon(painterResource(Res.drawable.ic_arrow_drop_down), contentDescription = null) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.bestiary_cr_any)) },
+                onClick = {
+                    expanded = false
+                    onSelected(null)
+                },
+            )
+            ChallengeRatings.forEach { rating ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.bestiary_cr_value, formatChallengeRating(rating))) },
+                    onClick = {
+                        expanded = false
+                        onSelected(rating)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonsterList(
+    monsters: List<MonsterSummary>,
+    selectedIndex: String?,
+    onMonsterClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items(monsters, key = { it.index }) { monster ->
+            MonsterRow(
+                monster = monster,
+                selected = monster.index == selectedIndex,
+                onClick = { onMonsterClick(monster.index) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MonsterRow(
+    monster: MonsterSummary,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Expressive single-selection list item: selected colors and shape morphing come from Material.
+    ListItem(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        leadingContent = { Monogram(monster.name) },
+    ) {
+        Text(monster.name, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** First letter of the name in a tinted circle, as a stand-in for an image. */
+@Composable
+private fun Monogram(name: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.size(40.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BestiaryScreenLoadingPreview() {
+    PreviewTheme {
+        Surface { BestiaryScreen(state = BestiaryUiState(), onAction = {}, onMonsterClick = {}) }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BestiaryScreenContentPreview() {
+    PreviewTheme {
+        Surface {
+            BestiaryScreen(
+                state = BestiaryUiState(
+                    challengeRating = 0.25,
+                    list = MonsterListState.Content(PreviewMonsters.summaries),
+                ),
+                onAction = {},
+                onMonsterClick = {},
+                selectedIndex = "lion",
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BestiaryScreenEmptyPreview() {
+    PreviewTheme {
+        Surface {
+            BestiaryScreen(
+                state = BestiaryUiState(query = "beholder", list = MonsterListState.Empty),
+                onAction = {},
+                onMonsterClick = {},
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BestiaryScreenErrorPreview() {
+    PreviewTheme {
+        Surface {
+            BestiaryScreen(
+                state = BestiaryUiState(list = MonsterListState.Error(DataError.Network)),
+                onAction = {},
+                onMonsterClick = {},
+            )
+        }
+    }
+}

@@ -16,9 +16,10 @@ import com.bernardo.whitelabel.core.ui.adaptive.AppScaffold
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.theme.BrandTheme
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
-import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_placeholder_message
-import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_placeholder_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
+import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_bestiary
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_bestiary
 import org.jetbrains.compose.resources.painterResource
@@ -35,13 +36,23 @@ private const val BESTIARY = "bestiary"
 fun DndApp(modifier: Modifier = Modifier) {
     val brand: BrandConfig = koinInject()
     BrandTheme(brand) {
-        DndShell(modifier = modifier)
+        DndShell(modifier = modifier) { destination ->
+            when (destination) {
+                BESTIARY -> BestiaryRoute()
+            }
+        }
     }
 }
 
-/** Stateless-ish shell (only the selected destination is local state). Previewed below. */
+/**
+ * The adaptive shell with the app's top-level destinations. Only the selected destination is
+ * local state; [destinationContent] draws the selected one, so previews can pass placeholders.
+ */
 @Composable
-internal fun DndShell(modifier: Modifier = Modifier) {
+internal fun DndShell(
+    modifier: Modifier = Modifier,
+    destinationContent: @Composable (key: String) -> Unit,
+) {
     var selectedKey by rememberSaveable { mutableStateOf(BESTIARY) }
     val destinations = listOf(
         AppDestination(
@@ -58,10 +69,7 @@ internal fun DndShell(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            EmptyState(
-                title = stringResource(Res.string.bestiary_placeholder_title),
-                message = stringResource(Res.string.bestiary_placeholder_message),
-            )
+            destinationContent(selectedKey)
         }
     }
 }
@@ -69,5 +77,12 @@ internal fun DndShell(modifier: Modifier = Modifier) {
 @PreviewLightDark
 @Composable
 private fun DndShellPreview() {
-    PreviewTheme { DndShell() }
+    PreviewTheme {
+        DndShell {
+            EmptyState(
+                title = stringResource(Res.string.bestiary_select_title),
+                message = stringResource(Res.string.bestiary_select_message),
+            )
+        }
+    }
 }
