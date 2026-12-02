@@ -19,10 +19,12 @@ import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.brand.BrandFeatures
 import com.bernardo.whitelabel.core.ui.adaptive.AppDestination
 import com.bernardo.whitelabel.core.ui.adaptive.AppScaffold
+import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.theme.BrandTheme
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
+import com.bernardo.whitelabel.sample.dnd.character.presentation.CharactersRoute
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
 import com.bernardo.whitelabel.sample.dnd.common.presentation.OfflineBanner
 import com.bernardo.whitelabel.sample.dnd.favorites.presentation.FavoritesRoute
@@ -30,11 +32,13 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_bestiary
+import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_characters
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_favorites
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_reference
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_settings
 import com.bernardo.whitelabel.sample.dnd.generated.resources.destination_spellbook
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_bestiary
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_character
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_reference
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_settings
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_spellbook
@@ -50,6 +54,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val BESTIARY = "bestiary"
 private const val SPELLBOOK = "spellbook"
 private const val REFERENCE = "reference"
+private const val CHARACTERS = "characters"
 private const val FAVORITES = "favorites"
 private const val SETTINGS = "settings"
 
@@ -57,10 +62,14 @@ private const val SETTINGS = "settings"
  * Entry composable of the D&D sample app, the only one `:shared` calls. It reads the brand from
  * Koin, applies the theme (brand colors, and light or dark as the user chose) and shows the
  * adaptive shell with the destinations the brand enables. Koin must be started first.
+ *
+ * Settings is not a tab: it opens from a button on the characters screen, over the current tab
+ * (system back or its back arrow closes it). It is a tab only when the brand turns characters off.
  */
 @Composable
 fun DndApp(modifier: Modifier = Modifier) {
     val brand: BrandConfig = koinInject()
+    val features = brand.features
     val appViewModel = koinViewModel<AppViewModel>()
     val themeMode by appViewModel.themeMode.collectAsState()
     val isOffline by appViewModel.isOffline.collectAsState()
@@ -69,9 +78,29 @@ fun DndApp(modifier: Modifier = Modifier) {
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    val closeSettings = { settingsOpen = false }
+    SystemBackHandler(enabled = settingsOpen, onBack = closeSettings)
     BrandTheme(brand, darkTheme = darkTheme) {
-        DndShell(features = brand.features, isOffline = isOffline, modifier = modifier) { destination ->
+        DndShell(
+            features = features,
+            isOffline = isOffline,
+            modifier = modifier,
+            overlay = if (settingsOpen) {
+                { SettingsRoute(onBack = closeSettings) }
+            } else {
+                null
+            },
+            onDestinationSelected = { closeSettings() },
+        ) { destination ->
             when (destination) {
+                CHARACTERS -> CharactersRoute(
+                    onOpenSettings = if (features.settings) {
+                        { settingsOpen = true }
+                    } else {
+                        null
+                    },
+                )
                 BESTIARY -> BestiaryRoute()
                 SPELLBOOK -> SpellbookRoute()
                 REFERENCE -> ReferenceRoute()
@@ -83,18 +112,34 @@ fun DndApp(modifier: Modifier = Modifier) {
 }
 
 /**
- * The adaptive shell with the top-level destinations the brand's [features] enable. Only the
- * selected destination is local state; [destinationContent] draws the selected one, so previews
- * can pass placeholders.
+ * The adaptive shell with the top-level destinations the brand's [features] enable. Characters
+ * comes first, so it is the start screen. Settings is a tab only when characters is off (otherwise
+ * it opens from the characters screen). Only the selected destination is local state;
+ * [destinationContent] draws the selected one, so previews can pass placeholders.
+ *
+ * @param overlay shown in place of the selected destination while non-null (for example settings).
+ * The destinations keep their saved state underneath.
+ * @param onDestinationSelected called when the user picks a tab, after the shell selects it.
  */
 @Composable
 internal fun DndShell(
     features: BrandFeatures,
     isOffline: Boolean,
     modifier: Modifier = Modifier,
+    overlay: (@Composable () -> Unit)? = null,
+    onDestinationSelected: (String) -> Unit = {},
     destinationContent: @Composable (key: String) -> Unit,
 ) {
     val destinations = buildList {
+        if (features.characters) {
+            add(
+                AppDestination(
+                    key = CHARACTERS,
+                    label = stringResource(Res.string.destination_characters),
+                    icon = { Icon(painterResource(Res.drawable.ic_character), contentDescription = null) },
+                ),
+            )
+        }
         if (features.bestiary) {
             add(
                 AppDestination(
@@ -131,7 +176,8 @@ internal fun DndShell(
                 ),
             )
         }
-        if (features.settings) {
+        // Without the characters screen there is no settings button, so settings needs its own tab.
+        if (features.settings && !features.characters) {
             add(
                 AppDestination(
                     key = SETTINGS,
@@ -151,14 +197,21 @@ internal fun DndShell(
     AppScaffold(
         destinations = destinations,
         selectedKey = selectedKey,
-        onDestinationSelected = { savedKey = it },
+        onDestinationSelected = {
+            savedKey = it
+            onDestinationSelected(it)
+        },
         modifier = modifier,
     ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f)) {
-                    stateHolder.SaveableStateProvider(selectedKey) {
-                        destinationContent(selectedKey)
+                    if (overlay != null) {
+                        overlay()
+                    } else {
+                        stateHolder.SaveableStateProvider(selectedKey) {
+                            destinationContent(selectedKey)
+                        }
                     }
                 }
                 // At the bottom so it never sits under the status bar or the screens' own top bars.

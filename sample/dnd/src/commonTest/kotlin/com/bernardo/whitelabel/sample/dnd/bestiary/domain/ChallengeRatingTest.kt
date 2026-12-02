@@ -1,6 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.domain
 
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.formatModifier
+import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
+import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

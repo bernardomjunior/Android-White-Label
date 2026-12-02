@@ -9,7 +9,7 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 | `:app` | Android entry point (application class, manifest, release mock guard). |
 | `:desktopApp` | Desktop (JVM) entry point. |
 | `:shared` | Root composable (`App()`, which starts the sample app), Koin startup (`initKoin`), the brand instance (`SampleBrand`) and the project's mock JSON files (`shared/mocks/`). |
-| `:sample:dnd` | The sample app: a D&D 5e companion on the free D&D 5e API (bestiary, spellbook, reference for classes, races, equipment, conditions and rules, favorites, settings). Each feature is a package with `presentation`, `domain` and `data` folders. Favorites and a response cache are stored with Room, settings with DataStore (Android: app storage; Desktop: `~/.white-label-sample/`). Images load with Coil. In mock builds nothing is cached. |
+| `:sample:dnd` | The sample app: a D&D 5e companion on the free D&D 5e API (bestiary, spellbook, reference for classes, races, equipment, conditions and rules, a level 1 character builder, favorites, settings). Each feature is a package with `presentation`, `domain` and `data` folders. Favorites, saved characters and a response cache are stored with Room, settings with DataStore (Android: app storage; Desktop: `~/.white-label-sample/`). Images load with Coil. In mock builds nothing is cached. |
 | `:core:brand` | `BrandConfig`: app name, API base URL, color tokens and `BrandFeatures` (which tabs the brand ships). Pure Kotlin. |
 | `:core:ui` | `BrandTheme` (Material 3 Expressive from the brand tokens), the adaptive app shell (bottom bar on phones, navigation rail on wider windows) and shared state components. |
 | `:core:common` | Small shared utilities (logging abstraction). |

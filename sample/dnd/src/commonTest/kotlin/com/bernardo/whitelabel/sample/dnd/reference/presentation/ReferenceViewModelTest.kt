@@ -129,6 +129,25 @@ class ReferenceViewModelTest {
     }
 
     @Test
+    fun theSearchStartsClosedAndClosingItClearsTheSearch() = runTest(dispatcher) {
+        val viewModel = ReferenceViewModel(FakeReferenceRepository())
+        advanceUntilIdle()
+        assertEquals(false, viewModel.state.value.isSearchOpen)
+
+        viewModel.onAction(ReferenceAction.SearchOpened)
+        viewModel.onAction(ReferenceAction.QueryChanged("wiz"))
+        advanceUntilIdle()
+        assertEquals(true, viewModel.state.value.isSearchOpen)
+        assertEquals(ReferenceListState.Content(listOf(ReferenceEntry("wizard", "Wizard"))), viewModel.state.value.list)
+
+        viewModel.onAction(ReferenceAction.SearchClosed)
+        advanceUntilIdle()
+        assertEquals(false, viewModel.state.value.isSearchOpen)
+        assertEquals("", viewModel.state.value.query)
+        assertEquals(ReferenceListState.Content(PreviewReference.classes), viewModel.state.value.list)
+    }
+
+    @Test
     fun theSearchStaysWhenTheKindChanges() = runTest(dispatcher) {
         val repository = FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
         val viewModel = ReferenceViewModel(repository)

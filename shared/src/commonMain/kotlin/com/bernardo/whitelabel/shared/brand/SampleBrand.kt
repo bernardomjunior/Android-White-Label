@@ -20,6 +20,7 @@ internal object SampleBrand : BrandConfig {
         bestiary = true,
         spellbook = true,
         reference = true,
+        characters = true,
         favorites = true,
         settings = true,
     )

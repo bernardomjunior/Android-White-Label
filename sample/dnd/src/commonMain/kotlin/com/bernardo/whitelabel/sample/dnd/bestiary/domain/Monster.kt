@@ -62,6 +62,3 @@ data class AbilityScores(
     /** The six scores in the usual stat block order. */
     val all: List<Int> get() = listOf(strength, dexterity, constitution, intelligence, wisdom, charisma)
 }
-
-/** The 5e ability modifier: `floor((score - 10) / 2)`. */
-fun abilityModifier(score: Int): Int = (score - 10).floorDiv(2)

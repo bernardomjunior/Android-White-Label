@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Class detail - wizard",
-  "description": "Real API payload (captured 2026-12-01), trimmed to the fields the app reads (the API also sends option sets, multi-classing and level links).",
+  "description": "Real API payload (captured 2026-12-01), trimmed to the fields the app reads (the reference detail and the character builder). The API also sends equipment option sets, multi-classing and level links.",
   "request": { "method": "GET", "url": "/classes/wizard" },
   "response": {
     "statusCode": 200,
@@ -11,7 +11,22 @@
       "name": "Wizard",
       "hit_die": 6,
       "proficiency_choices": [
-        { "desc": "Choose two from Arcana, History, Insight, Investigation, Medicine, and Religion", "choose": 2, "type": "proficiencies" }
+        {
+          "desc": "Choose two from Arcana, History, Insight, Investigation, Medicine, and Religion",
+          "choose": 2,
+          "type": "proficiencies",
+          "from": {
+            "option_set_type": "options_array",
+            "options": [
+              { "option_type": "reference", "item": { "index": "skill-arcana", "name": "Skill: Arcana", "url": "/api/2014/proficiencies/skill-arcana" } },
+              { "option_type": "reference", "item": { "index": "skill-history", "name": "Skill: History", "url": "/api/2014/proficiencies/skill-history" } },
+              { "option_type": "reference", "item": { "index": "skill-insight", "name": "Skill: Insight", "url": "/api/2014/proficiencies/skill-insight" } },
+              { "option_type": "reference", "item": { "index": "skill-investigation", "name": "Skill: Investigation", "url": "/api/2014/proficiencies/skill-investigation" } },
+              { "option_type": "reference", "item": { "index": "skill-medicine", "name": "Skill: Medicine", "url": "/api/2014/proficiencies/skill-medicine" } },
+              { "option_type": "reference", "item": { "index": "skill-religion", "name": "Skill: Religion", "url": "/api/2014/proficiencies/skill-religion" } }
+            ]
+          }
+        }
       ],
       "proficiencies": [
         { "index": "daggers", "name": "Daggers", "url": "/api/2014/proficiencies/daggers" },

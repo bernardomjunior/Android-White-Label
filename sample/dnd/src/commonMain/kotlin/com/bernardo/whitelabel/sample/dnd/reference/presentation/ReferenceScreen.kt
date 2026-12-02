@@ -1,23 +1,28 @@
 package com.bernardo.whitelabel.sample.dnd.reference.presentation
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
@@ -30,7 +35,11 @@ import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
+import com.bernardo.whitelabel.sample.dnd.generated.resources.action_close_search
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
+import com.bernardo.whitelabel.sample.dnd.generated.resources.action_search
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_close
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_search
 import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_count
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_empty_message
@@ -39,6 +48,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_search_p
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_title
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,18 +73,37 @@ fun ReferenceScreen(
         subtitle = (list as? ReferenceListState.Content)?.let {
             pluralStringResource(Res.plurals.reference_count, it.entries.size, it.entries.size)
         },
+        actions = {
+            if (state.isSearchOpen) {
+                IconButton(onClick = { onAction(ReferenceAction.SearchClosed) }) {
+                    Icon(painterResource(Res.drawable.ic_close), contentDescription = stringResource(Res.string.action_close_search))
+                }
+            } else {
+                IconButton(onClick = { onAction(ReferenceAction.SearchOpened) }) {
+                    Icon(painterResource(Res.drawable.ic_search), contentDescription = stringResource(Res.string.action_search))
+                }
+            }
+        },
         modifier = modifier,
     ) {
+        AnimatedVisibility(visible = state.isSearchOpen) {
+            val focusRequester = remember { FocusRequester() }
+            SearchField(
+                query = state.query,
+                onQueryChange = { onAction(ReferenceAction.QueryChanged(it)) },
+                placeholder = stringResource(Res.string.reference_search_placeholder),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .focusRequester(focusRequester),
+            )
+            // Opening the search puts the cursor in the field, so the keyboard comes up at once.
+            LaunchedEffect(Unit) { focusRequester.requestFocus() }
+        }
         KindSelector(
             selected = state.kind,
             onSelected = { onAction(ReferenceAction.KindSelected(it)) },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
-        SearchField(
-            query = state.query,
-            onQueryChange = { onAction(ReferenceAction.QueryChanged(it)) },
-            placeholder = stringResource(Res.string.reference_search_placeholder),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         )
         Box(modifier = Modifier.weight(1f)) {
             when (list) {
@@ -100,15 +129,15 @@ fun ReferenceScreen(
     }
 }
 
-/** One chip per kind, in a row that scrolls sideways when the window is narrow. */
+/** One chip per kind; the chips wrap onto more lines when they do not fit the width. */
 @Composable
 private fun KindSelector(
     selected: ReferenceKind,
     onSelected: (ReferenceKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ReferenceKind.entries.forEach { kind ->
@@ -175,7 +204,12 @@ private fun ReferenceScreenEmptyPreview() {
     PreviewTheme {
         Surface {
             ReferenceScreen(
-                state = ReferenceUiState(kind = ReferenceKind.Rules, query = "zzz", list = ReferenceListState.Empty),
+                state = ReferenceUiState(
+                    kind = ReferenceKind.Rules,
+                    query = "zzz",
+                    isSearchOpen = true,
+                    list = ReferenceListState.Empty,
+                ),
                 onAction = {},
                 onEntryClick = {},
             )

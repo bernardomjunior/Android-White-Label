@@ -31,7 +31,7 @@ fun SpellbookRoute(modifier: Modifier = Modifier) {
                 selectedIndex = selectedKey,
             )
         },
-        detail = { index, onBack -> SpellDetailRoute(index = index, onBack = onBack) },
+        detail = { index, onBack, _ ->SpellDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.spellbook_select_title),

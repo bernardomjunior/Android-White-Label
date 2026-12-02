@@ -31,7 +31,7 @@ fun BestiaryRoute(modifier: Modifier = Modifier) {
                 selectedIndex = selectedKey,
             )
         },
-        detail = { index, onBack -> MonsterDetailRoute(index = index, onBack = onBack) },
+        detail = { index, onBack, _ ->MonsterDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),

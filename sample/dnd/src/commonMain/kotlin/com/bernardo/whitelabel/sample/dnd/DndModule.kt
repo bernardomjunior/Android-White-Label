@@ -2,6 +2,7 @@ package com.bernardo.whitelabel.sample.dnd
 
 import com.bernardo.whitelabel.core.network.NetworkConfig
 import com.bernardo.whitelabel.sample.dnd.bestiary.bestiaryModule
+import com.bernardo.whitelabel.sample.dnd.character.characterModule
 import com.bernardo.whitelabel.sample.dnd.common.data.FavoriteRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.common.data.SettingsRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
@@ -49,5 +50,5 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
     single<FavoriteRepository> { FavoriteRepositoryImpl(get(), now = { Clock.System.now().toEpochMilliseconds() }) }
     single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     viewModelOf(::AppViewModel)
-    includes(bestiaryModule, spellbookModule, referenceModule, favoritesModule, settingsModule)
+    includes(bestiaryModule, spellbookModule, referenceModule, characterModule, favoritesModule, settingsModule)
 }

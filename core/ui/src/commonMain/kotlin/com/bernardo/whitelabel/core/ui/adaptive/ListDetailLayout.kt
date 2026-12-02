@@ -22,13 +22,15 @@ import kotlinx.coroutines.launch
  *
  * @param list the list pane. Receives the selected key (to highlight it) and a callback to select one.
  * @param detail the detail pane for a key. `onBack` is non-null only when the detail is shown alone
- * (compact windows), so the screen can show a back button only when it is needed.
+ * (compact windows), so the screen can show a back button only when it is needed. `replace` swaps
+ * the shown detail for another key without leaving the old one in the back history, or closes the
+ * detail when given null (for example after the shown item was created or deleted).
  * @param emptyDetail shown in the detail pane when nothing is selected (wide windows only).
  */
 @Composable
 fun ListDetailLayout(
     list: @Composable (selectedKey: String?, onSelect: (String) -> Unit) -> Unit,
-    detail: @Composable (key: String, onBack: (() -> Unit)?) -> Unit,
+    detail: @Composable (key: String, onBack: (() -> Unit)?, replace: (String?) -> Unit) -> Unit,
     emptyDetail: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,6 +39,12 @@ fun ListDetailLayout(
     val selectedKey = navigator.currentDestination?.contentKey
     val detailShownAlone = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
     val goBack: () -> Unit = { scope.launch { navigator.navigateBack() } }
+    val replace: (String?) -> Unit = { key ->
+        scope.launch {
+            navigator.navigateBack()
+            if (key != null) navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, key)
+        }
+    }
 
     // Only when the detail covers the list; on wide windows back leaves the screen as usual.
     NavigationBackHandler(
@@ -59,7 +67,7 @@ fun ListDetailLayout(
             if (selectedKey == null) {
                 emptyDetail()
             } else {
-                detail(selectedKey, if (detailShownAlone) goBack else null)
+                detail(selectedKey, if (detailShownAlone) goBack else null, replace)
             }
         },
     )

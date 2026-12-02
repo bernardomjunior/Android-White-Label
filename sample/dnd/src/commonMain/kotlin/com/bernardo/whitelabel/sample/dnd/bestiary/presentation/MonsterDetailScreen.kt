@@ -26,8 +26,9 @@ import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
+import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
+import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
@@ -260,9 +261,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.traitSection(
 
 /** API keys such as `passive_perception` as readable text: `passive perception`. */
 private fun String.readable(): String = replace('_', ' ')
-
-/** Ability modifier with an explicit sign: `+2`, `-1`, `+0`. */
-internal fun formatModifier(modifier: Int): String = if (modifier >= 0) "+$modifier" else modifier.toString()
 
 @PreviewLightDark
 @Composable

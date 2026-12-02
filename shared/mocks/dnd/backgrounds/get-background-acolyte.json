@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "Background detail - acolyte",
+  "description": "Real API payload (captured 2026-12-01), trimmed to the fields the character builder reads (the API also sends personality traits, ideals, bonds, flaws and the feature).",
+  "request": { "method": "GET", "url": "/backgrounds/acolyte" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "index": "acolyte",
+      "name": "Acolyte",
+      "starting_proficiencies": [
+        { "index": "skill-insight", "name": "Skill: Insight", "url": "/api/2014/proficiencies/skill-insight" },
+        { "index": "skill-religion", "name": "Skill: Religion", "url": "/api/2014/proficiencies/skill-religion" }
+      ],
+      "starting_equipment": [
+        { "equipment": { "index": "clothes-common", "name": "Clothes, common", "url": "/api/2014/equipment/clothes-common" }, "quantity": 1 },
+        { "equipment": { "index": "pouch", "name": "Pouch", "url": "/api/2014/equipment/pouch" }, "quantity": 1 }
+      ],
+      "starting_gold": { "quantity": 15, "unit": "gp" },
+      "url": "/api/2014/backgrounds/acolyte"
+    }
+  }
+}

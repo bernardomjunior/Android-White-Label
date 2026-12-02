@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Background detail - not found",
+  "description": "Any background without its own mock answers 404.",
+  "request": { "method": "GET", "url": "/backgrounds/{index}", "urlMatch": "template" },
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "Not found" }
+  }
+}

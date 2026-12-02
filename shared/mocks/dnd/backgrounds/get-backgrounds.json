@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "List backgrounds - success",
+  "description": "The SRD has one background. Real payload shape (captured 2026-12-01).",
+  "request": { "method": "GET", "url": "/backgrounds" },
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "count": 1,
+      "results": [
+        { "index": "acolyte", "name": "Acolyte", "url": "/api/2014/backgrounds/acolyte" }
+      ]
+    }
+  }
+}

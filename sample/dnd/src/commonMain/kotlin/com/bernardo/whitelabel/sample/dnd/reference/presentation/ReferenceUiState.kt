@@ -9,6 +9,8 @@ import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 data class ReferenceUiState(
     val kind: ReferenceKind = ReferenceKind.Classes,
     val query: String = "",
+    /** Whether the search field is shown (opened from the search button in the top bar). */
+    val isSearchOpen: Boolean = false,
     val list: ReferenceListState = ReferenceListState.Loading,
 )
 
@@ -27,6 +29,10 @@ sealed interface ReferenceListState {
 sealed interface ReferenceAction {
     data class KindSelected(val kind: ReferenceKind) : ReferenceAction
     data class QueryChanged(val query: String) : ReferenceAction
+    data object SearchOpened : ReferenceAction
+
+    /** Hides the search field and clears the search, so the full list shows again. */
+    data object SearchClosed : ReferenceAction
     data object Retry : ReferenceAction
 }
 

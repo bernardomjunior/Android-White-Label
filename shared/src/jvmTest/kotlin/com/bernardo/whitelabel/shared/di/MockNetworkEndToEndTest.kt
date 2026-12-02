@@ -126,6 +126,20 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
+    fun dndCharacterBuilderOptions() = runTest {
+        if (!mockBuild) return@runTest
+        val client = client()
+
+        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(client.execute<String>(get(path))).data
+
+        assertTrue("acolyte" in body("/backgrounds"))
+        assertTrue("skill-religion" in body("/backgrounds/acolyte"))
+        assertTrue("skill-investigation" in body("/classes/wizard"))
+        assertTrue("ability_bonuses" in body("/races/elf"))
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/backgrounds/sage"))).statusCode)
+    }
+
+    @Test
     fun dndMonsterDetailsNotFoundAndTimeout() = runTest {
         if (!mockBuild) return@runTest
         val client = client()

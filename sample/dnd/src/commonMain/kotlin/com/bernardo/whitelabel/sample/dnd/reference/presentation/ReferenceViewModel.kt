@@ -26,11 +26,12 @@ class ReferenceViewModel(
 
     private val kind = MutableStateFlow(ReferenceKind.Classes)
     private val query = MutableStateFlow("")
+    private val searchOpen = MutableStateFlow(false)
     private val retries = MutableStateFlow(0)
     private val loaded = MutableStateFlow<Loaded>(Loaded.Loading)
 
-    val state: StateFlow<ReferenceUiState> = combine(kind, query, loaded) { selectedKind, text, load ->
-        ReferenceUiState(kind = selectedKind, query = text, list = load.toListState(text))
+    val state: StateFlow<ReferenceUiState> = combine(kind, query, searchOpen, loaded) { selectedKind, text, open, load ->
+        ReferenceUiState(kind = selectedKind, query = text, isSearchOpen = open, list = load.toListState(text))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ReferenceUiState())
 
     init {
@@ -54,6 +55,11 @@ class ReferenceViewModel(
                 kind.value = action.kind
             }
             is ReferenceAction.QueryChanged -> query.value = action.query
+            ReferenceAction.SearchOpened -> searchOpen.value = true
+            ReferenceAction.SearchClosed -> {
+                searchOpen.value = false
+                query.value = ""
+            }
             ReferenceAction.Retry -> retries.update { it + 1 }
         }
     }

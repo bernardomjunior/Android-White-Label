@@ -4,6 +4,8 @@
     <string name="action_back">Back</string>
     <string name="action_retry">Try again</string>
     <string name="action_clear_search">Clear search</string>
+    <string name="action_search">Search</string>
+    <string name="action_close_search">Close search</string>
     <string name="destination_spellbook">Spellbook</string>
     <string name="destination_favorites">Favorites</string>
     <string name="destination_settings">Settings</string>
@@ -58,6 +60,100 @@
     <string name="section_contents">Contents</string>
     <string name="section_sub_rules">Related rules</string>
 
+    <!-- Characters -->
+    <string name="destination_characters">Characters</string>
+    <string name="characters_title">Characters</string>
+    <plurals name="characters_count">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
+    <string name="characters_empty_title">No characters yet</string>
+    <string name="characters_empty_message">Create your first level 1 character with the button below.</string>
+    <string name="characters_select_title">Pick a character</string>
+    <string name="characters_select_message">Their sheet will show here.</string>
+    <string name="character_new">New character</string>
+    <string name="character_subtitle">Level %1$d %2$s %3$s · %4$s</string>
+    <string name="character_delete">Delete character</string>
+    <string name="character_delete_title">Delete %1$s?</string>
+    <string name="character_delete_message">This cannot be undone.</string>
+    <string name="character_missing_title">Character deleted</string>
+    <string name="character_missing_message">Pick another character from the list.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Character builder -->
+    <string name="builder_title">New character</string>
+    <string name="builder_step">Step %1$d of %2$d · %3$s</string>
+    <string name="builder_step_race">Race</string>
+    <string name="builder_step_class">Class</string>
+    <string name="builder_step_background">Background</string>
+    <string name="builder_step_abilities">Ability scores</string>
+    <string name="builder_step_skills">Skills</string>
+    <string name="builder_step_review">Review</string>
+    <string name="builder_step_chip">%1$d. %2$s</string>
+    <string name="builder_step_chip_choice">%1$d. %2$s: %3$s</string>
+    <string name="builder_step_done">Done</string>
+    <string name="builder_save">Save character</string>
+    <string name="builder_loading_details">Loading details…</string>
+    <string name="builder_race_info">Speed %1$d ft. · %2$s</string>
+    <string name="builder_no_bonuses">No ability bonuses</string>
+    <string name="builder_class_info">Hit die d%1$d · Saves %2$s</string>
+    <string name="builder_background_info">Skills: %1$s</string>
+    <string name="builder_method_standard">Standard</string>
+    <string name="builder_method_point_buy">Point buy</string>
+    <string name="builder_method_manual">Manual</string>
+    <string name="builder_method_help_standard">Give each value of the standard array (15, 14, 13, 12, 10, 8) to one ability.</string>
+    <string name="builder_method_help_point_buy">Scores from 8 to 15, with 27 points to spend. Higher scores cost more.</string>
+    <string name="builder_method_help_manual">Any score from 3 to 18, for example from rolled dice.</string>
+    <string name="builder_points_left">%1$d of %2$d points left</string>
+    <string name="builder_raise">Raise %1$s</string>
+    <string name="builder_lower">Lower %1$s</string>
+    <string name="builder_choose_value">Choose the value for %1$s</string>
+    <string name="builder_total">%1$d (%2$s)</string>
+    <string name="builder_racial_bonus">Race %1$s</string>
+    <string name="builder_skills_from_background">From your background</string>
+    <plurals name="builder_skills_from_class">
+        <item quantity="one">Choose %1$d skill from your class</item>
+        <item quantity="other">Choose %1$d skills from your class</item>
+    </plurals>
+    <string name="builder_skills_chosen">%1$d of %2$d chosen</string>
+    <string name="builder_no_skills">Your class has no skills left to choose.</string>
+    <string name="builder_name_label">Name</string>
+
+    <!-- Character sheet -->
+    <string name="sheet_hit_points">Hit points</string>
+    <string name="sheet_armor_class">Armor class</string>
+    <string name="sheet_speed">Speed</string>
+    <string name="sheet_speed_value">%1$d ft.</string>
+    <string name="sheet_initiative">Initiative</string>
+    <string name="sheet_proficiency">Proficiency</string>
+    <string name="sheet_passive_perception">Passive perception</string>
+    <string name="sheet_abilities">Abilities</string>
+    <string name="sheet_save">Save %1$s</string>
+    <string name="sheet_skills">Skills</string>
+    <string name="sheet_proficient">Proficient</string>
+    <string name="sheet_equipment">Equipment</string>
+    <string name="sheet_equipment_item">%1$s ×%2$d</string>
+    <string name="sheet_equipment_choices">To choose at the table</string>
+    <string name="skill_acrobatics">Acrobatics</string>
+    <string name="skill_animal_handling">Animal Handling</string>
+    <string name="skill_arcana">Arcana</string>
+    <string name="skill_athletics">Athletics</string>
+    <string name="skill_deception">Deception</string>
+    <string name="skill_history">History</string>
+    <string name="skill_insight">Insight</string>
+    <string name="skill_intimidation">Intimidation</string>
+    <string name="skill_investigation">Investigation</string>
+    <string name="skill_medicine">Medicine</string>
+    <string name="skill_nature">Nature</string>
+    <string name="skill_perception">Perception</string>
+    <string name="skill_performance">Performance</string>
+    <string name="skill_persuasion">Persuasion</string>
+    <string name="skill_religion">Religion</string>
+    <string name="skill_sleight_of_hand">Sleight of Hand</string>
+    <string name="skill_stealth">Stealth</string>
+    <string name="skill_survival">Survival</string>
+
     <!-- Favorites -->
     <string name="favorites_title">Favorites</string>
     <plurals name="favorites_count">
@@ -78,6 +174,10 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system_description">Follows your device: light or dark, whichever your device is set to use.</string>
+    <string name="settings_theme_light_description">Light backgrounds with dark text, always, whatever your device uses.</string>
+    <string name="settings_theme_dark_description">Dark backgrounds with light text, always. Easier on the eyes at night and it can save battery.</string>
+    <string name="settings_theme_changed">Theme changed to %1$s</string>
 
     <!-- Errors -->
     <string name="error_title">Something went wrong</string>
