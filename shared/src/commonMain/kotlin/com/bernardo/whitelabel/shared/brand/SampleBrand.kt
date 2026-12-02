@@ -21,6 +21,7 @@ internal object SampleBrand : BrandConfig {
         spellbook = true,
         reference = true,
         characters = true,
+        encounters = true,
         favorites = true,
         settings = true,
     )

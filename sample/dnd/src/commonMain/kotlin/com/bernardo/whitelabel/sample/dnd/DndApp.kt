@@ -27,6 +27,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
 import com.bernardo.whitelabel.sample.dnd.character.presentation.CharactersRoute
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
 import com.bernardo.whitelabel.sample.dnd.common.presentation.OfflineBanner
+import com.bernardo.whitelabel.sample.dnd.encounter.presentation.EncounterRoute
 import com.bernardo.whitelabel.sample.dnd.favorites.presentation.FavoritesRoute
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
@@ -79,19 +80,30 @@ fun DndApp(modifier: Modifier = Modifier) {
         ThemeMode.Dark -> true
     }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var encounterOpen by rememberSaveable { mutableStateOf(false) }
     val closeSettings = { settingsOpen = false }
+    val closeEncounter = { encounterOpen = false }
     SystemBackHandler(enabled = settingsOpen, onBack = closeSettings)
+    // The encounter builder handles back itself while its monster picker is open (it registers later, so it wins).
+    SystemBackHandler(enabled = encounterOpen && !settingsOpen, onBack = closeEncounter)
     BrandTheme(brand, darkTheme = darkTheme) {
         DndShell(
             features = features,
             isOffline = isOffline,
             modifier = modifier,
-            overlay = if (settingsOpen) {
-                { SettingsRoute(onBack = closeSettings) }
-            } else {
-                null
+            overlay = when {
+                settingsOpen -> {
+                    { SettingsRoute(onBack = closeSettings) }
+                }
+                encounterOpen && features.encounters -> {
+                    { EncounterRoute(onBack = closeEncounter) }
+                }
+                else -> null
             },
-            onDestinationSelected = { closeSettings() },
+            onDestinationSelected = {
+                closeSettings()
+                closeEncounter()
+            },
         ) { destination ->
             when (destination) {
                 CHARACTERS -> CharactersRoute(
@@ -101,7 +113,13 @@ fun DndApp(modifier: Modifier = Modifier) {
                         null
                     },
                 )
-                BESTIARY -> BestiaryRoute()
+                BESTIARY -> BestiaryRoute(
+                    onOpenEncounter = if (features.encounters) {
+                        { encounterOpen = true }
+                    } else {
+                        null
+                    },
+                )
                 SPELLBOOK -> SpellbookRoute()
                 REFERENCE -> ReferenceRoute()
                 FAVORITES -> FavoritesRoute()

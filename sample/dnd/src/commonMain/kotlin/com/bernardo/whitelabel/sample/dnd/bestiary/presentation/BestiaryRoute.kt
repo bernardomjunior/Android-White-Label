@@ -16,9 +16,14 @@ import org.koin.core.parameter.parametersOf
 /**
  * The bestiary destination: monster list and stat block in an adaptive list-detail layout.
  * Talks to ViewModels, together with [MonsterDetailRoute].
+ *
+ * @param onOpenEncounter shows an encounter builder button on the list when non-null.
  */
 @Composable
-fun BestiaryRoute(modifier: Modifier = Modifier) {
+fun BestiaryRoute(
+    modifier: Modifier = Modifier,
+    onOpenEncounter: (() -> Unit)? = null,
+) {
     ListDetailLayout(
         modifier = modifier,
         list = { selectedKey, onSelect ->
@@ -29,6 +34,7 @@ fun BestiaryRoute(modifier: Modifier = Modifier) {
                 onAction = viewModel::onAction,
                 onMonsterClick = onSelect,
                 selectedIndex = selectedKey,
+                onOpenEncounter = onOpenEncounter,
             )
         },
         detail = { index, onBack, _ ->MonsterDetailRoute(index = index, onBack = onBack) },

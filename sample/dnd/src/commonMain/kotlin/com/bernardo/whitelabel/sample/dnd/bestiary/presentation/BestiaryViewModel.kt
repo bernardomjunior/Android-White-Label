@@ -10,7 +10,12 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +44,7 @@ class BestiaryViewModel(
 
     private val query = MutableStateFlow("")
     private val challengeRating = MutableStateFlow<Double?>(null)
+    private val onlyRatings = MutableStateFlow<List<Double>?>(null)
     private val retries = MutableStateFlow(0)
     private val requestedBriefs = mutableSetOf<String>()
     private val briefPermits = Semaphore(MAX_PARALLEL_BRIEFS)
@@ -62,6 +68,7 @@ class BestiaryViewModel(
                 _state.update { it.copy(challengeRating = action.challengeRating) }
                 challengeRating.value = action.challengeRating
             }
+            is BestiaryAction.OnlyChallengeRatings -> onlyRatings.value = action.ratings
             is BestiaryAction.ToggleFavorite -> {
                 val monster = action.monster
                 val isFavorite = monster.index in _state.value.favorites
@@ -93,14 +100,38 @@ class BestiaryViewModel(
         }
     }
 
+    private data class Request(val text: String, val rating: Double?, val only: List<Double>?, val retry: Int)
+
+    /**
+     * The monsters of any of [ratings] whose name contains [text], by name. The API filters one
+     * rating per request, so each rating is its own request (at most [MAX_PARALLEL_BRIEFS] at once).
+     */
+    private suspend fun monstersOfRatings(
+        text: String,
+        ratings: List<Double>,
+    ): DataResult<List<MonsterSummary>, DataError> {
+        val found = mutableListOf<MonsterSummary>()
+        for (group in ratings.chunked(MAX_PARALLEL_BRIEFS)) {
+            val results = coroutineScope { group.map { async { repository.monsters(text, it) } }.awaitAll() }
+            for (result in results) {
+                when (result) {
+                    is DataResult.Success -> found += result.value
+                    is DataResult.Failure -> return result
+                }
+            }
+        }
+        return DataResult.Success(found.distinctBy { it.index }.sortedBy { it.name })
+    }
+
     @OptIn(FlowPreview::class)
     private suspend fun loadOnChanges() {
         // Clearing the search applies at once; typing waits for a pause.
         val debouncedQuery = query.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MILLIS }
-        combine(debouncedQuery, challengeRating, retries) { text, rating, _ -> text to rating }
-            .collectLatest { (text, rating) ->
+        combine(debouncedQuery, challengeRating, onlyRatings, retries) { text, rating, only, retry -> Request(text, rating, only, retry) }
+            .collectLatest { (text, rating, only) ->
                 _state.update { it.copy(list = MonsterListState.Loading) }
-                val list = when (val result = repository.monsters(text, rating)) {
+                val result = if (only == null) repository.monsters(text, rating) else monstersOfRatings(text, only)
+                val list = when (result) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) MonsterListState.Empty else MonsterListState.Content(result.value)
                     is DataResult.Failure -> MonsterListState.Error(result.error)

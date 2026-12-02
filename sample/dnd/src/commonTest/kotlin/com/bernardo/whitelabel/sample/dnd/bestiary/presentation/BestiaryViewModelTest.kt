@@ -77,6 +77,50 @@ class BestiaryViewModelTest {
     }
 
     @Test
+    fun onlyChallengeRatingsAsksForEachRatingAndMergesTheResults() = runTest(dispatcher) {
+        val repository = FakeMonsterRepository()
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+
+        viewModel.onAction(BestiaryAction.OnlyChallengeRatings(listOf(0.25, 0.5)))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Pair<String, Double?>>("" to null, "" to 0.25, "" to 0.5),
+            repository.listCalls,
+        )
+        // Both ratings returned the same monsters: each shows once, by name.
+        assertEquals(MonsterListState.Content(PreviewMonsters.summaries), viewModel.state.value.list)
+    }
+
+    @Test
+    fun onlyNoChallengeRatingsShowsTheEmptyStateWithoutRequests() = runTest(dispatcher) {
+        val repository = FakeMonsterRepository()
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+
+        viewModel.onAction(BestiaryAction.OnlyChallengeRatings(emptyList()))
+        advanceUntilIdle()
+
+        assertEquals(MonsterListState.Empty, viewModel.state.value.list)
+        assertEquals(1, repository.listCalls.size)
+    }
+
+    @Test
+    fun clearingTheRatingLimitLoadsTheFullListAgain() = runTest(dispatcher) {
+        val repository = FakeMonsterRepository()
+        val viewModel = BestiaryViewModel(repository, FakeFavoriteRepository())
+        advanceUntilIdle()
+        viewModel.onAction(BestiaryAction.OnlyChallengeRatings(listOf(1.0)))
+        advanceUntilIdle()
+
+        viewModel.onAction(BestiaryAction.OnlyChallengeRatings(null))
+        advanceUntilIdle()
+
+        assertEquals<Pair<String, Double?>>("" to null, repository.listCalls.last())
+    }
+
+    @Test
     fun noResultsShowTheEmptyState() = runTest(dispatcher) {
         val viewModel = BestiaryViewModel(
             FakeMonsterRepository(listResults = listOf(DataResult.Success(emptyList()))),

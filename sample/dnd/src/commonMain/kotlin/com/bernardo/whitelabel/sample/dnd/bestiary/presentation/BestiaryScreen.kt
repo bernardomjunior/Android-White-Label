@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,6 +31,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
+import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
@@ -43,8 +46,11 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_empty_mes
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_empty_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_search_placeholder
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_open
 import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_encounter
 import com.bernardo.whitelabel.sample.dnd.generated.resources.monster_row_info
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -53,6 +59,11 @@ import org.jetbrains.compose.resources.stringResource
  * The large top bar collapses as the list scrolls.
  *
  * @param selectedIndex the monster shown in the detail pane (highlighted on wide windows), if any.
+ * @param title the top bar title (the encounter builder reuses this screen as its monster picker).
+ * @param onBack shows a back arrow in the top bar when non-null.
+ * @param onOpenEncounter shows an encounter builder button in the top bar when non-null.
+ * @param extraFilters more filter chips, shown before the challenge rating one.
+ * @param showChallengeRatingFilter false hides the challenge rating chip (when [extraFilters] limit the ratings).
  */
 @Composable
 fun BestiaryScreen(
@@ -61,14 +72,30 @@ fun BestiaryScreen(
     onMonsterClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     selectedIndex: String? = null,
+    title: String = stringResource(Res.string.bestiary_title),
+    onBack: (() -> Unit)? = null,
+    onOpenEncounter: (() -> Unit)? = null,
+    extraFilters: (@Composable () -> Unit)? = null,
+    showChallengeRatingFilter: Boolean = true,
 ) {
     val list = state.list
     AppTopBarLayout(
-        title = stringResource(Res.string.bestiary_title),
+        title = title,
         subtitle = if (list is MonsterListState.Content) {
             pluralStringResource(Res.plurals.bestiary_count, list.monsters.size, list.monsters.size)
         } else {
             null
+        },
+        navigationIcon = { BackNavigationIcon(onBack) },
+        actions = {
+            if (onOpenEncounter != null) {
+                IconButton(onClick = onOpenEncounter) {
+                    Icon(
+                        painterResource(Res.drawable.ic_encounter),
+                        contentDescription = stringResource(Res.string.encounter_open),
+                    )
+                }
+            }
         },
         modifier = modifier,
     ) {
@@ -78,14 +105,20 @@ fun BestiaryScreen(
             placeholder = stringResource(Res.string.bestiary_search_placeholder),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
-        Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            FilterMenuChip(
-                selected = state.challengeRating,
-                options = ChallengeRatings,
-                optionLabel = { stringResource(Res.string.bestiary_cr_value, formatChallengeRating(it)) },
-                anyLabel = stringResource(Res.string.bestiary_cr_any),
-                onSelected = { onAction(BestiaryAction.ChallengeRatingSelected(it)) },
-            )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            extraFilters?.invoke()
+            if (showChallengeRatingFilter) {
+                FilterMenuChip(
+                    selected = state.challengeRating,
+                    options = ChallengeRatings,
+                    optionLabel = { stringResource(Res.string.bestiary_cr_value, formatChallengeRating(it)) },
+                    anyLabel = stringResource(Res.string.bestiary_cr_any),
+                    onSelected = { onAction(BestiaryAction.ChallengeRatingSelected(it)) },
+                )
+            }
         }
         Box(modifier = Modifier.weight(1f)) {
             when (list) {

@@ -1,6 +1,6 @@
 # Sample app spec: D&D 5e companion
 
-Status: **phases 0 to 6 done, phase 7 (encounter builder) next.** This spec replaces the one-screen health sample with an app that looks like a real project, built on the D&D 5e API. It also exercises the white-label template (brand layer, mocks, Koin, KMP source sets).
+Status: **phases 0 to 7 done, phase 8 (combat tracker) next.** This spec replaces the one-screen health sample with an app that looks like a real project, built on the D&D 5e API. It also exercises the white-label template (brand layer, mocks, Koin, KMP source sets).
 
 ## 1. Goals
 
@@ -235,6 +235,16 @@ Multi-step form: race, class, background, ability scores (standard array, point 
 ### Phase 7: encounter builder
 
 Choose party size and level and monsters, compute XP budget and difficulty. Domain rules in pure Kotlin, covered by tests.
+
+**Progress (2026-12-02):** code complete, `make test`, `assembleDebug`, `assembleRelease` and `desktopApp:jvmJar` pass. Not seen on a device or in Desktop yet, so the layout and the back behavior below are unchecked.
+
+- **Not a tab.** The bar already has five tabs, so the builder opens from an encounter button in the Bestiary top bar and is shown as an overlay over the tabs, the same way Settings is (back arrow, system back or any tab closes it). `BrandFeatures.encounters` (on by default, in `SampleBrand`) turns it off; it needs the bestiary, since that is where the button is.
+- `encounter/domain` (pure Kotlin): `EncounterRules` has the DMG tables (XP thresholds for levels 1 to 20, multiplier by number of monsters, one step up for a party under 3 and one step down for 6 or more, difficulty from the adjusted XP), `assessEncounter(party, entries)` returns total XP, adjusted XP, multiplier, party thresholds, difficulty (trivial to deadly) and XP per character. The 2014 DMG rules are used because the app is on the 2014 API.
+- `encounter/presentation`: `EncounterViewModel` (party size 1 to 10 and level 1 to 20 kept in range, add monster, count up to 20 per monster, remove, clear, error dismiss), `EncounterScreen` (party card with steppers, difficulty card with the XP figures and thresholds, monster rows with count buttons; 3 previews), `EncounterRoute`. A monster's XP comes from its bestiary detail (cached, so usually instant); a row with a spinner shows while it loads, and a failed load shows the error with a dismiss button.
+- **The picker is the bestiary list.** "Add monster" shows `BestiaryScreen` with its own `BestiaryViewModel` instance (key `encounter-picker`, so its search is separate from the Bestiary tab), a back arrow and a different title; picking one returns to the builder. `BestiaryScreen` got three optional parameters for this (`title`, `onBack`, `onOpenEncounter`).
+- **Recommended monsters (2026-12-02, user request).** The picker has an "Up to Easy / Medium / Hard / Deadly" chip (default "Any difficulty"). It keeps only monsters of which one more copy keeps the encounter at that difficulty or easier (weaker and trivial monsters stay in the list; first version matched the difficulty exactly, changed at the user's request the same day), counting the monsters already chosen (so it changes as the encounter or the party changes). Done by challenge rating, not per monster: `xpForChallengeRating` is the DMG table and `fittingChallengeRatings(party, entries, target)` returns the fitting ratings. The list API only filters one rating per request, so `BestiaryViewModel` got `BestiaryAction.OnlyChallengeRatings`: one request per rating (4 at a time), merged by name. While a difficulty is picked the plain challenge rating chip is hidden (`BestiaryScreen` got `extraFilters` and `showChallengeRatingFilter`). Limits: the picker may fire up to about 30 requests for "Deadly" with a weak party (cached after the first time); a monster whose real XP differs from the table (a few have 0 XP or odd values) is judged by its rating; in mock mode every rating returns the full mock list, so the filter changes nothing; no preview of the picker with the chip yet.
+- Tests: 20 new in `:sample:dnd` (9 rules: tables, multiplier steps, party shifts, each threshold edge, worked examples; 11 ViewModel: limits, loading, copies, failure, count limit, remove and clear, assessment follows the inputs). No mock end-to-end test and no new mock files: the builder uses the existing monster mocks.
+- Known gaps: the plan is not saved (it lives while the app runs, and is lost on process death); every party member has the same level; the party cannot be filled from saved characters; no custom monsters; the builder does not warn about monsters of very different challenge rating; the multiplier rules are the DMG's, not the 2024 ones; whether the picker's system back wins over the builder's was not checked on a device.
 
 ### Phase 8: combat tracker
 

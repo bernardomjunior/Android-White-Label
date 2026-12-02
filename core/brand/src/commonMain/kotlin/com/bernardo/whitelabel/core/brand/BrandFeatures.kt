@@ -9,6 +9,8 @@ data class BrandFeatures(
     val spellbook: Boolean = true,
     val reference: Boolean = true,
     val characters: Boolean = true,
+    /** The encounter builder, opened from a button on the bestiary screen (so it needs [bestiary]). */
+    val encounters: Boolean = true,
     val favorites: Boolean = true,
     val settings: Boolean = true,
 )

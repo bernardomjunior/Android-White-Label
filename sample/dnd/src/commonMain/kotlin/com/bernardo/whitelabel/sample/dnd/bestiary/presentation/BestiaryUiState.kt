@@ -25,6 +25,12 @@ sealed interface MonsterListState {
 sealed interface BestiaryAction {
     data class QueryChanged(val query: String) : BestiaryAction
     data class ChallengeRatingSelected(val challengeRating: Double?) : BestiaryAction
+
+    /**
+     * Shows only monsters of these challenge ratings (null: no such limit), instead of the single
+     * rating filter. The encounter builder uses it to recommend monsters; an empty list shows nothing.
+     */
+    data class OnlyChallengeRatings(val ratings: List<Double>?) : BestiaryAction
     data class ToggleFavorite(val monster: MonsterSummary) : BestiaryAction
 
     /** A row came into view: load its [MonsterBrief] if it is not loaded yet. */
