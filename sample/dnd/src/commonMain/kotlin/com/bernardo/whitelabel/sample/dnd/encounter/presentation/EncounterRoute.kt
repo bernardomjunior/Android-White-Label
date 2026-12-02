@@ -17,6 +17,9 @@ import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_pick_title
+import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerAction
+import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerRoute
+import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerViewModel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_any
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_value
 import org.jetbrains.compose.resources.stringResource
@@ -36,10 +39,16 @@ private val RecommendableDifficulties = listOf(Difficulty.Easy, Difficulty.Mediu
 fun EncounterRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<EncounterViewModel>()
     val state by viewModel.state.collectAsState()
+    val tracker = koinViewModel<TrackerViewModel>()
     var picking by rememberSaveable { mutableStateOf(false) }
+    var tracking by rememberSaveable { mutableStateOf(false) }
     SystemBackHandler(enabled = picking, onBack = { picking = false })
+    // Registered before the tracker's own handler, which wins while the tracker's monster picker is open.
+    SystemBackHandler(enabled = tracking, onBack = { tracking = false })
 
-    if (picking) {
+    if (tracking) {
+        TrackerRoute(onBack = { tracking = false }, modifier = modifier)
+    } else if (picking) {
         val picker = koinViewModel<BestiaryViewModel>(key = "encounter-picker")
         val pickerState by picker.state.collectAsState()
         // Follows the party and the monsters already chosen, and the picked difficulty.
@@ -73,6 +82,11 @@ fun EncounterRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             state = state,
             onAction = viewModel::onAction,
             onAddMonster = { picking = true },
+            onStartCombat = {
+                tracker.onAction(TrackerAction.AddEncounter(state.entries))
+                tracking = true
+            },
+            onOpenTracker = { tracking = true },
             onBack = onBack,
             modifier = modifier,
         )

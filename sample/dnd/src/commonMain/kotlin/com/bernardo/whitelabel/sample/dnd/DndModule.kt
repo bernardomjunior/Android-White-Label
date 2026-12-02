@@ -20,6 +20,7 @@ import com.bernardo.whitelabel.sample.dnd.favorites.favoritesModule
 import com.bernardo.whitelabel.sample.dnd.reference.referenceModule
 import com.bernardo.whitelabel.sample.dnd.settings.settingsModule
 import com.bernardo.whitelabel.sample.dnd.spellbook.spellbookModule
+import com.bernardo.whitelabel.sample.dnd.tracker.trackerModule
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -51,5 +52,5 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
     single<FavoriteRepository> { FavoriteRepositoryImpl(get(), now = { Clock.System.now().toEpochMilliseconds() }) }
     single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     viewModelOf(::AppViewModel)
-    includes(bestiaryModule, spellbookModule, referenceModule, characterModule, encounterModule, favoritesModule, settingsModule)
+    includes(bestiaryModule, spellbookModule, referenceModule, characterModule, encounterModule, trackerModule, favoritesModule, settingsModule)
 }

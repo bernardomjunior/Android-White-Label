@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +67,8 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshol
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_hard
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_medium
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_thresholds
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_open_tracker
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_start_combat
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_total_xp
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_xp_each
@@ -87,6 +90,8 @@ fun EncounterScreen(
     state: EncounterUiState,
     onAction: (EncounterAction) -> Unit,
     onAddMonster: () -> Unit,
+    onStartCombat: () -> Unit,
+    onOpenTracker: () -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -109,6 +114,14 @@ fun EncounterScreen(
         ) {
             item { PartyCard(state.party, onAction) }
             item { AssessmentCard(state.assessment) }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onStartCombat, enabled = state.entries.isNotEmpty(), modifier = Modifier.weight(1f)) {
+                        Text(stringResource(Res.string.encounter_start_combat))
+                    }
+                    OutlinedButton(onClick = onOpenTracker) { Text(stringResource(Res.string.encounter_open_tracker)) }
+                }
+            }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -327,7 +340,16 @@ private val previewEntries = listOf(
 @Composable
 private fun EncounterScreenEmptyPreview() {
     PreviewTheme {
-        Surface { EncounterScreen(EncounterUiState(), onAction = {}, onAddMonster = {}, onBack = {}) }
+        Surface {
+            EncounterScreen(
+                EncounterUiState(),
+                onAction = {},
+                onAddMonster = {},
+                onStartCombat = {},
+                onOpenTracker = {},
+                onBack = {},
+            )
+        }
     }
 }
 
@@ -340,6 +362,8 @@ private fun EncounterScreenContentPreview() {
                 EncounterUiState(party = Party(size = 4, level = 3), entries = previewEntries),
                 onAction = {},
                 onAddMonster = {},
+                onStartCombat = {},
+                onOpenTracker = {},
                 onBack = {},
             )
         }
@@ -360,6 +384,8 @@ private fun EncounterScreenLoadingAndErrorPreview() {
                 ),
                 onAction = {},
                 onAddMonster = {},
+                onStartCombat = {},
+                onOpenTracker = {},
                 onBack = null,
             )
         }

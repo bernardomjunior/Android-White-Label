@@ -1,6 +1,6 @@
 # Sample app spec: D&D 5e companion
 
-Status: **phases 0 to 7 done, phase 8 (combat tracker) next.** This spec replaces the one-screen health sample with an app that looks like a real project, built on the D&D 5e API. It also exercises the white-label template (brand layer, mocks, Koin, KMP source sets).
+Status: **phases 0 to 8 done, phase 9 (polish) next.** This spec replaces the one-screen health sample with an app that looks like a real project, built on the D&D 5e API. It also exercises the white-label template (brand layer, mocks, Koin, KMP source sets).
 
 ## 1. Goals
 
@@ -249,6 +249,15 @@ Choose party size and level and monsters, compute XP budget and difficulty. Doma
 ### Phase 8: combat tracker
 
 Offline-first initiative tracker with HP, conditions and turn order, using monsters from the bestiary and saved characters.
+
+**Progress (2026-12-02):** code complete, `make test`, `assembleRelease` and `desktopApp:jvmJar` pass. Not installed or seen on a device or Desktop, so the layout, the dialogs and the back behavior are unchecked.
+
+- **Not a tab, and not a new flag.** It is the second screen of the encounter feature: the encounter builder has "Add to tracker" (adds the encounter's monsters to the fight and opens the tracker) and "Open tracker". So it follows `BrandFeatures.encounters`, and the bar stays at five tabs. It is the first link between two features (encounter to tracker), done through a shared ViewModel, not Navigation Compose; Q5 stays open.
+- `tracker/domain` (pure Kotlin): `Combat` is immutable and every change returns a new one. Order is highest initiative first, then highest Dexterity modifier, then who was added first; no initiative goes last. Damage and healing stay between 0 and the maximum (no temporary hit points). `start` gives the first turn, `nextTurn` goes round and adds a round after the last; defeated monsters are skipped, characters at 0 are not (death saves), and if everyone is a defeated monster it still moves on. `remove` of the active creature passes the turn on. `end` keeps the creatures, `clear` removes them. `CombatCondition` has the 15 SRD conditions. `numberedNames` gives `Goblin`, or `Goblin 1`, `Goblin 2`, continuing after the highest number in use.
+- `tracker/data`: the whole fight is one JSON text in the existing DataStore (key `combat`), not Room, so no database migration. Loading repairs bad data: unknown kinds fall back to monster, unknown conditions are dropped, hit points are clamped, the active id must exist or the fight is not started, and `nextId` cannot collide with a saved id. Damaged text gives an empty fight.
+- `tracker/presentation`: `TrackerViewModel` reads the saved fight first (changes wait for it) and saves after every change; monsters come from `MonsterRepository.monster` (hit points, Dexterity modifier, armor class; cached), characters from `CharacterRepository` (maximum hit points, Dexterity modifier, armor class; level 1 sheet). Starting rolls `d20 + Dexterity modifier` for whoever has no initiative; "Roll initiative" does only that. `TrackerScreen` (4 previews): turn controls, add monster and add character buttons, one card per creature in turn order (initiative badge, name, HP, AC, defeated and conditions, the active one highlighted), a dialog per creature (damage, heal, initiative, condition chips, remove) and a character picker dialog. The monster picker is `BestiaryScreen` again, with its own ViewModel instance (key `tracker-picker`). `TrackerRoute` hosts it.
+- Tests: 33 new in `:sample:dnd` (19 rules, 4 saving and repair, 10 ViewModel including changes sent before the saved fight loaded).
+- Known gaps: "Add to tracker" adds to the current fight (it does not replace it), so adding the same encounter twice gives more copies; no temporary hit points, death saves, concentration, legendary actions or per-creature notes; no custom creatures (only bestiary monsters and saved characters); initiative of monsters is rolled one by one, not as a group; characters added to the fight are a copy of their hit points at that moment; the dialog's number fields are text fields with a number keyboard (no stepper); whether the tracker's system back wins over the builder's was not checked on a device.
 
 ### Phase 9: polish
 
