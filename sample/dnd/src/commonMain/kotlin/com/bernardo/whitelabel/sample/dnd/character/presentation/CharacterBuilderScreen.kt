@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -48,11 +47,13 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.components.AppDropdownMenu
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
+import com.bernardo.whitelabel.core.ui.components.horizontalMouseDragScroll
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
@@ -204,7 +205,7 @@ private fun StepList(
     }
     LazyRow(
         state = listState,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().horizontalMouseDragScroll(listState),
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -445,7 +446,7 @@ private fun StandardValuePicker(
                 contentDescription = stringResource(Res.string.builder_choose_value, label),
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             AbilityScoreRules.standardArray.forEach { value ->
                 val holder = scores.entries.firstOrNull { it.value == value }?.key
                 DropdownMenuItem(

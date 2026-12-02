@@ -23,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
@@ -68,6 +70,18 @@ fun ReferenceScreen(
     selectedKey: String? = null,
 ) {
     val list = state.list
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Opening an entry ends the search: the keyboard must not follow the user to the detail, and the
+    // field is closed too, because showing it again on the way back would reopen the keyboard.
+    val openEntry: (String) -> Unit = { key ->
+        if (state.isSearchOpen) {
+            focusManager.clearFocus()
+            keyboard?.hide()
+            onAction(ReferenceAction.SearchClosed)
+        }
+        onEntryClick(key)
+    }
     AppTopBarLayout(
         title = stringResource(Res.string.reference_title),
         subtitle = (list as? ReferenceListState.Content)?.let {
@@ -122,7 +136,7 @@ fun ReferenceScreen(
                     kind = state.kind,
                     entries = list.entries,
                     selectedKey = selectedKey,
-                    onEntryClick = onEntryClick,
+                    onEntryClick = openEntry,
                 )
             }
         }

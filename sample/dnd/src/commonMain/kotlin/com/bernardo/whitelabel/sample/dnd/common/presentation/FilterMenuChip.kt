@@ -1,7 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.common.presentation
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -12,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.bernardo.whitelabel.core.ui.components.AppDropdownMenu
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_arrow_drop_down
 import org.jetbrains.compose.resources.painterResource
@@ -37,7 +37,7 @@ internal fun <T : Any> FilterMenuChip(
             label = { Text(if (selected == null) anyLabel else optionLabel(selected)) },
             trailingIcon = { Icon(painterResource(Res.drawable.ic_arrow_drop_down), contentDescription = null) },
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(anyLabel) },
                 onClick = {

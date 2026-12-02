@@ -32,6 +32,7 @@ kotlin {
             implementation(project(":core:common"))
             implementation(project(":core:brand"))
             implementation(project(":core:network"))
+            implementation(project(":core:ui"))
             implementation(project(":sample:dnd"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
