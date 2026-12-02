@@ -1,4 +1,4 @@
 <resources>
     <!-- Minimal platform theme. All visual styling comes from the Compose theme. -->
-    <style name="Theme.AndroidWhiteLabel" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.ComposeWhiteLabel" parent="android:Theme.Material.NoActionBar" />
 </resources>

@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Android White Label"
+rootProject.name = "Compose White Label"
 include(":app")
 include(":desktopApp")
 include(":shared")

@@ -1,4 +1,4 @@
-# Android White Label
+# Compose White Label
 
 A white-label baseline for apps: Compose Multiplatform (Android and Desktop today, iOS and Web later), Material 3 Expressive, Koin, Ktor and kotlinx.serialization. Future projects are forked from it. See `CLAUDE.md` for the rules every change must follow, and `spec.md` for the sample app plan.
 

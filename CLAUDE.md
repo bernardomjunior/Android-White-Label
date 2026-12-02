@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project purpose
 
-This is a **white-label Android application**: a reusable baseline that future projects are forked from.
+This is **Compose White Label**, a white-label Compose Multiplatform application: a reusable baseline that future projects are forked from.
 Two goals drive every decision:
 
 1. **Brand-agnostic.** Nothing brand-specific (names, colors, logos, URLs, API keys, package names) is hardcoded in feature code. It all comes from a single brand configuration layer.
