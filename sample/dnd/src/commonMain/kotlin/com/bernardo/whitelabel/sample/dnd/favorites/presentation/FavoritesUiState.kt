@@ -7,11 +7,20 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 sealed interface FavoritesUiState {
     data object Loading : FavoritesUiState
     data object Empty : FavoritesUiState
-    data class Content(val monsters: List<Favorite>, val spells: List<Favorite>) : FavoritesUiState
+
+    /** @param monsterImages picture URL by monster index, for the monsters that have one. */
+    data class Content(
+        val monsters: List<Favorite>,
+        val spells: List<Favorite>,
+        val monsterImages: Map<String, String> = emptyMap(),
+    ) : FavoritesUiState
 }
 
 sealed interface FavoritesAction {
     data class Remove(val favorite: Favorite) : FavoritesAction
+
+    /** A monster row came into view, so its picture is needed. */
+    data class MonsterShown(val index: String) : FavoritesAction
 }
 
 /** The key that identifies a favorite in the list-detail layout: `Monster/goblin`. */

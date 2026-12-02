@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -22,6 +24,7 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
@@ -33,6 +36,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_section_
 import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_section_spells
 import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_title
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.spellLevelLabel
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -69,6 +73,7 @@ fun FavoritesScreen(
                 selectedKey = selectedKey,
                 onFavoriteClick = onFavoriteClick,
                 onRemove = { onAction(FavoritesAction.Remove(it)) },
+                onMonsterShown = { onAction(FavoritesAction.MonsterShown(it)) },
             )
         }
     }
@@ -80,6 +85,7 @@ private fun FavoritesList(
     selectedKey: String?,
     onFavoriteClick: (String) -> Unit,
     onRemove: (Favorite) -> Unit,
+    onMonsterShown: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -87,17 +93,26 @@ private fun FavoritesList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        section(Res.string.favorites_section_monsters, state.monsters, selectedKey, onFavoriteClick, onRemove)
+        section(Res.string.favorites_section_monsters, state.monsters, selectedKey, onFavoriteClick, onRemove) { monster ->
+            // Rows are only composed near the screen, so this loads pictures for what the user sees.
+            LaunchedEffect(monster.index) { onMonsterShown(monster.index) }
+            AvatarImage(
+                imageUrl = state.monsterImages[monster.index],
+                fallback = { Monogram(monster.name.take(1).uppercase()) },
+            )
+        }
         section(Res.string.favorites_section_spells, state.spells, selectedKey, onFavoriteClick, onRemove)
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.section(
-    title: org.jetbrains.compose.resources.StringResource,
+/** A titled group of favorites; [leading] draws the picture of each row, when the group has one. */
+private fun LazyListScope.section(
+    title: StringResource,
     favorites: List<Favorite>,
     selectedKey: String?,
     onFavoriteClick: (String) -> Unit,
     onRemove: (Favorite) -> Unit,
+    leading: (@Composable (Favorite) -> Unit)? = null,
 ) {
     if (favorites.isEmpty()) return
     item(key = title.key) {
@@ -114,9 +129,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
             selected = favorite.key() == selectedKey,
             onClick = { onFavoriteClick(favorite.key()) },
             modifier = Modifier.fillMaxWidth(),
-            leadingContent = {
-                Monogram(favorite.level?.toString() ?: favorite.name.take(1).uppercase())
-            },
+            leadingContent = leading?.let { draw -> { draw(favorite) } },
             supportingContent = favorite.level?.let { level -> { Text(spellLevelLabel(level)) } },
             trailingContent = { FavoriteToggle(isFavorite = true, onToggle = { onRemove(favorite) }) },
         ) {
