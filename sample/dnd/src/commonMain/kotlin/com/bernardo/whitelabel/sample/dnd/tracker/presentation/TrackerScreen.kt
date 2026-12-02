@@ -44,6 +44,7 @@ import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -67,6 +68,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_hp
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_info
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_initiative
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_initiative_unset
+import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_initiative_value
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_loading_monster
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_next
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_no_characters
@@ -237,7 +239,11 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(12.dp),
         ) {
-            Monogram(combatant.initiative?.toString() ?: stringResource(Res.string.tracker_initiative_unset))
+            val initiative = combatant.initiative?.toString() ?: stringResource(Res.string.tracker_initiative_unset)
+            Monogram(
+                initiative,
+                description = stringResource(Res.string.tracker_initiative_value, initiative),
+            )
             Column(modifier = Modifier.weight(1f)) {
                 if (isActive) {
                     Text(
@@ -329,7 +335,11 @@ private fun CombatantDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(stringResource(Res.string.tracker_conditions), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    stringResource(Res.string.tracker_conditions),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.heading(),
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CombatCondition.entries.forEach { condition ->
                         FilterChip(

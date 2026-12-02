@@ -31,6 +31,7 @@ import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
@@ -127,7 +128,7 @@ fun EncounterScreen(
                     Text(
                         stringResource(Res.string.encounter_monsters),
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heading(),
                     )
                     Button(onClick = onAddMonster) {
                         Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -173,7 +174,11 @@ fun EncounterScreen(
 private fun PartyCard(party: Party, onAction: (EncounterAction) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Res.string.encounter_party), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.encounter_party),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.heading(),
+            )
             val sizeLabel = stringResource(Res.string.encounter_party_size)
             Stepper(
                 label = sizeLabel,
@@ -205,7 +210,11 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
     val isEmpty = assessment.monsterCount == 0
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.encounter_difficulty), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.encounter_difficulty),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.heading(),
+            )
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = if (isEmpty) colors.surfaceContainerHighest else container,

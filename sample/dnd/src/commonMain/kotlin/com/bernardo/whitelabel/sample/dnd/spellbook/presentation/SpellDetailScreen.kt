@@ -25,6 +25,7 @@ import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
@@ -156,7 +157,12 @@ private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
 @Composable
 private fun Section(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLargeEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.heading(),
+        )
         content()
     }
 }

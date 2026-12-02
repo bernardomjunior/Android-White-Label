@@ -23,6 +23,7 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_count
 import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_empty_message
@@ -103,7 +104,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
             text = stringResource(title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).heading(),
         )
     }
     items(favorites, key = { it.key() }) { favorite ->

@@ -38,6 +38,7 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.shortLabel
@@ -198,7 +199,12 @@ internal fun LazyListScope.characterSheet(character: Character) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary)
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.heading(),
+    )
 }
 
 /** Score, modifier and saving throw of one ability. Saving throws with proficiency are highlighted. */

@@ -24,6 +24,7 @@ import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -98,7 +99,12 @@ private fun Section(section: ReferenceSection, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val heading = section.title?.label() ?: section.heading
         if (heading != null) {
-            Text(heading, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary)
+            Text(
+                heading,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.heading(),
+            )
         }
         section.paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
     }

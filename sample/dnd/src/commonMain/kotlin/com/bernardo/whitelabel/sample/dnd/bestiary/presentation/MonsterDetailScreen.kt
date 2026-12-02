@@ -29,6 +29,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
@@ -246,7 +247,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.traitSection(
             text = stringResource(title),
             style = MaterialTheme.typography.titleLargeEmphasized,
             color = MaterialTheme.colorScheme.primary,
-            modifier = modifier,
+            modifier = modifier.heading(),
         )
     }
     traits.forEachIndexed { position, trait ->

@@ -261,6 +261,15 @@ Offline-first initiative tracker with HP, conditions and turn order, using monst
 
 ### Phase 9: polish
 
+**Progress (2026-12-02):** partly done. Done and checked by build and unit tests only (not by a screen reader or on a device): the audit below, headings, decorative avatars, font scaling of the avatar, Desktop packaging. Open: Esc and `Ctrl+K`, a second language, Compose UI tests, a scroll and payload performance measurement, and a contrast check.
+
+- **Audit.** No user-visible string is hardcoded in feature code (the only literals are the "•" bullets and previews); no `Color(0x...)` or font size outside tests and `:core:ui` theming; every `contentDescription = null` is an icon beside its own text (tabs, buttons with labels, search and filter chips, images); icon-only buttons all have descriptions; every lazy list has stable keys except two small spinner lists.
+- **Screen readers.** `Modifier.heading()` (in `common/presentation/Semantics.kt`) marks the section titles on the monster, spell, reference, character sheet, settings, encounter, tracker and favorites screens. `Monogram` (the letter or number in a circle) is hidden from screen readers unless it has its own meaning, because the row text says the same; the tracker's initiative circle reads "Initiative N". Difficulty, active turn, defeated and conditions are text, not only color.
+- **Font scaling.** `Monogram` has a minimum size instead of a fixed one, so large fonts do not clip it. Other layouts were not tested at large font sizes.
+- **Desktop packaging.** `:desktopApp:packageUberJarForCurrentOS` builds a 51 MB jar and `:desktopApp:createDistributable` a 154 MB native app image on Linux. The `.deb`, `.rpm`, `.msi` and `.exe` formats were not built (they need `dpkg`, `rpmbuild`, and Windows tools).
+- **Localization.** Every string is in Compose resources, so a language is one more `values-xx/strings.xml`. Only English exists; the API's own texts are English, and the unit abbreviations from the data layer (`ft.`, `lb`) are not translated (known gap).
+- **Not done, and why.** Esc and `Ctrl+K` need a key handler that reaches the adaptive back stack and the search field of the current screen; skipped rather than half done. Compose UI tests need the multiplatform UI test dependency and a Skiko setup on the JVM, which is not in the catalog yet. Scroll performance needs a device profile; only code-level checks (keys, at most 4 parallel requests, cached details) were done. No contrast measurement was done; colors come from the brand tokens.
+
 Accessibility pass (content descriptions, contrast, font scaling, keyboard focus order), localization of all strings, performance check (list scrolling, large payloads), desktop packaging check, README and `core/network/README.md` kept current.
 
 ## 7. Testing and quality
