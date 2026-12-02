@@ -26,12 +26,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -166,10 +166,10 @@ private fun EntryList(
         items(entries, key = { entryKey(kind, it.index) }) { entry ->
             val key = entryKey(kind, entry.index)
             ListItem(
+                colors = pageListItemColors(),
                 selected = key == selectedKey,
                 onClick = { onEntryClick(key) },
                 modifier = Modifier.fillMaxWidth(),
-                leadingContent = { Monogram(entry.name.take(1).uppercase()) },
             ) {
                 Text(entry.name, style = MaterialTheme.typography.titleMedium)
             }

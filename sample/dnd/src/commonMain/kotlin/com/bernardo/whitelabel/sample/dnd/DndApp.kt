@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +20,7 @@ import com.bernardo.whitelabel.core.ui.adaptive.AppDestination
 import com.bernardo.whitelabel.core.ui.adaptive.AppScaffold
 import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
 import com.bernardo.whitelabel.core.ui.components.EmptyState
+import com.bernardo.whitelabel.core.ui.components.PageBackground
 import com.bernardo.whitelabel.core.ui.theme.BrandTheme
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
@@ -221,7 +221,7 @@ internal fun DndShell(
         },
         modifier = modifier,
     ) {
-        Surface(modifier = Modifier.fillMaxSize()) {
+        PageBackground(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (overlay != null) {

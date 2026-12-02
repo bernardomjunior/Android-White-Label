@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
@@ -169,6 +170,7 @@ private fun MonsterList(
             val brief = briefs[monster.index]
             // Expressive single-selection list item: selected colors and shape morphing come from Material.
             ListItem(
+                colors = pageListItemColors(),
                 selected = monster.index == selectedIndex,
                 onClick = { onMonsterClick(monster.index) },
                 modifier = Modifier.fillMaxWidth(),

@@ -27,6 +27,17 @@ class BrandColorMappingTest {
         surfaceVariant = 0xFF030303,
         onSurfaceVariant = 0xFF040404,
         outline = 0xFF050505,
+        outlineVariant = 0xFF060606,
+        surfaceDim = 0xFF070707,
+        surfaceBright = 0xFF080808,
+        surfaceContainerLowest = 0xFF090909,
+        surfaceContainerLow = 0xFF0A0A0A,
+        surfaceContainer = 0xFF0B0B0B,
+        surfaceContainerHigh = 0xFF0C0C0C,
+        surfaceContainerHighest = 0xFF0D0D0D,
+        inverseSurface = 0xFF0E0E0E,
+        inverseOnSurface = 0xFF0F0F0F,
+        inversePrimary = 0xFF101010,
     )
 
     @Test
@@ -40,6 +51,12 @@ class BrandColorMappingTest {
         assertEquals(Color(0xFFDDDDDD), scheme.background)
         assertEquals(Color(0xFF040404), scheme.onSurfaceVariant)
         assertEquals(Color(0xFF050505), scheme.outline)
+        assertEquals(Color(0xFF060606), scheme.outlineVariant)
+        assertEquals(Color(0xFF090909), scheme.surfaceContainerLowest)
+        assertEquals(Color(0xFF0B0B0B), scheme.surfaceContainer)
+        assertEquals(Color(0xFF0D0D0D), scheme.surfaceContainerHighest)
+        assertEquals(Color(0xFF101010), scheme.inversePrimary)
+        assertEquals(Color(0xFF111111), scheme.surfaceTint)
     }
 
     @Test

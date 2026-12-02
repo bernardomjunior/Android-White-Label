@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -44,9 +44,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
@@ -62,7 +65,6 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.common.presentation.shortLabel
@@ -123,7 +125,7 @@ fun CharacterBuilderScreen(
         modifier = modifier,
     ) {
         StepList(state, onAction, modifier = Modifier.padding(vertical = 4.dp))
-        Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val retry = { onAction(CharacterBuilderAction.Retry) }
             when (state.step) {
                 BuilderStep.Race -> OptionStep(
@@ -154,15 +156,33 @@ fun CharacterBuilderScreen(
                 BuilderStep.Skills -> SkillsStep(state, onAction)
                 BuilderStep.Review -> ReviewStep(state, onAction)
             }
-        }
-        if (state.step == BuilderStep.Review) {
-            Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
-                Button(onClick = { onAction(CharacterBuilderAction.Save) }, enabled = state.canSave) {
-                    Text(stringResource(Res.string.builder_save))
-                }
+            if (state.step == BuilderStep.Review) {
+                SaveButton(
+                    enabled = state.canSave,
+                    onClick = { onAction(CharacterBuilderAction.Save) },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                )
             }
         }
     }
+}
+
+/**
+ * The floating save button. A floating action button has no disabled state, so while the character
+ * cannot be saved it is greyed out, marked as disabled for screen readers and ignores clicks.
+ */
+@Composable
+private fun SaveButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val contentColor = if (enabled) colors.onPrimaryContainer else colors.onSurface.copy(alpha = 0.38f)
+    ExtendedFloatingActionButton(
+        onClick = { if (enabled) onClick() },
+        icon = { Icon(painterResource(Res.drawable.ic_check), contentDescription = null) },
+        text = { Text(stringResource(Res.string.builder_save)) },
+        containerColor = if (enabled) colors.primaryContainer else colors.surfaceContainerHighest,
+        contentColor = contentColor,
+        modifier = modifier.semantics { if (!enabled) disabled() },
+    )
 }
 
 /**
@@ -253,10 +273,10 @@ private fun <T> OptionStep(
                 val optionDetails = details[option.index] ?: Picked.Loading(option.index)
                 val showDetails = optionDetails !is Picked.Failed || selected
                 ListItem(
+                    colors = pageListItemColors(),
                     selected = selected,
                     onClick = { onPick(option.index) },
                     modifier = Modifier.fillMaxWidth(),
-                    leadingContent = { Monogram(option.name.take(1).uppercase()) },
                     supportingContent = if (showDetails) {
                         { PickedDetails(optionDetails, onRetry, info) }
                     } else {
@@ -502,7 +522,8 @@ private fun ReviewStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
+        // Room at the bottom so the end of the sheet is not hidden under the save button.
+        contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "name") {

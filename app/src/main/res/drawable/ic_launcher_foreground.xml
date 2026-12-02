@@ -1,30 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A very old hardcover book: worn leather, golden hinges and corners, a red gem in the middle.
+     Everything stays inside the adaptive icon safe zone (radius 33 around the center). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
+
+    <!-- Shadow -->
+    <path
+        android:fillColor="#66000000"
+        android:pathData="M41,35H73Q76,35 76,38V79Q76,82 73,82H41Q38,82 38,79V38Q38,35 41,35Z" />
+
+    <!-- Back cover -->
+    <path
+        android:fillColor="#FF2E140A"
+        android:pathData="M40,33H71Q74,33 74,36V77Q74,80 71,80H40Q37,80 37,77V36Q37,33 40,33Z" />
+
+    <!-- Yellowed pages with their edges showing -->
+    <path
+        android:fillColor="#FFE3CD98"
+        android:pathData="M37,32H72V78H37Z" />
+    <path
+        android:pathData="M39,76.2H71.5M39,77.2H70M71,33V76M71.6,36V74"
+        android:strokeColor="#FF9C7C48"
+        android:strokeWidth="0.45" />
+
+    <!-- Front cover -->
+    <path android:pathData="M37,28H67Q70,28 70,31V72Q70,75 67,75H37Q34,75 34,72V31Q34,28 37,28Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
+                android:endX="70"
+                android:endY="75"
+                android:startX="34"
+                android:startY="28"
                 android:type="linear">
                 <item
-                    android:color="#44000000"
+                    android:color="#FF8A3A1F"
                     android:offset="0.0" />
                 <item
-                    android:color="#00000000"
+                    android:color="#FF6A2715"
+                    android:offset="0.5" />
+                <item
+                    android:color="#FF44180C"
                     android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
+
+    <!-- Spine and its raised bands -->
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:fillColor="#66200A04"
+        android:pathData="M37,28H42V75H37Q34,75 34,72V31Q34,28 37,28Z" />
+    <path
+        android:pathData="M34,32H42M34,50H42M34,53H42M34,71H42"
+        android:strokeColor="#FFA5552F"
+        android:strokeWidth="0.8" />
+
+    <!-- Tooled border, scratches and worn leather -->
+    <path
+        android:pathData="M45,31.5H67V71.5H45Z"
+        android:strokeColor="#FFA9603A"
+        android:strokeWidth="0.7" />
+    <path
+        android:pathData="M47,46l3,4M48,55.5l2,-1M63,45l3,-2.5M64,58l1.5,3M52,70l5,-0.8M53,33.5l3,1.2"
+        android:strokeColor="#66E0A070"
+        android:strokeLineCap="round"
+        android:strokeWidth="0.45" />
+
+    <!-- Golden hinges: strap plates with a knuckle on the spine -->
+    <path
+        android:fillColor="#FFD9AE5F"
+        android:pathData="M34,36H45Q47,38.5 52,39.5Q47,40.5 45,43H34ZM34,60H45Q47,62.5 52,63.5Q47,64.5 45,67H34Z"
+        android:strokeColor="#FF6E4E10"
+        android:strokeWidth="0.6" />
+    <path
+        android:fillColor="#FFB88A32"
+        android:pathData="M32.5,35H36V44H32.5ZM32.5,59H36V68H32.5Z"
+        android:strokeColor="#FF6E4E10"
+        android:strokeWidth="0.6" />
+    <path
+        android:pathData="M36.5,37H44.5M36.5,61H44.5M33.5,36V43M33.5,60V67"
+        android:strokeColor="#FFFFE9B0"
+        android:strokeWidth="0.7" />
+    <path
+        android:fillColor="#FF6E4E10"
+        android:pathData="M37.5,39.5a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0ZM43,39.5a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0ZM37.5,63.5a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0ZM43,63.5a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0Z" />
+
+    <!-- Golden corner guards -->
+    <path
+        android:fillColor="#FFD9AE5F"
+        android:pathData="M59,28H67Q70,28 70,31V39Q66,38 65.5,33Q61,32 59,28ZM59,75H67Q70,75 70,72V64Q66,65 65.5,70Q61,71 59,75Z"
+        android:strokeColor="#FF6E4E10"
+        android:strokeWidth="0.6" />
+
+    <!-- Gem setting -->
+    <path
+        android:fillColor="#FFD9AE5F"
+        android:pathData="M47,51.5a9,9 0,1 0,18 0a9,9 0,1 0,-18 0Z"
+        android:strokeColor="#FF6E4E10"
+        android:strokeWidth="0.8" />
+    <path
+        android:fillColor="#FF6E4E10"
+        android:pathData="M49,51.5a7,7 0,1 0,14 0a7,7 0,1 0,-14 0Z" />
+    <path
+        android:fillColor="#FFFFE9B0"
+        android:pathData="M55,43.8h2v1.6h-2ZM55,57.6h2v1.6h-2ZM48.3,50.5h1.6v2h-1.6ZM62.1,50.5h1.6v2h-1.6Z" />
+
+    <!-- Faceted red gem -->
+    <path
+        android:fillColor="#FFB11F28"
+        android:pathData="M53.6,45.5H58.4L62,49.1V53.9L58.4,57.5H53.6L50,53.9V49.1Z" />
+    <path
+        android:fillColor="#FF6E0C14"
+        android:pathData="M62,53.9L58.4,57.5H53.6L50,53.9L53.8,53.4H58.2Z" />
+    <path
+        android:fillColor="#FFE5454F"
+        android:pathData="M54.4,48.2H57.6L59.2,49.8V53.2L57.6,54.8H54.4L52.8,53.2V49.8Z" />
+    <path
+        android:fillColor="#FFFFD5D8"
+        android:pathData="M53.8,46.4H57L54.6,48.6L52,51.2L51,49.4Z" />
 </vector>

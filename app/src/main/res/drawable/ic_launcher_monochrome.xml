@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The book as one flat shape for themed icons; hinges and gem setting are cut out of the cover. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M37,28H67Q70,28 70,31V72Q70,75 67,75H37Q34,75 34,72V31Q34,28 37,28ZM36,36H45L52,39.5L45,43H36ZM36,60H45L52,63.5L45,67H36ZM47,51.5a9,9 0,1 0,18 0a9,9 0,1 0,-18 0ZM53.6,45.5H58.4L62,49.1V53.9L58.4,57.5H53.6L50,53.9V49.1Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71.5,33H74V77Q74,80 71,80H40Q37,80 37,76.5H71.5Z" />
+</vector>

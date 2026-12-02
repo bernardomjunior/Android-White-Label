@@ -4,8 +4,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.bernardo.whitelabel.core.brand.BrandConfig
+import com.bernardo.whitelabel.core.brand.BrandPaper
 
 /**
  * The app theme: Material 3 Expressive with the brand's color tokens and the expressive motion
@@ -17,13 +20,16 @@ fun BrandTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = remember(brand, darkTheme) {
-        val tokens = if (darkTheme) brand.colors.dark else brand.colors.light
-        tokens.toColorScheme(darkTheme)
+    val tokens = if (darkTheme) brand.colors.dark else brand.colors.light
+    val colorScheme = remember(tokens, darkTheme) { tokens.toColorScheme(darkTheme) }
+    CompositionLocalProvider(LocalPaper provides tokens.paper) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            content = content,
+        )
     }
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        content = content,
-    )
 }
+
+/** The paper texture of the current brand and mode, read by `PageBackground`. */
+internal val LocalPaper = staticCompositionLocalOf<BrandPaper?> { null }

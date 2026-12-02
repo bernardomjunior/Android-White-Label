@@ -29,5 +29,18 @@ internal fun BrandColorScheme.toColorScheme(dark: Boolean): ColorScheme {
         surfaceVariant = Color(surfaceVariant),
         onSurfaceVariant = Color(onSurfaceVariant),
         outline = Color(outline),
+        outlineVariant = Color(outlineVariant),
+        surfaceDim = Color(surfaceDim),
+        surfaceBright = Color(surfaceBright),
+        surfaceContainerLowest = Color(surfaceContainerLowest),
+        surfaceContainerLow = Color(surfaceContainerLow),
+        surfaceContainer = Color(surfaceContainer),
+        surfaceContainerHigh = Color(surfaceContainerHigh),
+        surfaceContainerHighest = Color(surfaceContainerHighest),
+        inverseSurface = Color(inverseSurface),
+        inverseOnSurface = Color(inverseOnSurface),
+        inversePrimary = Color(inversePrimary),
+        // Elevated surfaces are tinted with this; the Material default would not match the brand.
+        surfaceTint = Color(primary),
     )
 }

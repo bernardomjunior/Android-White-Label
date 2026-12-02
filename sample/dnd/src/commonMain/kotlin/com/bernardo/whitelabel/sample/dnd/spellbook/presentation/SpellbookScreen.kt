@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
@@ -25,7 +26,6 @@ import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -133,10 +133,10 @@ private fun SpellList(
     ) {
         items(spells, key = { it.index }) { spell ->
             ListItem(
+                colors = pageListItemColors(),
                 selected = spell.index == selectedIndex,
                 onClick = { onSpellClick(spell.index) },
                 modifier = Modifier.fillMaxWidth(),
-                leadingContent = { Monogram(spell.level.toString()) },
                 supportingContent = { Text(spellLevelLabel(spell.level)) },
                 trailingContent = {
                     FavoriteToggle(

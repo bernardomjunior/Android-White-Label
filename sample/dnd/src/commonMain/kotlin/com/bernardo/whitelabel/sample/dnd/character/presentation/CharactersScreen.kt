@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
@@ -106,6 +107,7 @@ private fun CharacterList(
     ) {
         items(characters, key = { it.id }) { character ->
             ListItem(
+                colors = pageListItemColors(),
                 selected = CharacterKeys.character(character.id) == selectedKey,
                 onClick = { onCharacterClick(character.id) },
                 modifier = Modifier.fillMaxWidth(),

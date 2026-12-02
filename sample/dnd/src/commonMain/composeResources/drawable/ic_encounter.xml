@@ -3,7 +3,18 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Sword pointing to the top right: blade, crossguard and grip, then pommel. -->
     <path
         android:fillColor="#000000"
-        android:pathData="M16,11c1.66,0 2.99,-1.34 2.99,-3S17.66,5 16,5c-1.66,0 -3,1.34 -3,3s1.34,3 3,3zM8,11c1.66,0 2.99,-1.34 2.99,-3S9.66,5 8,5C6.34,5 5,6.34 5,8s1.34,3 3,3zM8,13c-2.33,0 -7,1.17 -7,3.5V19h14v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5zM16,13c-0.29,0 -0.62,0.02 -0.97,0.05 1.16,0.84 1.97,1.97 1.97,3.45V19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z" />
+        android:pathData="M21,3L21,5L10.5,15.5L8.5,13.5L19,3ZM6,11L13,18L11.6,19.4L4.6,12.4ZM7.4,15.2L8.8,16.6L5.4,20L4,18.6Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M2.7,19.7a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0Z" />
+    <!-- The same sword mirrored, pointing to the top left. -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M3,3L3,5L13.5,15.5L15.5,13.5L5,3ZM18,11L11,18L12.4,19.4L19.4,12.4ZM16.6,15.2L15.2,16.6L18.6,20L20,18.6Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M18.1,19.7a1.6,1.6 0,1 0,3.2 0a1.6,1.6 0,1 0,-3.2 0Z" />
 </vector>

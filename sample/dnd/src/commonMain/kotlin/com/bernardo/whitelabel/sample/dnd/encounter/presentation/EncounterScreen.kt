@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
@@ -163,6 +164,7 @@ fun EncounterScreen(
             items(state.entries, key = { it.index }) { entry -> EntryRow(entry, onAction) }
             items(state.loading) { name ->
                 ListItem(
+                    colors = pageListItemColors(),
                     leadingContent = { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) },
                 ) { Text(stringResource(Res.string.encounter_loading_monster, name)) }
             }
@@ -264,6 +266,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
 @Composable
 private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit) {
     ListItem(
+        colors = pageListItemColors(),
         supportingContent = {
             Text(
                 stringResource(
