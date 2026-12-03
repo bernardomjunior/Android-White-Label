@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
@@ -26,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
@@ -68,36 +67,34 @@ fun SettingsScreen(
         modifier = modifier,
     ) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            // Centered and capped in width so it stays tidy in a wide desktop window.
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .contentMaxWidth()
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(Res.string.settings_appearance),
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.heading(),
-                )
-                Text(stringResource(Res.string.settings_theme), style = MaterialTheme.typography.titleMedium)
-                ThemeModeChoice(
-                    selected = state.themeMode,
-                    onSelected = { mode ->
-                        onAction(SettingsAction.ThemeModeSelected(mode))
-                        scope.launch {
-                            // The previous message goes away at once, so quick changes do not queue up.
-                            snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(
-                                getString(Res.string.settings_theme_changed, getString(mode.labelRes())),
-                            )
-                        }
-                    },
-                )
+            // Centered and capped in width so it stays tidy in a wide desktop window; the scrollbar
+            // stays at the edge of the window.
+            AppScrollColumn(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.contentMaxWidth().fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.settings_appearance),
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.heading(),
+                    )
+                    Text(stringResource(Res.string.settings_theme), style = MaterialTheme.typography.titleMedium)
+                    ThemeModeChoice(
+                        selected = state.themeMode,
+                        onSelected = { mode ->
+                            onAction(SettingsAction.ThemeModeSelected(mode))
+                            scope.launch {
+                                // The previous message goes away at once, so quick changes do not queue up.
+                                snackbarHostState.currentSnackbarData?.dismiss()
+                                snackbarHostState.showSnackbar(
+                                    getString(Res.string.settings_theme_changed, getString(mode.labelRes())),
+                                )
+                            }
+                        },
+                    )
+                }
             }
             SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
         }

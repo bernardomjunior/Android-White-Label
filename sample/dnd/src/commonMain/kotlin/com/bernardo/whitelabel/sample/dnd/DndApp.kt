@@ -3,9 +3,16 @@ package com.bernardo.whitelabel.sample.dnd
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +75,7 @@ private const val SETTINGS = "settings"
  * (system back or its back arrow closes it). It is a tab only when the brand turns characters off.
  */
 @Composable
-fun DndApp(modifier: Modifier = Modifier) {
+fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit = {}) {
     val brand: BrandConfig = koinInject()
     val features = brand.features
     val appViewModel = koinViewModel<AppViewModel>()
@@ -79,6 +86,7 @@ fun DndApp(modifier: Modifier = Modifier) {
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
+    LaunchedEffect(darkTheme) { onDarkThemeChange(darkTheme) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var encounterOpen by rememberSaveable { mutableStateOf(false) }
     val closeSettings = { settingsOpen = false }
@@ -219,10 +227,17 @@ internal fun DndShell(
             savedKey = it
             onDestinationSelected(it)
         },
-        modifier = modifier,
+        // The app draws edge to edge: the whole shell moves above the keyboard when it opens.
+        modifier = modifier.imePadding(),
     ) {
         PageBackground(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            // The page runs behind the system bars; the content keeps clear of cutouts and side bars.
+            // The top bars take care of the status bar themselves.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            ) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (overlay != null) {
                         overlay()

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.components.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
@@ -100,7 +100,7 @@ private fun spellSubtitle(spell: Spell): String =
 private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
     // Content is centered and capped in width so it stays readable in a wide desktop window.
     val section = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp)
-    LazyColumn(
+    AppLazyColumn(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         contentPadding = PaddingValues(bottom = 24.dp),

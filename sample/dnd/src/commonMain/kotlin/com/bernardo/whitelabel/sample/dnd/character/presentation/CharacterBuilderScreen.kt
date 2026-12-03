@@ -11,13 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -53,7 +49,9 @@ import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
-import com.bernardo.whitelabel.core.ui.components.horizontalMouseDragScroll
+import com.bernardo.whitelabel.core.ui.components.AppLazyColumn
+import com.bernardo.whitelabel.core.ui.components.AppLazyRow
+import com.bernardo.whitelabel.core.ui.components.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
@@ -203,9 +201,9 @@ private fun StepList(
         // steps stay at the end (the list stops at its last item).
         listState.animateScrollToItem(state.step.ordinal)
     }
-    LazyRow(
+    AppLazyRow(
         state = listState,
-        modifier = modifier.fillMaxWidth().horizontalMouseDragScroll(listState),
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -264,7 +262,7 @@ private fun <T> OptionStep(
             onRetry = onRetry,
             modifier = modifier,
         )
-        is OptionList.Ready -> LazyColumn(
+        is OptionList.Ready -> AppLazyColumn(
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -328,8 +326,8 @@ private fun backgroundInfo(background: BackgroundOption): String {
 /** Centered, width-capped, scrolling column for the form steps. */
 @Composable
 private fun FormColumn(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+    AppScrollColumn(
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -520,7 +518,7 @@ private fun SkillCheckRow(skill: Skill, checked: Boolean, enabled: Boolean, onTo
 @Composable
 private fun ReviewStep(state: CharacterBuilderUiState, onAction: (CharacterBuilderAction) -> Unit) {
     val preview = state.preview
-    LazyColumn(
+    AppLazyColumn(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         // Room at the bottom so the end of the sheet is not hidden under the save button.

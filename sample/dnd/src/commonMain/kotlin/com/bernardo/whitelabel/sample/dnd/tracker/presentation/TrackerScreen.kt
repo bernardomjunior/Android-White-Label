@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -38,7 +37,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.components.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
+import com.bernardo.whitelabel.core.ui.components.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
@@ -122,7 +123,7 @@ fun TrackerScreen(
             LoadingState()
             return@AppTopBarLayout
         }
-        LazyColumn(
+        AppLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -291,7 +292,8 @@ private fun CombatantDialog(
         onDismissRequest = onDismiss,
         title = { Text(combatant.name) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Scrolls: on a short window, or above a touch keyboard, not everything fits.
+            AppScrollColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     stringResource(Res.string.tracker_hp, combatant.hitPoints, combatant.maxHitPoints),
                     style = MaterialTheme.typography.titleMedium,
@@ -376,7 +378,7 @@ private fun CharacterPickerDialog(
             if (characters.isEmpty()) {
                 Text(stringResource(Res.string.tracker_no_characters))
             } else {
-                Column {
+                AppScrollColumn {
                     characters.forEach { character ->
                         TextButton(onClick = { onPick(character.id) }, modifier = Modifier.fillMaxWidth()) {
                             Text(character.name, modifier = Modifier.fillMaxWidth())

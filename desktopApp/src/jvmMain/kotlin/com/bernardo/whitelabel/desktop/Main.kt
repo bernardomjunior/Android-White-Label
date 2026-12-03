@@ -1,9 +1,22 @@
 package com.bernardo.whitelabel.desktop
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.bernardo.whitelabel.shared.App
 import com.bernardo.whitelabel.shared.di.initKoin
+import java.awt.Dimension
+
+/** The size the window opens with: wide enough for the list and the detail side by side. */
+private val InitialSize = DpSize(1200.dp, 800.dp)
+
+/** The smallest the window can be made: a small phone, below which the layout would break. */
+private val MinimumSize = DpSize(400.dp, 600.dp)
 
 /**
  * Desktop (Windows and Linux) entry point. Kept thin: all UI and setup live in `:shared`.
@@ -12,8 +25,13 @@ import com.bernardo.whitelabel.shared.di.initKoin
 fun main() {
     initKoin(useMockNetwork = BuildFlags.USE_MOCK_NETWORK)
     application {
+        val windowState = rememberWindowState(size = InitialSize, position = WindowPosition(Alignment.Center))
         // The window title will come from the brand configuration once that layer exists.
-        Window(onCloseRequest = ::exitApplication, title = "") {
+        Window(onCloseRequest = ::exitApplication, state = windowState, title = "") {
+            LaunchedEffect(window) {
+                // AWT measures windows in the same density-independent units as Compose.
+                window.minimumSize = Dimension(MinimumSize.width.value.toInt(), MinimumSize.height.value.toInt())
+            }
             App()
         }
     }
