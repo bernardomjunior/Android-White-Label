@@ -3,8 +3,8 @@ package com.bernardo.whitelabel.sample.dnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import com.bernardo.whitelabel.core.font.sampleBrandFonts
 import com.bernardo.whitelabel.core.ui.theme.LocalBrandFonts
+import com.bernardo.whitelabel.sample.dnd.theme.sampleBrandFonts
 
 /**
  * Root composable shared by every platform entry point. Koin must be started first (see `initKoin`).

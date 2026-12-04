@@ -1,9 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.brand.BrandConfig
-import com.bernardo.whitelabel.core.brand.sample.SampleBrand
 import com.bernardo.whitelabel.core.network.MockFileSource
 import com.bernardo.whitelabel.core.network.NetworkConfig
+import com.bernardo.whitelabel.sample.dnd.theme.SampleBrand
 import org.koin.dsl.module
 
 /** Koin bindings of the app's startup: the brand, the network configuration built from it, and the mock files. */

@@ -8,9 +8,8 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 |---|---|
 | `:app` | Android entry point (application class, manifest, release mock guard). |
 | `:desktopApp` | Desktop (JVM) entry point. |
-| `:sample:dnd` | Root composable (`App()`), Koin startup (`initKoin`), the project's mock JSON files (`sample/dnd/mocks/`) and the sample app: a D&D 5e companion on the free D&D 5e API (bestiary, spellbook, reference for classes, races, equipment, conditions and rules, a level 1 character builder, an encounter builder that works out XP and difficulty, a combat tracker (initiative, hit points, conditions, saved between launches), favorites, settings). Each feature is a package with `presentation`, `domain` and `data` folders. Favorites, saved characters and a response cache are stored with Room, settings with DataStore (Android: app storage; Desktop: `~/.white-label-sample/`). Images load with Coil. In mock builds nothing is cached. |
-| `:core:brand` | `BrandConfig`: app name, API base URL, color tokens and `BrandFeatures` (which tabs the brand ships), plus the brand instance (`SampleBrand`, in the `sample` package). Pure Kotlin. |
-| `:core:font` | The brand's font files, `sampleBrandFonts()` and the font licenses (`core/font/licenses/`). |
+| `:sample:dnd` | Root composable (`App()`), Koin startup (`initKoin`), the project's mock JSON files (`sample/dnd/mocks/`), the sample brand and its theme (`theme` package: `SampleBrand` colors and `sampleBrandFonts()`; font licenses in `sample/dnd/licenses/`) and the sample app: a D&D 5e companion on the free D&D 5e API (bestiary, spellbook, reference for classes, races, equipment, conditions and rules, a level 1 character builder, an encounter builder that works out XP and difficulty, a combat tracker (initiative, hit points, conditions, saved between launches), favorites, settings). Each feature is a package with `presentation`, `domain` and `data` folders. Favorites, saved characters and a response cache are stored with Room, settings with DataStore (Android: app storage; Desktop: `~/.white-label-sample/`). Images load with Coil. In mock builds nothing is cached. |
+| `:core:brand` | `BrandConfig`: app name, API base URL, color tokens and `BrandFeatures` (which tabs the brand ships). Pure Kotlin. |
 | `:core:ui` | `BrandTheme` (Material 3 Expressive from the brand tokens), the adaptive app shell (bottom bar on phones, navigation rail on wider windows) and shared state components. |
 | `:core:common` | Small shared utilities (logging abstraction). |
 | `:core:network` | Network library: contract, Ktor implementation, Koin module. See `core/network/README.md`. |
@@ -47,6 +46,6 @@ The mock file format is documented in `core/network/README.md`.
 
 ## Using this project as a fork
 
-1. Replace `SampleBrand` in `:core:brand` with your brand (name, API base URL, colors, and the `BrandFeatures` you ship), and the fonts in `:core:font`.
+1. Replace `SampleBrand` in `:sample:dnd` with your brand (name, API base URL, colors, and the `BrandFeatures` you ship), and its fonts (`sampleBrandFonts()` and `composeResources/font/`).
 2. Replace the sample `sample/dnd/mocks/` files with mocks for your API.
-3. Replace `:sample:dnd` with your own feature modules, each screen with `@PreviewLightDark` previews (see `CLAUDE.md`). Carry over its startup code (`App()`, the `di` package and the mock resources block in `build.gradle.kts`) and point `:app` and `:desktopApp` at the module that holds it.
+3. Replace `:sample:dnd` with your own feature modules, each screen with `@PreviewLightDark` previews (see `CLAUDE.md`). Carry over its startup code (`App()`, the `di` and `theme` packages and the mock resources block in `build.gradle.kts`) and point `:app` and `:desktopApp` at the module that holds it.

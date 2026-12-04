@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.core.brand.sample
+package com.bernardo.whitelabel.sample.dnd.theme
 
 import com.bernardo.whitelabel.core.brand.BrandColorScheme
 import com.bernardo.whitelabel.core.brand.BrandColors
@@ -10,7 +10,7 @@ import com.bernardo.whitelabel.core.brand.BrandPaper
  * The brand this repository ships with: placeholder values for the sample app. A fork replaces
  * this object (and nothing in feature code) to become another brand.
  */
-object SampleBrand : BrandConfig {
+internal object SampleBrand : BrandConfig {
     override val appName: String = "Sample Companion"
 
     // The D&D 5e API, 2014 ruleset. Mock files in sample/dnd/mocks/ use paths relative to this URL.

@@ -20,7 +20,7 @@ kotlin {
         }
         minSdk = 30
 
-        // Needed by Compose resources (strings and drawables, and the mock files in mock builds).
+        // Needed by Compose resources (strings, drawables and fonts, and the mock files in mock builds).
         androidResources {
             enable = true
         }
@@ -36,7 +36,6 @@ kotlin {
             implementation(project(":core:brand"))
             implementation(project(":core:network"))
             implementation(project(":core:ui"))
-            implementation(project(":core:font"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
