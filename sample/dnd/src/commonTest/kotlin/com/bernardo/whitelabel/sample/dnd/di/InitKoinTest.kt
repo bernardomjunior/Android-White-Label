@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.shared.di
+package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.network.NetworkClient

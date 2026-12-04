@@ -1,13 +1,13 @@
-package com.bernardo.whitelabel.shared.di
+package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.network.MockFileSource
-import com.bernardo.whitelabel.shared.generated.resources.Res
+import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
 /**
- * Gives the network mock engine the mock files of this project (`shared/mocks/`), read as Compose
+ * Gives the network mock engine the mock files of this project (`sample/dnd/mocks/`), read as Compose
  * resources under `files/mocks/`. They are packaged only in builds made with `USE_MOCK_NETWORK=true`,
  * and nothing reads them otherwise.
  */

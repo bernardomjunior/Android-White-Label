@@ -1,7 +1,7 @@
 package com.bernardo.whitelabel
 
 import android.app.Application
-import com.bernardo.whitelabel.shared.di.initKoin
+import com.bernardo.whitelabel.sample.dnd.di.initKoin
 import org.koin.android.ext.koin.androidContext
 
 /**

@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.shared.di
+package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.network.HttpMethod
 import com.bernardo.whitelabel.core.network.NetworkClient
@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  *
  * The mock code and the mock files are part of the build only when `USE_MOCK_NETWORK=true`, so the
  * tests that need them do nothing otherwise (and one test checks the opposite case). Run them with
- * `USE_MOCK_NETWORK=true ./gradlew :shared:jvmTest`.
+ * `USE_MOCK_NETWORK=true ./gradlew :sample:dnd:jvmTest`.
  */
 class MockNetworkEndToEndTest {
 

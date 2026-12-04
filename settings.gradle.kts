@@ -26,9 +26,9 @@ dependencyResolutionManagement {
 rootProject.name = "Compose White Label"
 include(":app")
 include(":desktopApp")
-include(":shared")
 include(":core:brand")
 include(":core:common")
+include(":core:font")
 include(":core:ui")
 include(":sample:dnd")
 include(":core:network")

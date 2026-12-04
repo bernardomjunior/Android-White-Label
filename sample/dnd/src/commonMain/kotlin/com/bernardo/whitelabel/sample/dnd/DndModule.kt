@@ -27,7 +27,7 @@ import org.koin.dsl.module
 import kotlin.time.Clock
 
 /**
- * Koin bindings of the D&D sample app. The only thing `:shared` loads from this module; it
+ * Koin bindings of the D&D sample app. Loaded by `initKoin`; it
  * includes each feature's own module and the platform storage. Needs a `NetworkClient` and a
  * `NetworkConfig` (from `:core:network`), and on Android an application context (`androidContext`).
  *

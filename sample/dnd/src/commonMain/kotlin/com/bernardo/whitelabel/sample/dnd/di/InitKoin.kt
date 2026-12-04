@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.shared.di
+package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.common.di.commonModule
 import com.bernardo.whitelabel.core.network.di.liveNetworkEngineModule
@@ -24,7 +24,7 @@ fun initKoin(
         commonModule,
         networkModule,
         if (useMockNetwork) mockNetworkEngineModule else liveNetworkEngineModule,
-        sharedModule,
+        appModule,
         // Mock responses must never be cached, or they would shadow the real API later.
         dndModule(DndCacheConfig(enabled = !useMockNetwork)),
     )

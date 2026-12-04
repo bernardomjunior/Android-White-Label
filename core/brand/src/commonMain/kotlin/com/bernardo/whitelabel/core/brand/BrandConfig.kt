@@ -7,7 +7,7 @@ package com.bernardo.whitelabel.core.brand
  *
  * Feature code never names a brand. It reads these values through the app theme and the Koin
  * bindings built from this interface. A fork supplies its own implementation (see `SampleBrand`
- * in `:shared`). Secrets and per-brand keys do not belong here: read them from `local.properties`
+ * in the `sample` package). Secrets and per-brand keys do not belong here: read them from `local.properties`
  * or environment variables at build time.
  */
 interface BrandConfig {

@@ -140,6 +140,6 @@ When adding a dependency, check that it publishes artifacts for Kotlin Multiplat
 ## 6. Project layout and mock network
 
 - Modules and commands are described in `README.md`; the network library and the mock file format in `core/network/README.md`. Keep them current when modules, commands or the mock format change.
-- `:core:network` must stay a reusable library: no project mock files, no Compose. Mock files belong to the app (`shared/mocks/`) and reach the library through `MockFileSource`.
+- `:core:network` must stay a reusable library: no project mock files, no Compose. Mock files belong to the app (`sample/dnd/mocks/`) and reach the library through `MockFileSource`.
 - The mock engine lives in `:core:network-mock`, which `:core:network` depends on only when `USE_MOCK_NETWORK=true`. Release builds must never contain mock code or files; never weaken `verifyNoMockFiles` or the release guard.
 - Run `make test` before reporting work as done.

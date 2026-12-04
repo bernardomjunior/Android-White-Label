@@ -24,7 +24,7 @@ kotlin {
         jvmMain {
             kotlin.srcDir(generateBuildFlags.flatMap { it.outputDirectory })
             dependencies {
-                implementation(project(":shared"))
+                implementation(project(":sample:dnd"))
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
             }

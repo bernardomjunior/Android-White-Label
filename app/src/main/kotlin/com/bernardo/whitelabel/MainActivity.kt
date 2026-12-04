@@ -6,10 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.bernardo.whitelabel.shared.App
+import com.bernardo.whitelabel.sample.dnd.App
 
 /**
- * Android entry point. Kept thin: all UI and setup live in `:shared`.
+ * Android entry point. Kept thin: all UI and setup live in `:sample:dnd`.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

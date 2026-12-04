@@ -1,3 +1,6 @@
+import com.bernardo.whitelabel.buildlogic.mock.GenerateMockResourcesTask
+import com.bernardo.whitelabel.buildlogic.mock.MockResourcesPlugin
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -6,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    id("whitelabel.mock-resources")
 }
 
 kotlin {
@@ -16,7 +20,7 @@ kotlin {
         }
         minSdk = 30
 
-        // Needed by Compose resources (strings and drawables).
+        // Needed by Compose resources (strings and drawables, and the mock files in mock builds).
         androidResources {
             enable = true
         }
@@ -32,6 +36,7 @@ kotlin {
             implementation(project(":core:brand"))
             implementation(project(":core:network"))
             implementation(project(":core:ui"))
+            implementation(project(":core:font"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
@@ -39,7 +44,7 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.tooling.preview)
             implementation(libs.kotlinx.coroutines.core)
-            // api: DndModule exposes a Koin Module, so :shared needs the Koin types.
+            // api: initKoin exposes Koin types (extraModules), so entry points need them on their classpath.
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
@@ -85,4 +90,19 @@ room {
 compose.resources {
     publicResClass = false
     packageOfResClass = "com.bernardo.whitelabel.sample.dnd.generated.resources"
+
+    // This project owns the mock JSON files (sample/dnd/mocks/). They are packaged only when
+    // USE_MOCK_NETWORK=true. Otherwise this directory is never registered, so no mock file ships.
+    // Registered on the platform source sets, not on commonMain: a custom directory on commonMain
+    // replaces the default composeResources folder, which would drop the string accessors.
+    if (mockResources.useMockNetwork.get()) {
+        listOf("androidMain", "jvmMain").forEach { sourceSet ->
+            customDirectory(
+                sourceSetName = sourceSet,
+                directoryProvider = tasks
+                    .named<GenerateMockResourcesTask>(MockResourcesPlugin.TASK_NAME)
+                    .flatMap { it.outputDirectory },
+            )
+        }
+    }
 }

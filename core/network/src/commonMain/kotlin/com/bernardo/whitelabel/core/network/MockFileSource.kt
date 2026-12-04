@@ -1,7 +1,7 @@
 package com.bernardo.whitelabel.core.network
 
 /**
- * Where the mock engine reads its JSON files from. The project (for example `:shared`) provides it,
+ * Where the mock engine reads its JSON files from. The project (for example `:sample:dnd`) provides it,
  * because the project owns the `mocks/` folder and its packaging. Bind it in Koin.
  *
  * Paths are relative to `mocks/`, with forward slashes. It is only used in mock builds.

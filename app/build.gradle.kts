@@ -46,12 +46,12 @@ android {
 }
 
 dependencies {
-    implementation(project(":shared"))
+    implementation(project(":sample:dnd"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.koin.android)
-    // Lets Android Studio render the @Preview functions of :shared.
+    // Lets Android Studio render the @Preview functions of :sample:dnd.
     debugImplementation(libs.compose.tooling)
 }
 

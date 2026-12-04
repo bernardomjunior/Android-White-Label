@@ -1,31 +1,31 @@
-package com.bernardo.whitelabel.shared.brand
+package com.bernardo.whitelabel.core.font
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import com.bernardo.whitelabel.core.font.generated.resources.Res
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_italic
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sans_bold
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sans_medium
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sans_regular
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sc_bold
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sc_medium
+import com.bernardo.whitelabel.core.font.generated.resources.alegreya_sc_regular
 import com.bernardo.whitelabel.core.ui.theme.BrandFonts
-import com.bernardo.whitelabel.shared.generated.resources.Res
-import com.bernardo.whitelabel.shared.generated.resources.alegreya
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_italic
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sans_bold
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sans_medium
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sans_regular
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sc_bold
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sc_medium
-import com.bernardo.whitelabel.shared.generated.resources.alegreya_sc_regular
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.FontResource
 
 /**
- * The fonts of [SampleBrand], an old rulebook look: small capitals for titles, a calligraphic
- * serif for text and its sans companion for the interface. All are from the Alegreya family
- * (SIL Open Font License, see `shared/licenses/fonts/`). A fork replaces this and the files in
- * `composeResources/font/`.
+ * The fonts of the sample brand (`SampleBrand` in `:core:brand`), an old rulebook look: small
+ * capitals for titles, a calligraphic serif for text and its sans companion for the interface.
+ * All are from the Alegreya family (SIL Open Font License, see `core/font/licenses/fonts/`). A
+ * fork replaces this and the files in `composeResources/font/`.
  */
 @Composable
-internal fun sampleBrandFonts(): BrandFonts = BrandFonts(
+fun sampleBrandFonts(): BrandFonts = BrandFonts(
     heading = FontFamily(
         Font(Res.font.alegreya_sc_regular, FontWeight.Normal),
         Font(Res.font.alegreya_sc_medium, FontWeight.Medium),

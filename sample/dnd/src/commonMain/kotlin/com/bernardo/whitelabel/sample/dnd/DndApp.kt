@@ -67,7 +67,7 @@ private const val FAVORITES = "favorites"
 private const val SETTINGS = "settings"
 
 /**
- * Entry composable of the D&D sample app, the only one `:shared` calls. It reads the brand from
+ * Entry composable of the D&D sample app, called by [App]. It reads the brand from
  * Koin, applies the theme (brand colors, and light or dark as the user chose) and shows the
  * adaptive shell with the destinations the brand enables. Koin must be started first.
  *

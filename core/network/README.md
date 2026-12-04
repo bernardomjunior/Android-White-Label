@@ -39,7 +39,7 @@ when (result) {
 | `liveNetworkEngineModule` | The real engine (OkHttp on Android and JVM) |
 | `mockNetworkEngineModule` | A Ktor `MockEngine` driven by the project's JSON mock files (real only in mock builds, see below) |
 
-`networkModule` also needs a `NetworkConfig` (app or brand layer) and an `AppLogger` (`:core:common`'s `commonModule`). The shared startup is `initKoin(useMockNetwork)` in `:shared`; it loads `networkModule` and the chosen engine module. Feature code never chooses.
+`networkModule` also needs a `NetworkConfig` (app or brand layer) and an `AppLogger` (`:core:common`'s `commonModule`). The shared startup is `initKoin(useMockNetwork)` in `:sample:dnd`; it loads `networkModule` and the chosen engine module. Feature code never chooses.
 
 ## Live or mock: `USE_MOCK_NETWORK`
 
@@ -61,17 +61,17 @@ Android Studio only sees variables present in the environment it was started fro
 
 ## Who owns the mock files
 
-The project that uses this module owns the `mocks/` folder and gives it to the network module through the public `MockFileSource` interface (`listMockFiles()` and `read(path)`, paths relative to `mocks/`). In this repository `:shared` does it:
+The project that uses this module owns the `mocks/` folder and gives it to the network module through the public `MockFileSource` interface (`listMockFiles()` and `read(path)`, paths relative to `mocks/`). In this repository `:sample:dnd` does it:
 
-- `shared/mocks/` holds the JSON files.
-- `shared/build.gradle.kts` applies the `whitelabel.mock-resources` plugin, which copies the folder and generates `index.json`, and registers it as a Compose resources directory only when `USE_MOCK_NETWORK=true`.
-- `ResourceMockFileSource` (in `:shared`) implements `MockFileSource` with its own `Res` and is bound in Koin (`sharedModule`).
+- `sample/dnd/mocks/` holds the JSON files.
+- `sample/dnd/build.gradle.kts` applies the `whitelabel.mock-resources` plugin, which copies the folder and generates `index.json`, and registers it as a Compose resources directory only when `USE_MOCK_NETWORK=true`.
+- `ResourceMockFileSource` (in `:sample:dnd`) implements `MockFileSource` with its own `Res` and is bound in Koin (`appModule`).
 
 Another project does the same with its own folder, or implements `MockFileSource` differently (for example reading from disk on Desktop).
 
 ## How to add a mock
 
-Put a `.json` file anywhere under `shared/mocks/` (the project's mocks folder). That is all: the build copies the folder and generates `index.json`, which is never edited by hand or committed.
+Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folder). That is all: the build copies the folder and generates `index.json`, which is never edited by hand or committed.
 
 - Folders can be nested at any depth; they are only for organization. Matching uses file content, never the path or file name.
 - Only `.json` files are read. Hidden files and folders (name starting with `.`), other file types and empty folders are ignored.
@@ -152,10 +152,10 @@ core/network/
   src/androidMain, src/jvmMain/   OkHttp engine binding (internal expect/actual platformEngineModule)
   src/commonTest/                 Tests (run on JVM and the Android host)
 core/network-mock/                Mock engine: parser, matcher, scenarios, createMockEngine(). Never depends on :core:network.
-shared/mocks/                     This project's mock JSON files (packaged only when USE_MOCK_NETWORK=true)
+sample/dnd/mocks/                 This project's mock JSON files (packaged only when USE_MOCK_NETWORK=true)
 ```
 
-Build logic for the mock files (`whitelabel.mock-resources`, applied in `:shared`) and the release guard (`whitelabel.mock-guard`) lives in the `build-logic` included build, with its own tests.
+Build logic for the mock files (`whitelabel.mock-resources`, applied in `:sample:dnd`) and the release guard (`whitelabel.mock-guard`) lives in the `build-logic` included build, with its own tests.
 
 ## How to swap the HTTP library
 
