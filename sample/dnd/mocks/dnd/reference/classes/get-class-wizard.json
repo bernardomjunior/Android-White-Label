@@ -1,7 +1,7 @@
 {
-  "name": "Class detail - wizard",
   "description": "Real API payload (captured 2026-12-01), trimmed to the fields the app reads (the reference detail and the character builder). The API also sends equipment option sets, multi-classing and level links.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/classes/wizard" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/classes/wizard",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

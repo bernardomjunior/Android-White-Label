@@ -1,7 +1,7 @@
 {
-  "name": "Class detail - not found",
   "description": "Any class without its own mock answers 404 (bard and barbarian show the error state).",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/classes/{index}" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/classes/{index}",
   "response": {
     "statusCode": 404,
     "headers": { "Content-Type": "application/json" },

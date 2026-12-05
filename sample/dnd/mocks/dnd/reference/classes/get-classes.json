@@ -1,7 +1,7 @@
 {
-  "name": "List classes - success",
   "description": "A subset of the SRD class list.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/classes" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/classes",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

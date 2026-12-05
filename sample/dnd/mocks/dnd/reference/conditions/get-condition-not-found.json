@@ -1,7 +1,7 @@
 {
-  "name": "Condition detail - not found",
   "description": "Any condition without its own mock answers 404.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/conditions/{index}" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/conditions/{index}",
   "response": {
     "statusCode": 404,
     "headers": { "Content-Type": "application/json" },

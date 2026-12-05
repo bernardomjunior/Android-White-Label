@@ -1,7 +1,7 @@
 {
-  "name": "List backgrounds - success",
   "description": "The SRD has one background. Real payload shape (captured 2026-12-01).",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/backgrounds" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/backgrounds",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

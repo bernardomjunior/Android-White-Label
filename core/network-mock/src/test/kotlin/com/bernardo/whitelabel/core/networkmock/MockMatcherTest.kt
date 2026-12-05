@@ -120,8 +120,8 @@ class MockMatcherTest {
 
     @Test
     fun equallySpecificMocksResolveByPathWhateverTheOrder() {
-        val first = mock("a/mock.json", mockJson(name = "first"))
-        val second = mock("b/mock.json", mockJson(name = "second"))
+        val first = mock("a/mock.json", mockJson())
+        val second = mock("b/mock.json", mockJson())
         val expected = MockMatch.Found(mock = first, tied = listOf(second))
 
         assertEquals(expected, match(request(), first, second))
@@ -137,8 +137,8 @@ class MockMatcherTest {
 
     @Test
     fun requiredScenarioStateIsChecked() {
-        val first = mock("first.json", mockJson(name = "401", response = """{ "statusCode": 401 }""", extra = """"scenario": { "name": "login", "newState": "authed" }"""))
-        val second = mock("second.json", mockJson(name = "200", extra = """"scenario": { "name": "login", "requiredState": "authed" }"""))
+        val first = mock("first.json", mockJson(response = """{ "statusCode": 401 }""", extra = """"scenario": { "name": "login", "newState": "authed" }"""))
+        val second = mock("second.json", mockJson(extra = """"scenario": { "name": "login", "requiredState": "authed" }"""))
 
         assertFound(first, match(request(), first, second, state = ScenarioStateStore.STARTED))
         assertFound(second, match(request(), first, second, state = "authed"))

@@ -26,17 +26,14 @@ class MockParserTest {
         val mock = parseOk(
             """
             {
-              "name": "Get user - success",
               "description": "Returns a user by id",
-              "request": {
-                "method": "GET",
-                "url": "$BASE/users/{id}",
-                "headers": { "Authorization": "Bearer .*" },
-                "headersMatch": "regex",
-                "queryParams": { "expand": "profile" },
-                "body": null,
-                "bodyMatch": "none"
-              },
+              "method": "GET",
+              "url": "$BASE/users/{id}",
+              "headers": { "Authorization": "Bearer .*" },
+              "headersMatch": "regex",
+              "queryParams": { "expand": "profile" },
+              "body": null,
+              "bodyMatch": "none",
               "response": {
                 "statusCode": 200,
                 "headers": { "Content-Type": "application/json" },
@@ -51,10 +48,10 @@ class MockParserTest {
         )
 
         val definition = mock.definition
-        assertEquals("Get user - success", definition.name)
-        assertTrue(definition.request.isUrlTemplate)
-        assertEquals(HeadersMatch.REGEX, definition.request.headersMatch)
-        assertEquals(mapOf("expand" to "profile"), definition.request.queryParams)
+        assertEquals("Returns a user by id", definition.description)
+        assertTrue(definition.isUrlTemplate)
+        assertEquals(HeadersMatch.REGEX, definition.headersMatch)
+        assertEquals(mapOf("expand" to "profile"), definition.queryParams)
         assertEquals(300, definition.response?.delayMillis)
         assertEquals(
             buildJsonObject {
@@ -69,9 +66,9 @@ class MockParserTest {
     fun appliesDefaultsToAMinimalFile() {
         val definition = parseOk(mockJson()).definition
 
-        assertFalse(definition.request.isUrlTemplate)
-        assertEquals(HeadersMatch.EXACT, definition.request.headersMatch)
-        assertEquals(BodyMatch.NONE, definition.request.bodyMatch)
+        assertFalse(definition.isUrlTemplate)
+        assertEquals(HeadersMatch.EXACT, definition.headersMatch)
+        assertEquals(BodyMatch.NONE, definition.bodyMatch)
         assertTrue(definition.enabled)
         assertNull(definition.failure)
         assertEquals(0, definition.response?.delayMillis)
@@ -86,14 +83,14 @@ class MockParserTest {
             ),
         ).definition
 
-        assertEquals(BodyMatch.JSON_SUBSET, definition.request.bodyMatch)
+        assertEquals(BodyMatch.JSON_SUBSET, definition.bodyMatch)
         assertEquals(MockFailure.MALFORMED_RESPONSE, definition.failure)
     }
 
     @Test
     fun aFailureMockDoesNotNeedAResponse() {
         val definition = parseOk(
-            """{ "name": "slow", "request": { "method": "GET", "url": "$BASE/slow" }, "failure": "timeout" }""",
+            """{ "method": "GET", "url": "$BASE/slow", "failure": "timeout" }""",
         ).definition
 
         assertEquals(MockFailure.TIMEOUT, definition.failure)
@@ -108,23 +105,25 @@ class MockParserTest {
 
     @Test
     fun rejectsMissingRequiredFieldsAndUnknownKeys() {
-        assertTrue(parseError("""{ "request": { "method": "GET", "url": "$BASE/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
-        assertTrue(parseError("""{ "name": "a", "request": { "method": "GET" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError("""{ "url": "$BASE/a", "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError("""{ "method": "GET", "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError(mockJson(extra = """"name": "a"""")).contains("not a valid mock"))
+        assertTrue(parseError(mockJson(extra = """"request": { "method": "GET" }""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "template"""")).contains("not a valid mock"))
     }
 
     @Test
     fun rejectsInvalidValues() {
-        assertTrue(parseError(mockJson(method = "FETCH")).contains("request.method"))
-        assertTrue(parseError(mockJson(url = " ")).contains("request.url"))
+        assertTrue(parseError(mockJson(method = "FETCH")).contains("\"method\""))
+        assertTrue(parseError(mockJson(url = " ")).contains("\"url\""))
         assertTrue(parseError(mockJson(url = "/users")).contains("full URL"))
         assertTrue(parseError(mockJson(url = "$BASE/users/user-{id}")).contains("braces"))
         assertTrue(parseError(mockJson(url = "$BASE/users/{}")).contains("braces"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 42 }""")).contains("statusCode"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 200, "delayMillis": -1 }""")).contains("delayMillis"))
         assertTrue(
-            parseError("""{ "name": "a", "request": { "method": "GET", "url": "$BASE/a" } }""")
+            parseError("""{ "method": "GET", "url": "$BASE/a" }""")
                 .contains("\"response\" is required"),
         )
     }
@@ -139,7 +138,7 @@ class MockParserTest {
 
     @Test
     fun bodyMatchNeedsABody() {
-        assertTrue(parseError(mockJson(extraRequest = """"bodyMatch": "exact"""")).contains("needs \"request.body\""))
+        assertTrue(parseError(mockJson(extraRequest = """"bodyMatch": "exact"""")).contains("needs \"body\""))
     }
 
     @Test

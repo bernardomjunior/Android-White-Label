@@ -1,7 +1,7 @@
 {
-  "name": "List races - success",
   "description": "A subset of the SRD race list.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/races" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/races",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

@@ -1,7 +1,7 @@
 {
-  "name": "Rule detail - time",
   "description": "Real API payload (captured 2026-12-01): one text with blank-line paragraphs and **bold** marks, and a parent.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/rules/time" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/rules/time",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

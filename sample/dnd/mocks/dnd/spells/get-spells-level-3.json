@@ -1,11 +1,8 @@
 {
-  "name": "List spells - level 3",
   "description": "Filtered list. Wins over the unfiltered list because it has more constraints.",
-  "request": {
-    "method": "GET",
-    "url": "https://www.dnd5eapi.co/api/2014/spells",
-    "queryParams": { "level": "3" }
-  },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/spells",
+  "queryParams": { "level": "3" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

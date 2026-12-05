@@ -52,22 +52,20 @@ internal object MockMatcher {
         mock: MockDefinition,
         scenarioState: (String) -> String,
     ): Boolean {
-        val expected = mock.request
-        return expected.method.equals(request.method, ignoreCase = true) &&
-            urlMatches(request, expected) &&
-            headersMatch(request.headers, expected) &&
-            queryMatches(request.queryParams, expected.queryParams) &&
-            bodyMatches(request.body, expected) &&
+        return mock.method.equals(request.method, ignoreCase = true) &&
+            urlMatches(request, mock) &&
+            headersMatch(request.headers, mock) &&
+            queryMatches(request.queryParams, mock.queryParams) &&
+            bodyMatches(request.body, mock) &&
             scenarioMatches(mock.scenario, scenarioState)
     }
 
     /** Higher wins: URL kind first (exact > template), then number of constraints. */
     private fun specificity(mock: MockDefinition): Int {
-        val request = mock.request
-        val urlRank = if (request.isUrlTemplate) 1 else 2
-        val constraints = request.headers.size +
-            request.queryParams.size +
-            (if (request.bodyMatch != BodyMatch.NONE) 1 else 0) +
+        val urlRank = if (mock.isUrlTemplate) 1 else 2
+        val constraints = mock.headers.size +
+            mock.queryParams.size +
+            (if (mock.bodyMatch != BodyMatch.NONE) 1 else 0) +
             (if (mock.scenario?.requiredState != null) 1 else 0)
         return urlRank * URL_RANK_WEIGHT + constraints
     }
@@ -75,7 +73,7 @@ internal object MockMatcher {
     /** Larger than any realistic number of constraints, so the URL kind always dominates. */
     private const val URL_RANK_WEIGHT = 10_000
 
-    private fun urlMatches(request: MockRequestSnapshot, expected: MockRequest): Boolean =
+    private fun urlMatches(request: MockRequestSnapshot, expected: MockDefinition): Boolean =
         if (expected.isUrlTemplate) templateMatches(expected.url, request.url) else request.url == expected.url
 
     /** `.../users/{id}` matches `.../users/42`: each `{name}` stands for exactly one non-empty segment. */
@@ -88,7 +86,7 @@ internal object MockMatcher {
         }
     }
 
-    private fun headersMatch(actual: Map<String, List<String>>, expected: MockRequest): Boolean =
+    private fun headersMatch(actual: Map<String, List<String>>, expected: MockDefinition): Boolean =
         expected.headers.all { (name, expectedValue) ->
             val values = actual.entries.filter { it.key.equals(name, ignoreCase = true) }.flatMap { it.value }
             when (expected.headersMatch) {
@@ -100,7 +98,7 @@ internal object MockMatcher {
     private fun queryMatches(actual: Map<String, List<String>>, expected: Map<String, String>): Boolean =
         expected.all { (name, value) -> actual[name].orEmpty().contains(value) }
 
-    private fun bodyMatches(actual: String?, expected: MockRequest): Boolean {
+    private fun bodyMatches(actual: String?, expected: MockDefinition): Boolean {
         val expectedBody = expected.body
         return when (expected.bodyMatch) {
             BodyMatch.NONE -> true

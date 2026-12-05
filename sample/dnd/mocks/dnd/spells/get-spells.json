@@ -1,10 +1,7 @@
 {
-  "name": "List spells - success",
   "description": "A subset of the SRD spell list (list entries carry the level). Also answers name searches (extra query params are ignored).",
-  "request": {
-    "method": "GET",
-    "url": "https://www.dnd5eapi.co/api/2014/spells"
-  },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/spells",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

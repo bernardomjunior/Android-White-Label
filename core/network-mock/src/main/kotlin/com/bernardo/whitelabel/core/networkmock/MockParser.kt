@@ -34,28 +34,26 @@ internal class MockParser(
     }
 
     private fun validate(definition: MockDefinition): List<String> = buildList {
-        val request = definition.request
         val response = definition.response
 
-        if (definition.name.isBlank()) add("\"name\" must not be blank")
-        if (HTTP_METHODS.none { it.equals(request.method, ignoreCase = true) }) {
-            add("\"request.method\" ${request.method} is not one of ${HTTP_METHODS.joinToString()}")
+        if (HTTP_METHODS.none { it.equals(definition.method, ignoreCase = true) }) {
+            add("\"method\" ${definition.method} is not one of ${HTTP_METHODS.joinToString()}")
         }
-        if (!isFullUrl(request)) add("\"request.url\" must be a full URL starting with http:// or https://")
-        if (request.url.split('/').any { segment -> segment.any { it == '{' || it == '}' } && !isUrlPlaceholder(segment) }) {
-            add("\"request.url\" may only use braces for a whole segment, such as /{id}")
+        if (!isFullUrl(definition.url)) add("\"url\" must be a full URL starting with http:// or https://")
+        if (definition.url.split('/').any { segment -> segment.any { it == '{' || it == '}' } && !isUrlPlaceholder(segment) }) {
+            add("\"url\" may only use braces for a whole segment, such as /{id}")
         }
-        if (request.headersMatch == HeadersMatch.REGEX) {
-            request.headers.filterValues { !isValidRegex(it) }.keys.forEach {
-                add("\"request.headers.$it\" is not a valid regex")
+        if (definition.headersMatch == HeadersMatch.REGEX) {
+            definition.headers.filterValues { !isValidRegex(it) }.keys.forEach {
+                add("\"headers.$it\" is not a valid regex")
             }
         }
-        if (request.bodyMatch != BodyMatch.NONE && request.body == null) {
-            add("\"request.bodyMatch\" needs \"request.body\"")
+        if (definition.bodyMatch != BodyMatch.NONE && definition.body == null) {
+            add("\"bodyMatch\" needs \"body\"")
         }
-        if (request.bodyMatch == BodyMatch.REGEX) {
-            val pattern = (request.body as? JsonPrimitive)?.takeIf { it.isString }?.content
-            if (pattern == null || !isValidRegex(pattern)) add("\"request.body\" must be a valid regex string")
+        if (definition.bodyMatch == BodyMatch.REGEX) {
+            val pattern = (definition.body as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if (pattern == null || !isValidRegex(pattern)) add("\"body\" must be a valid regex string")
         }
 
         if (definition.failure == null && response == null) add("\"response\" is required unless \"failure\" is set")
@@ -72,8 +70,8 @@ internal class MockParser(
         }
     }
 
-    private fun isFullUrl(request: MockRequest): Boolean =
-        listOf("http://", "https://").any { request.url.startsWith(it, ignoreCase = true) }
+    private fun isFullUrl(url: String): Boolean =
+        listOf("http://", "https://").any { url.startsWith(it, ignoreCase = true) }
 
     private fun isValidRegex(pattern: String): Boolean = runCatching { Regex(pattern) }.isSuccess
 

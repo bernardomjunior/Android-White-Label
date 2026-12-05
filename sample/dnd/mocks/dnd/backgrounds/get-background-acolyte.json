@@ -1,7 +1,7 @@
 {
-  "name": "Background detail - acolyte",
   "description": "Real API payload (captured 2026-12-01), trimmed to the fields the character builder reads (the API also sends personality traits, ideals, bonds, flaws and the feature).",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/backgrounds/acolyte" },
+  "method": "GET",
+  "url": "https://www.dnd5eapi.co/api/2014/backgrounds/acolyte",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

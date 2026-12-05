@@ -35,7 +35,6 @@ internal const val BASE = "https://api.example.com/v1"
 
 /** A minimal valid mock file. */
 internal fun mockJson(
-    name: String = "mock",
     method: String = "GET",
     url: String = "$BASE/users",
     extraRequest: String = "",
@@ -43,8 +42,8 @@ internal fun mockJson(
     extra: String = "",
 ): String = """
     {
-      "name": "$name",
-      "request": { "method": "$method", "url": "$url"${if (extraRequest.isBlank()) "" else ", $extraRequest"} },
+      "method": "$method",
+      "url": "$url"${if (extraRequest.isBlank()) "" else ", $extraRequest"},
       "response": $response${if (extra.isBlank()) "" else ", $extra"}
     }
 """.trimIndent()

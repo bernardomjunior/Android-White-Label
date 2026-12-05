@@ -15,16 +15,21 @@ class MockRepositoryTest {
     fun loadsMocksFromTheRootAndNestedFoldersAtAnyDepth() = runTest {
         val repository = repository(
             mapOf(
-                "root.json" to mockJson(name = "root", url = "$BASE/root"),
-                "users/get-user.json" to mockJson(name = "user", url = "$BASE/user"),
-                "folder1/folder1-1/folder1-1-1/some-mock.json" to mockJson(name = "deep", url = "$BASE/deep"),
-                "a/b/c/d/e/deeper.json" to mockJson(name = "deeper", url = "$BASE/deeper"),
+                "root.json" to mockJson(url = "$BASE/root"),
+                "users/get-user.json" to mockJson(url = "$BASE/user"),
+                "folder1/folder1-1/folder1-1-1/some-mock.json" to mockJson(url = "$BASE/deep"),
+                "a/b/c/d/e/deeper.json" to mockJson(url = "$BASE/deeper"),
             ),
         )
 
         assertEquals(
-            setOf("root", "user", "deep", "deeper"),
-            repository.mocks().map { it.definition.name }.toSet(),
+            setOf(
+                "root.json",
+                "users/get-user.json",
+                "folder1/folder1-1/folder1-1-1/some-mock.json",
+                "a/b/c/d/e/deeper.json",
+            ),
+            repository.mocks().map { it.path }.toSet(),
         )
     }
 
@@ -32,8 +37,8 @@ class MockRepositoryTest {
     fun sameFileNameInDifferentFoldersDoesNotClash() = runTest {
         val repository = repository(
             mapOf(
-                "users/get.json" to mockJson(name = "users", url = "$BASE/users"),
-                "orders/get.json" to mockJson(name = "orders", url = "$BASE/orders"),
+                "users/get.json" to mockJson(url = "$BASE/users"),
+                "orders/get.json" to mockJson(url = "$BASE/orders"),
             ),
         )
 
@@ -45,7 +50,7 @@ class MockRepositoryTest {
         val logger = RecordingLogger()
         val repository = repository(
             mapOf(
-                "good.json" to mockJson(name = "good"),
+                "good.json" to mockJson(),
                 "broken.json" to "{ nope",
                 "body-file.json" to mockJson(response = """{ "statusCode": 200, "bodyFile": "x.json" }"""),
                 "path-only.json" to mockJson(url = "/users"),
@@ -53,7 +58,7 @@ class MockRepositoryTest {
             logger,
         )
 
-        assertEquals(listOf("good"), repository.mocks().map { it.definition.name })
+        assertEquals(listOf("good.json"), repository.mocks().map { it.path })
         assertEquals(3, logger.warnings.size)
         assertTrue(logger.warnings.any { "broken.json" in it })
         assertTrue(logger.warnings.any { "body-file.json" in it && "bodyFile" in it })
@@ -63,7 +68,7 @@ class MockRepositoryTest {
     @Test
     fun strictModeThrowsWithEveryError() = runTest {
         val repository = repository(
-            mapOf("a.json" to "{", "b.json" to """{ "name": "incomplete" }""", "ok.json" to mockJson()),
+            mapOf("a.json" to "{", "b.json" to """{ "method": "GET" }""", "ok.json" to mockJson()),
             strict = true,
         )
 
@@ -75,13 +80,13 @@ class MockRepositoryTest {
     fun disabledAndHiddenFilesAreSkipped() = runTest {
         val repository = repository(
             mapOf(
-                "off.json" to mockJson(name = "off", extra = """"enabled": false"""),
-                ".hidden/mock.json" to mockJson(name = "hidden"),
-                "on.json" to mockJson(name = "on"),
+                "off.json" to mockJson(extra = """"enabled": false"""),
+                ".hidden/mock.json" to mockJson(),
+                "on.json" to mockJson(),
             ),
         )
 
-        assertEquals(listOf("on"), repository.mocks().map { it.definition.name })
+        assertEquals(listOf("on.json"), repository.mocks().map { it.path })
     }
 
     @Test

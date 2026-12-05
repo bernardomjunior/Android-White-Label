@@ -73,7 +73,7 @@ Another project does the same with its own folder, or implements `MockFileSource
 
 Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folder). That is all: the build copies the folder and generates `index.json`, which is never edited by hand or committed.
 
-- Folders can be nested at any depth; they are only for organization. Matching uses file content, never the path or file name.
+- Folders can be nested at any depth; they are only for organization. A mock has no name field: logs and errors identify it by its file path. Matching uses the file content (the path only breaks ties).
 - Only `.json` files are read. Hidden files and folders (name starting with `.`), other file types and empty folders are ignored.
 - Each mock is self-contained: the request and the whole response, payload included, live in one file.
 - `mocks/index.json` is reserved for the generated index.
@@ -82,17 +82,14 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 
 ```json
 {
-  "name": "Get user - success",
   "description": "Returns user 1",
-  "request": {
-    "method": "GET",
-    "url": "https://api.example.com/v1/users/{id}",
-    "headers": { "Authorization": "Bearer .*" },
-    "headersMatch": "regex",
-    "queryParams": { "expand": "profile" },
-    "body": null,
-    "bodyMatch": "none"
-  },
+  "method": "GET",
+  "url": "https://api.example.com/v1/users/{id}",
+  "headers": { "Authorization": "Bearer .*" },
+  "headersMatch": "regex",
+  "queryParams": { "expand": "profile" },
+  "body": null,
+  "bodyMatch": "none",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },
@@ -107,15 +104,14 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 
 | Field | Required | Description |
 |---|---|---|
-| `name` | yes | Used in logs and errors. |
 | `description` | no | Free text. |
-| `request.method` | yes | HTTP verb. |
-| `request.url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). It is matched exactly, unless it has `{name}` segments (`https://api.example.com/users/{id}`): then it is a template and each placeholder stands for exactly one non-empty segment. Braces are only allowed around a whole segment. A path alone is rejected. It must match the project's base URL. |
-| `request.headers` | no | Headers that must be present (names are case-insensitive). |
-| `request.headersMatch` | no | `exact` (default) or `regex` for header values. |
-| `request.queryParams` | no | Query params that must be present. Extra params are ignored. |
-| `request.body` | no | Expected request body (JSON value or string). |
-| `request.bodyMatch` | no | `none` (default), `exact`, `json-subset`, `regex`. |
+| `method` | yes | HTTP verb of the request to answer. |
+| `url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). It is matched exactly, unless it has `{name}` segments (`https://api.example.com/users/{id}`): then it is a template and each placeholder stands for exactly one non-empty segment. Braces are only allowed around a whole segment. A path alone is rejected. It must match the project's base URL. |
+| `headers` | no | Headers the request must have (names are case-insensitive). |
+| `headersMatch` | no | `exact` (default) or `regex` for header values. |
+| `queryParams` | no | Query params the request must have. Extra params are ignored. |
+| `body` | no | Expected **request** body (JSON value or string). The answer goes in `response.body`. |
+| `bodyMatch` | no | `none` (default), `exact`, `json-subset`, `regex`. |
 | `response.statusCode` | yes* | Any HTTP status, 100 to 599. *The whole `response` block can be left out when `failure` is set; if `response` is present (for example to add `delayMillis` before a failure), `statusCode` is still required. |
 | `response.headers` | no | Response headers. |
 | `response.body` | no | Inline JSON value or string. |

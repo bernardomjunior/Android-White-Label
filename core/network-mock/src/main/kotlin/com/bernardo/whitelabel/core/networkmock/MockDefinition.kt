@@ -4,20 +4,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
-/** One mock file. See `core/network/README.md` for the format. */
+/**
+ * One mock file. See `core/network/README.md` for the format. A mock is identified by its file path.
+ *
+ * [method], [url], [headers], [queryParams] and [body] describe the request the mock answers.
+ */
 @Serializable
 internal data class MockDefinition(
-    val name: String,
     val description: String? = null,
-    val request: MockRequest,
-    val response: MockResponse? = null,
-    val scenario: MockScenario? = null,
-    val failure: MockFailure? = null,
-    val enabled: Boolean = true,
-)
-
-@Serializable
-internal data class MockRequest(
     val method: String,
     val url: String,
     val headers: Map<String, String> = emptyMap(),
@@ -25,6 +19,10 @@ internal data class MockRequest(
     val queryParams: Map<String, String> = emptyMap(),
     val body: JsonElement? = null,
     val bodyMatch: BodyMatch = BodyMatch.NONE,
+    val response: MockResponse? = null,
+    val scenario: MockScenario? = null,
+    val failure: MockFailure? = null,
+    val enabled: Boolean = true,
 )
 
 @Serializable
@@ -49,7 +47,7 @@ private val URL_PLACEHOLDER = Regex("""\{[^{}]+\}""")
 internal fun isUrlPlaceholder(segment: String): Boolean = URL_PLACEHOLDER.matches(segment)
 
 /** A URL with at least one `{name}` segment is a template; any other URL is matched exactly. */
-internal val MockRequest.isUrlTemplate: Boolean
+internal val MockDefinition.isUrlTemplate: Boolean
     get() = url.split('/').any(::isUrlPlaceholder)
 
 @Serializable

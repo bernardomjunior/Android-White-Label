@@ -73,7 +73,7 @@ internal class MockEngineFactory(
                 MockMatch.NotFound -> null
             }
         } ?: return respondMockNotAvailable(request)
-        logger.debug(TAG, "$snapshot answered by '${mock.definition.name}' (${mock.path})")
+        logger.debug(TAG, "$snapshot answered by ${mock.path}")
 
         val response = mock.definition.response
         if (response != null && response.delayMillis > 0) delay(response.delayMillis)
