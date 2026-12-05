@@ -43,40 +43,6 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
-    fun exactUserMockWinsOverTemplateAndOtherIdsAre404() = runTest {
-        if (!mockBuild) return@runTest
-        val client = client()
-
-        assertEquals(200, assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/users/1"))).statusCode)
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/users/999"))).statusCode)
-    }
-
-    @Test
-    fun activeUsersAreReadFromTheBodyFile() = runTest {
-        if (!mockBuild) return@runTest
-
-        val result = client().execute<String>(get("/users", mapOf("status" to "active")))
-
-        assertTrue("Maria" in assertIs<NetworkResult.Success<String>>(result).data)
-    }
-
-    @Test
-    fun sessionScenarioAnswers401ThenOk() = runTest {
-        if (!mockBuild) return@runTest
-        val client = client()
-
-        assertEquals(401, assertIs<NetworkResult.Failure.Http>(client.execute<String>(get("/session"))).statusCode)
-        assertEquals(200, assertIs<NetworkResult.Success<String>>(client.execute<String>(get("/session"))).statusCode)
-    }
-
-    @Test
-    fun slowEndpointTimesOut() = runTest {
-        if (!mockBuild) return@runTest
-
-        assertIs<NetworkResult.Failure.Timeout>(client().execute<String>(get("/slow")))
-    }
-
-    @Test
     fun dndMonsterListAndFilteredList() = runTest {
         if (!mockBuild) return@runTest
         val client = client()

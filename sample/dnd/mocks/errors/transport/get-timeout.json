@@ -1,9 +1,0 @@
-{
-  "name": "Slow endpoint - timeout",
-  "description": "Simulates a transport timeout (Failure.Timeout)",
-  "request": {
-    "method": "GET",
-    "url": "https://www.dnd5eapi.co/api/2014/slow"
-  },
-  "failure": "timeout"
-}
