@@ -20,8 +20,7 @@ class MockMatcherTest {
         body: String? = null,
     ) = MockRequestSnapshot(
         method = method,
-        url = "https://api.example.com/v1$path",
-        path = path,
+        url = "$BASE$path",
         queryParams = query,
         headers = headers,
         body = body,
@@ -36,7 +35,7 @@ class MockMatcherTest {
 
     @Test
     fun exactUrlAndMethod() {
-        val get = mock("get.json", mockJson(url = "/users"))
+        val get = mock("get.json", mockJson(url = "$BASE/users"))
 
         assertFound(get, match(request("/users"), get))
         assertIs<MockMatch.NotFound>(match(request("/users/1"), get))
@@ -46,9 +45,9 @@ class MockMatcherTest {
 
     @Test
     fun prefixRegexAndTemplateUrls() {
-        val prefix = mock("prefix.json", mockJson(url = "/files/", extraRequest = """"urlMatch": "prefix""""))
-        val regex = mock("regex.json", mockJson(url = """/orders/\\d+""", extraRequest = """"urlMatch": "regex""""))
-        val template = mock("template.json", mockJson(url = "/users/{id}/posts", extraRequest = """"urlMatch": "template""""))
+        val prefix = mock("prefix.json", mockJson(url = "$BASE/files/", extraRequest = """"urlMatch": "prefix""""))
+        val regex = mock("regex.json", mockJson(url = """$BASE/orders/\\d+""", extraRequest = """"urlMatch": "regex""""))
+        val template = mock("template.json", mockJson(url = "$BASE/users/{id}/posts", extraRequest = """"urlMatch": "template""""))
 
         assertFound(prefix, match(request("/files/a/b.png"), prefix))
         assertFound(regex, match(request("/orders/42"), regex))
@@ -59,10 +58,10 @@ class MockMatcherTest {
     }
 
     @Test
-    fun absoluteUrlsMatchTheFullUrl() {
-        val absolute = mock("abs.json", mockJson(url = "https://api.example.com/v1/users"))
+    fun urlsWithAnotherHostDoNotMatch() {
+        val other = mock("other.json", mockJson(url = "https://other.example.org/v1/users"))
 
-        assertFound(absolute, match(request("/users"), absolute))
+        assertIs<MockMatch.NotFound>(match(request("/users"), other))
     }
 
     @Test
@@ -108,10 +107,10 @@ class MockMatcherTest {
 
     @Test
     fun mostSpecificUrlModeWins() {
-        val exact = mock("exact.json", mockJson(url = "/users/1"))
-        val template = mock("template.json", mockJson(url = "/users/{id}", extraRequest = """"urlMatch": "template""""))
-        val prefix = mock("prefix.json", mockJson(url = "/users", extraRequest = """"urlMatch": "prefix""""))
-        val regex = mock("regex.json", mockJson(url = "/users/.*", extraRequest = """"urlMatch": "regex""""))
+        val exact = mock("exact.json", mockJson(url = "$BASE/users/1"))
+        val template = mock("template.json", mockJson(url = "$BASE/users/{id}", extraRequest = """"urlMatch": "template""""))
+        val prefix = mock("prefix.json", mockJson(url = "$BASE/users", extraRequest = """"urlMatch": "prefix""""))
+        val regex = mock("regex.json", mockJson(url = "$BASE/users/.*", extraRequest = """"urlMatch": "regex""""))
 
         assertFound(exact, match(request("/users/1"), regex, prefix, template, exact))
         assertFound(template, match(request("/users/2"), regex, prefix, template))

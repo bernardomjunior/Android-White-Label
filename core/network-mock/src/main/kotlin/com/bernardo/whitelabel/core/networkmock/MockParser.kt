@@ -30,11 +30,7 @@ internal class MockParser(
         val errors = validate(definition)
         if (errors.isNotEmpty()) return failure(errors.joinToString("; "))
 
-        val bodyFilePath = definition.response?.bodyFile?.let { bodyFile ->
-            MockPaths.resolve(path, bodyFile)
-                ?: return failure("has a \"response.bodyFile\" outside mocks/: $bodyFile")
-        }
-        return DataResult.Success(LoadedMock(path, definition, bodyFilePath))
+        return DataResult.Success(LoadedMock(path, definition))
     }
 
     private fun validate(definition: MockDefinition): List<String> = buildList {
@@ -45,7 +41,7 @@ internal class MockParser(
         if (HTTP_METHODS.none { it.equals(request.method, ignoreCase = true) }) {
             add("\"request.method\" ${request.method} is not one of ${HTTP_METHODS.joinToString()}")
         }
-        if (request.url.isBlank()) add("\"request.url\" must not be blank")
+        if (!isFullUrl(request)) add("\"request.url\" must be a full URL starting with http:// or https://")
         if (request.urlMatch == UrlMatch.REGEX && !isValidRegex(request.url)) {
             add("\"request.url\" is not a valid regex")
         }
@@ -65,12 +61,6 @@ internal class MockParser(
         if (definition.failure == null && response == null) add("\"response\" is required unless \"failure\" is set")
         if (response != null) {
             if (response.statusCode !in 100..599) add("\"response.statusCode\" must be between 100 and 599")
-            if (response.body != null && response.bodyFile != null) {
-                add("\"response.body\" and \"response.bodyFile\" cannot both be set")
-            }
-            if (response.bodyFile != null && !MockPaths.isBodyFile(response.bodyFile)) {
-                add("\"response.bodyFile\" must end with ${MockPaths.BODY_FILE_SUFFIX}")
-            }
             if (response.delayMillis < 0) add("\"response.delayMillis\" must not be negative")
         }
 
@@ -80,6 +70,12 @@ internal class MockParser(
         ) {
             add("\"scenario.name\" is required when a scenario state is set")
         }
+    }
+
+    /** A regex only has to start with `http`, so that patterns such as `https?://...` are allowed. */
+    private fun isFullUrl(request: MockRequest): Boolean {
+        val prefixes = if (request.urlMatch == UrlMatch.REGEX) listOf("http") else listOf("http://", "https://")
+        return prefixes.any { request.url.startsWith(it, ignoreCase = true) }
     }
 
     private fun isValidRegex(pattern: String): Boolean = runCatching { Regex(pattern) }.isSuccess

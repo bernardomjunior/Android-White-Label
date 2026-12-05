@@ -3,7 +3,7 @@
   "description": "Scenario: every call after the first 401 succeeds",
   "request": {
     "method": "GET",
-    "url": "/session"
+    "url": "https://www.dnd5eapi.co/api/2014/session"
   },
   "response": {
     "statusCode": 200,

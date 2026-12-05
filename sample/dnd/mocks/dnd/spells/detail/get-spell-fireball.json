@@ -3,7 +3,7 @@
   "description": "Real API payload (captured 2026-12-01). Material component and an 'at higher levels' paragraph.",
   "request": {
     "method": "GET",
-    "url": "/spells/fireball"
+    "url": "https://www.dnd5eapi.co/api/2014/spells/fireball"
   },
   "response": {
     "statusCode": 200,

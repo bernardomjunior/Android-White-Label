@@ -28,14 +28,11 @@ internal class MockRepository(
         cache ?: load().also { cache = it }
     }
 
-    suspend fun readBody(path: String): String = source.read(path)
-
     private suspend fun load(): List<LoadedMock> {
         val files = source.listMockFiles().filterNot(MockPaths::isHidden).filter { it.endsWith(".json") }
-        val available = files.toSet()
         val errors = mutableListOf<String>()
 
-        val mocks = files.filterNot(MockPaths::isBodyFile).mapNotNull { path ->
+        val mocks = files.mapNotNull { path ->
             val result = try {
                 parser.parse(path, source.read(path))
             } catch (cancellation: CancellationException) {
@@ -48,15 +45,7 @@ internal class MockRepository(
                     errors += "$path: ${result.error}"
                     null
                 }
-                is DataResult.Success -> {
-                    val bodyFile = result.value.bodyFilePath
-                    if (bodyFile != null && bodyFile !in available) {
-                        errors += "$path: \"response.bodyFile\" not found: $bodyFile"
-                        null
-                    } else {
-                        result.value
-                    }
-                }
+                is DataResult.Success -> result.value
             }
         }
 

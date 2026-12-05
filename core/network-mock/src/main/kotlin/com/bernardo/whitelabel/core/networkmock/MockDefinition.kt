@@ -33,7 +33,6 @@ internal data class MockResponse(
     val statusCode: Int,
     val headers: Map<String, String> = emptyMap(),
     val body: JsonElement? = null,
-    val bodyFile: String? = null,
     val delayMillis: Long = 0,
 )
 
@@ -79,6 +78,4 @@ internal data class LoadedMock(
     /** Path relative to `mocks/`, forward slashes. */
     val path: String,
     val definition: MockDefinition,
-    /** `response.bodyFile` resolved to a path relative to `mocks/`, or `null`. */
-    val bodyFilePath: String?,
 )

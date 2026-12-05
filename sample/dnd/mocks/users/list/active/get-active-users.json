@@ -1,14 +1,18 @@
 {
   "name": "List active users - success",
-  "description": "Nested four folders deep; the payload lives in a *.body.json file",
+  "description": "Nested four folders deep; matches only with ?status=active",
   "request": {
     "method": "GET",
-    "url": "/users",
+    "url": "https://www.dnd5eapi.co/api/2014/users",
     "queryParams": { "status": "active" }
   },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },
-    "bodyFile": "bodies/active-users.body.json"
+    "body": [
+      { "id": "1", "name": "Jane" },
+      { "id": "2", "name": "John" },
+      { "id": "3", "name": "Maria" }
+    ]
   }
 }

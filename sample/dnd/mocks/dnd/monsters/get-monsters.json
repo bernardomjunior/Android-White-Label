@@ -3,12 +3,20 @@
   "description": "A subset of the SRD monster list. Slightly slow so the loading state is visible in mock mode. Also answers name searches (extra query params are ignored).",
   "request": {
     "method": "GET",
-    "url": "/monsters"
+    "url": "https://www.dnd5eapi.co/api/2014/monsters"
   },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },
-    "bodyFile": "bodies/monsters.body.json",
+    "body": {
+      "count": 4,
+      "results": [
+        { "index": "goblin", "name": "Goblin", "url": "/api/2014/monsters/goblin" },
+        { "index": "lion", "name": "Lion", "url": "/api/2014/monsters/lion" },
+        { "index": "tarrasque", "name": "Tarrasque", "url": "/api/2014/monsters/tarrasque" },
+        { "index": "unknown-horror", "name": "Unknown Horror", "url": "/api/2014/monsters/unknown-horror" }
+      ]
+    },
     "delayMillis": 600
   }
 }

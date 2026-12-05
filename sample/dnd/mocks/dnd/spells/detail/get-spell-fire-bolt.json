@@ -3,7 +3,7 @@
   "description": "Real API payload (captured 2026-12-01). A cantrip (level 0), no material, no higher-level text.",
   "request": {
     "method": "GET",
-    "url": "/spells/fire-bolt"
+    "url": "https://www.dnd5eapi.co/api/2014/spells/fire-bolt"
   },
   "response": {
     "statusCode": 200,

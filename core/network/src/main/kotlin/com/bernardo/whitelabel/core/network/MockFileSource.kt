@@ -8,7 +8,7 @@ package com.bernardo.whitelabel.core.network
  */
 interface MockFileSource {
 
-    /** Every `.json` file under `mocks/` at any depth: mock files and `*.body.json` files. */
+    /** Every `.json` mock file under `mocks/` at any depth. */
     suspend fun listMockFiles(): List<String>
 
     /** The text of one file returned by [listMockFiles]. */

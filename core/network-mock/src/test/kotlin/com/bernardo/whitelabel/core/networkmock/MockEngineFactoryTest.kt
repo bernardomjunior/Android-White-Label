@@ -21,30 +21,28 @@ import kotlin.test.assertTrue
 /** Exercises the engine through a plain Ktor client, the way `:core:network` uses it. */
 class MockEngineFactoryTest {
 
-    private val base = "https://api.example.com/v1"
-
     private fun clientFor(
         files: Map<String, String>,
         logger: RecordingLogger = RecordingLogger(),
         scenarios: ScenarioStateStore = ScenarioStateStore(),
     ): HttpClient {
         val repository = MockRepository(FakeMockFileSource(files), MockParser(), logger)
-        return HttpClient(MockEngineFactory(repository, scenarios, logger, base).create())
+        return HttpClient(MockEngineFactory(repository, scenarios, logger).create())
     }
 
     @Test
-    fun answersWithAnInlineJsonBodyRelativeToTheBasePath() = runTest {
+    fun answersWithAnInlineJsonBody() = runTest {
         val client = clientFor(
             mapOf(
                 "users/get-user.json" to mockJson(
-                    url = "/users/{id}",
+                    url = "$BASE/users/{id}",
                     extraRequest = """"urlMatch": "template"""",
                     response = """{ "statusCode": 200, "headers": { "X-Mock": "yes" }, "body": { "id": 1, "name": "Jane" } }""",
                 ),
             ),
         )
 
-        val response = client.get("$base/users/1")
+        val response = client.get("$BASE/users/1")
 
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("""{"id":1,"name":"Jane"}""", response.bodyAsText())
@@ -53,22 +51,10 @@ class MockEngineFactoryTest {
     }
 
     @Test
-    fun answersWithABodyFileFromANestedFolder() = runTest {
-        val client = clientFor(
-            mapOf(
-                "a/b/c/list.json" to mockJson(url = "/users", response = """{ "statusCode": 200, "bodyFile": "../bodies/users.body.json" }"""),
-                "a/b/bodies/users.body.json" to """[{"id":1,"name":"Jane"},{"id":2,"name":"John"}]""",
-            ),
-        )
-
-        assertEquals("""[{"id":1,"name":"Jane"},{"id":2,"name":"John"}]""", client.get("$base/users").bodyAsText())
-    }
-
-    @Test
     fun stringBodiesAreSentAsText() = runTest {
-        val client = clientFor(mapOf("health.json" to mockJson(url = "/health", response = """{ "statusCode": 200, "body": "OK" }""")))
+        val client = clientFor(mapOf("health.json" to mockJson(url = "$BASE/health", response = """{ "statusCode": 200, "body": "OK" }""")))
 
-        val response = client.get("$base/health")
+        val response = client.get("$BASE/health")
 
         assertEquals("OK", response.bodyAsText())
         assertEquals("text/plain", response.headers[HttpHeaders.ContentType])
@@ -77,10 +63,10 @@ class MockEngineFactoryTest {
     @Test
     fun nonSuccessStatusIsReturnedAsIs() = runTest {
         val client = clientFor(
-            mapOf("missing.json" to mockJson(url = "/users/9", response = """{ "statusCode": 404, "body": { "error": "missing" } }""")),
+            mapOf("missing.json" to mockJson(url = "$BASE/users/9", response = """{ "statusCode": 404, "body": { "error": "missing" } }""")),
         )
 
-        val response = client.get("$base/users/9")
+        val response = client.get("$BASE/users/9")
 
         assertEquals(HttpStatusCode.NotFound, response.status)
         assertEquals("""{"error":"missing"}""", response.bodyAsText())
@@ -89,7 +75,7 @@ class MockEngineFactoryTest {
     @Test
     fun simulatedFailures() = runTest {
         fun failing(url: String, type: String) =
-            """{ "name": "$type", "request": { "method": "GET", "url": "$url" }, "failure": "$type" }"""
+            """{ "name": "$type", "request": { "method": "GET", "url": "$BASE$url" }, "failure": "$type" }"""
 
         val client = clientFor(
             mapOf(
@@ -99,27 +85,27 @@ class MockEngineFactoryTest {
             ),
         )
 
-        assertFailsWith<HttpRequestTimeoutException> { client.get("$base/slow") }
-        assertFailsWith<MockNoConnectionException> { client.get("$base/offline") }
-        assertEquals("{ this is not valid json", client.get("$base/broken").bodyAsText())
+        assertFailsWith<HttpRequestTimeoutException> { client.get("$BASE/slow") }
+        assertFailsWith<MockNoConnectionException> { client.get("$BASE/offline") }
+        assertEquals("{ this is not valid json", client.get("$BASE/broken").bodyAsText())
     }
 
     @Test
     fun noMatchingMockFailsAndIsLogged() = runTest {
         val logger = RecordingLogger()
-        val client = clientFor(mapOf("a.json" to mockJson(url = "/a")), logger = logger)
+        val client = clientFor(mapOf("a.json" to mockJson(url = "$BASE/a")), logger = logger)
 
-        val failure = assertFailsWith<MockNotFoundException> { client.get("$base/x") }
+        val failure = assertFailsWith<MockNotFoundException> { client.get("$BASE/x") }
 
-        assertEquals("No mock found for GET /x", failure.message)
-        assertTrue(logger.warnings.any { it == "No mock found for GET /x" })
+        assertEquals("No mock found for GET $BASE/x", failure.message)
+        assertTrue(logger.warnings.any { it == "No mock found for GET $BASE/x" })
     }
 
     @Test
     fun ambiguousMocksFailNamingBothFiles() = runTest {
-        val client = clientFor(mapOf("one/a.json" to mockJson(url = "/a"), "two/a.json" to mockJson(url = "/a")))
+        val client = clientFor(mapOf("one/a.json" to mockJson(url = "$BASE/a"), "two/a.json" to mockJson(url = "$BASE/a")))
 
-        val failure = assertFailsWith<MockNotFoundException> { client.get("$base/a") }
+        val failure = assertFailsWith<MockNotFoundException> { client.get("$BASE/a") }
 
         assertTrue(failure.message.orEmpty().contains("one/a.json, two/a.json"))
     }
@@ -130,7 +116,7 @@ class MockEngineFactoryTest {
             mapOf(
                 "login.json" to mockJson(
                     method = "POST",
-                    url = "/login",
+                    url = "$BASE/login",
                     extraRequest = """
                         "headers": { "X-Client": "app" },
                         "queryParams": { "v": "2" },
@@ -142,7 +128,7 @@ class MockEngineFactoryTest {
             ),
         )
 
-        suspend fun login(user: String) = client.post("$base/login") {
+        suspend fun login(user: String) = client.post("$BASE/login") {
             header("x-client", "app")
             parameter("v", "2")
             contentType(ContentType.Application.Json)
@@ -159,12 +145,12 @@ class MockEngineFactoryTest {
         val client = clientFor(
             mapOf(
                 "login/first.json" to mockJson(
-                    url = "/me",
+                    url = "$BASE/me",
                     response = """{ "statusCode": 401 }""",
                     extra = """"scenario": { "name": "login", "newState": "authed" }""",
                 ),
                 "login/second.json" to mockJson(
-                    url = "/me",
+                    url = "$BASE/me",
                     response = """{ "statusCode": 200, "body": "me" }""",
                     extra = """"scenario": { "name": "login", "requiredState": "authed" }""",
                 ),
@@ -172,17 +158,10 @@ class MockEngineFactoryTest {
             scenarios = scenarios,
         )
 
-        assertEquals(HttpStatusCode.Unauthorized, client.get("$base/me").status)
-        assertEquals("me", client.get("$base/me").bodyAsText())
+        assertEquals(HttpStatusCode.Unauthorized, client.get("$BASE/me").status)
+        assertEquals("me", client.get("$BASE/me").bodyAsText())
 
         scenarios.reset()
-        assertEquals(HttpStatusCode.Unauthorized, client.get("$base/me").status)
-    }
-
-    @Test
-    fun basePathOfStripsTheTrailingSlash() {
-        assertEquals("/v1", basePathOf("https://api.example.com/v1/"))
-        assertEquals("", basePathOf("https://api.example.com"))
-        assertEquals("", basePathOf("https://api.example.com/"))
+        assertEquals(HttpStatusCode.Unauthorized, client.get("$BASE/me").status)
     }
 }

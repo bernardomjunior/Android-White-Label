@@ -1,7 +1,7 @@
 {
   "name": "List equipment - success",
   "description": "A subset of the SRD equipment list.",
-  "request": { "method": "GET", "url": "/equipment" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/equipment" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

@@ -1,7 +1,7 @@
 {
   "name": "Rule detail - adventuring",
   "description": "Real API payload (captured 2026-12-01): a top-level rule has no text, only children.",
-  "request": { "method": "GET", "url": "/rules/adventuring" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/rules/adventuring" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

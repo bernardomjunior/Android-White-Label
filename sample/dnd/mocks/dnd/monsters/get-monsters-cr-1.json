@@ -3,7 +3,7 @@
   "description": "Filtered list. Wins over the unfiltered list because it has more constraints.",
   "request": {
     "method": "GET",
-    "url": "/monsters",
+    "url": "https://www.dnd5eapi.co/api/2014/monsters",
     "queryParams": { "challenge_rating": "1" }
   },
   "response": {

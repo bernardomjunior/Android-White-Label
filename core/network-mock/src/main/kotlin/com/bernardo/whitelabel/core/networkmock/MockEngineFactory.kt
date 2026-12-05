@@ -10,7 +10,6 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.Url
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.delay
@@ -25,14 +24,12 @@ import kotlinx.serialization.json.JsonPrimitive
  *
  * @param listFiles every `.json` file under `mocks/`, as paths relative to it with forward slashes.
  * @param readFile the text of one of those files.
- * @param baseUrl the network base URL; its path is removed before matching `request.url`.
  * @param strict throw instead of skipping when a mock file is invalid (tests and CI).
  */
 fun createMockEngine(
     listFiles: suspend () -> List<String>,
     readFile: suspend (path: String) -> String,
     logger: AppLogger,
-    baseUrl: String,
     strict: Boolean = false,
 ): HttpClientEngine {
     val source = object : MockFileSource {
@@ -40,7 +37,7 @@ fun createMockEngine(
         override suspend fun read(path: String): String = readFile(path)
     }
     val repository = MockRepository(source, MockParser(), logger, strict)
-    return MockEngineFactory(repository, ScenarioStateStore(), logger, baseUrl).create()
+    return MockEngineFactory(repository, ScenarioStateStore(), logger).create()
 }
 
 /** No mock matched the request, or several matched equally. Mapped to `NetworkResult.Failure.Generic`. */
@@ -54,15 +51,12 @@ internal class MockEngineFactory(
     private val repository: MockRepository,
     private val scenarios: ScenarioStateStore,
     private val logger: AppLogger,
-    baseUrl: String,
 ) {
-
-    private val basePath = basePathOf(baseUrl)
 
     fun create(): HttpClientEngine = MockEngine { request -> answer(request) }
 
     private suspend fun MockRequestHandleScope.answer(request: HttpRequestData): HttpResponseData {
-        val snapshot = request.toSnapshot(basePath)
+        val snapshot = request.toSnapshot()
         val mocks = repository.mocks()
 
         val mock = scenarios.withStates { states ->
@@ -98,7 +92,7 @@ internal class MockEngineFactory(
 
         // The parser guarantees a response when there is no failure.
         val definedResponse = response ?: throw MockNotFoundException("Mock ${mock.path} has no response")
-        val (content, defaultContentType) = bodyOf(mock, definedResponse)
+        val (content, defaultContentType) = bodyOf(definedResponse)
         val headers = definedResponse.headers.mapValues { listOf(it.value) }.toMutableMap()
         if (defaultContentType != null && headers.keys.none { it.equals(HttpHeaders.ContentType, ignoreCase = true) }) {
             headers[HttpHeaders.ContentType] = listOf(defaultContentType)
@@ -112,16 +106,13 @@ internal class MockEngineFactory(
     }
 
     /** Returns the body text and the content type to use when the mock does not declare one. */
-    private suspend fun bodyOf(mock: LoadedMock, response: MockResponse): Pair<String, String?> {
-        val bodyFile = mock.bodyFilePath
-        if (bodyFile != null) return repository.readBody(bodyFile) to JSON_CONTENT_TYPE
-        return when (val body = response.body) {
+    private fun bodyOf(response: MockResponse): Pair<String, String?> =
+        when (val body = response.body) {
             null -> "" to null
             is JsonPrimitive if body.isString -> body.content to TEXT_CONTENT_TYPE
             is JsonObject, is JsonArray -> Json.encodeToString(JsonElement.serializer(), body) to JSON_CONTENT_TYPE
             else -> body.toString() to JSON_CONTENT_TYPE
         }
-    }
 
     private companion object {
         const val TAG = "MockEngine"
@@ -131,27 +122,14 @@ internal class MockEngineFactory(
     }
 }
 
-/** Path of [baseUrl] without the trailing slash, for example `/v1`, or empty. */
-internal fun basePathOf(baseUrl: String): String =
-    runCatching { Url(baseUrl).encodedPath }.getOrDefault("").trimEnd('/')
-
 /** Converts a Ktor request into the library-independent [MockRequestSnapshot]. */
-internal fun HttpRequestData.toSnapshot(basePath: String): MockRequestSnapshot {
-    val fullPath = url.encodedPath.ifEmpty { "/" }
-    val relativePath = when {
-        basePath.isEmpty() -> fullPath
-        fullPath == basePath -> "/"
-        fullPath.startsWith("$basePath/") -> fullPath.removePrefix(basePath)
-        else -> fullPath
-    }
-
+internal fun HttpRequestData.toSnapshot(): MockRequestSnapshot {
     val requestHeaders = headers.entries().associate { (name, values) -> name to values }.toMutableMap()
     body.contentType?.let { requestHeaders.putIfAbsent(HttpHeaders.ContentType, listOf(it.toString())) }
 
     return MockRequestSnapshot(
         method = method.value,
         url = url.toString().substringBefore('?').substringBefore('#'),
-        path = relativePath,
         queryParams = url.parameters.entries().associate { (name, values) -> name to values },
         headers = requestHeaders,
         body = (body as? OutgoingContent.ByteArrayContent)?.bytes()?.decodeToString(),

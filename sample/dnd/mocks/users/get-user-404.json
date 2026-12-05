@@ -3,7 +3,7 @@
   "description": "Any user id other than 1 does not exist (template match is less specific than the exact /users/1 mock)",
   "request": {
     "method": "GET",
-    "url": "/users/{id}",
+    "url": "https://www.dnd5eapi.co/api/2014/users/{id}",
     "urlMatch": "template"
   },
   "response": {

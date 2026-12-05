@@ -10,13 +10,11 @@ internal data class MockRequestSnapshot(
     val method: String,
     /** Full URL without query string or fragment. */
     val url: String,
-    /** Path relative to the base URL path, always starting with `/`. */
-    val path: String,
     val queryParams: Map<String, List<String>> = emptyMap(),
     val headers: Map<String, List<String>> = emptyMap(),
     val body: String? = null,
 ) {
-    override fun toString(): String = "$method $path"
+    override fun toString(): String = "$method $url"
 }
 
 internal sealed interface MockMatch {
@@ -81,18 +79,15 @@ internal object MockMatcher {
     private const val URL_RANK_WEIGHT = 10_000
 
     private fun urlMatches(request: MockRequestSnapshot, expected: MockRequest): Boolean {
-        val isAbsolute = expected.url.startsWith("http://", ignoreCase = true) ||
-            expected.url.startsWith("https://", ignoreCase = true)
-        val actual = if (isAbsolute) request.url else request.path
         return when (expected.urlMatch) {
-            UrlMatch.EXACT -> actual == expected.url
-            UrlMatch.PREFIX -> actual.startsWith(expected.url)
-            UrlMatch.REGEX -> Regex(expected.url).matches(actual)
-            UrlMatch.TEMPLATE -> templateMatches(expected.url, actual)
+            UrlMatch.EXACT -> request.url == expected.url
+            UrlMatch.PREFIX -> request.url.startsWith(expected.url)
+            UrlMatch.REGEX -> Regex(expected.url).matches(request.url)
+            UrlMatch.TEMPLATE -> templateMatches(expected.url, request.url)
         }
     }
 
-    /** `/users/{id}` matches `/users/42`: each `{name}` stands for exactly one non-empty segment. */
+    /** `.../users/{id}` matches `.../users/42`: each `{name}` stands for exactly one non-empty segment. */
     private fun templateMatches(template: String, actual: String): Boolean {
         val expectedSegments = template.split('/')
         val actualSegments = actual.split('/')

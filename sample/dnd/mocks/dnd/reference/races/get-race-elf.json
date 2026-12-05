@@ -1,7 +1,7 @@
 {
   "name": "Race detail - elf",
   "description": "Real API payload (captured 2026-12-01).",
-  "request": { "method": "GET", "url": "/races/elf" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/races/elf" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

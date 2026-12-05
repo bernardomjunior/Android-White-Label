@@ -1,7 +1,7 @@
 {
   "name": "Race detail - not found",
   "description": "Any race without its own mock answers 404.",
-  "request": { "method": "GET", "url": "/races/{index}", "urlMatch": "template" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/races/{index}", "urlMatch": "template" },
   "response": {
     "statusCode": 404,
     "headers": { "Content-Type": "application/json" },

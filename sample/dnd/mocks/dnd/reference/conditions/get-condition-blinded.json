@@ -1,7 +1,7 @@
 {
   "name": "Condition detail - blinded",
   "description": "Real API payload (captured 2026-12-01): each effect is a '- ' bullet.",
-  "request": { "method": "GET", "url": "/conditions/blinded" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/conditions/blinded" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

@@ -75,7 +75,7 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 
 - Folders can be nested at any depth; they are only for organization. Matching uses file content, never the path or file name.
 - Only `.json` files are read. Hidden files and folders (name starting with `.`), other file types and empty folders are ignored.
-- Large payloads go in a `*.body.json` file next to the mock (or in a subfolder) and are referenced with `response.bodyFile`. They are not parsed as mocks.
+- Each mock is self-contained: the request and the whole response, payload included, live in one file.
 - `mocks/index.json` is reserved for the generated index.
 
 ### Mock file format
@@ -86,7 +86,7 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
   "description": "Returns user 1",
   "request": {
     "method": "GET",
-    "url": "/users/{id}",
+    "url": "https://api.example.com/v1/users/{id}",
     "urlMatch": "template",
     "headers": { "Authorization": "Bearer .*" },
     "headersMatch": "regex",
@@ -98,7 +98,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },
     "body": { "id": "1", "name": "Jane" },
-    "bodyFile": null,
     "delayMillis": 300
   },
   "scenario": { "name": null, "requiredState": null, "newState": null },
@@ -112,8 +111,8 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 | `name` | yes | Used in logs and errors. |
 | `description` | no | Free text. |
 | `request.method` | yes | HTTP verb. |
-| `request.url` | yes | Path starting with `/` (relative to the base URL) or a full URL. |
-| `request.urlMatch` | no | `exact` (default), `prefix`, `regex`, `template` (`/users/{id}`). |
+| `request.url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). A path alone is rejected. It must match the project's base URL. |
+| `request.urlMatch` | no | `exact` (default), `prefix`, `regex`, `template` (`https://api.example.com/users/{id}`). A `regex` must start with `http` and match the full URL. |
 | `request.headers` | no | Headers that must be present (names are case-insensitive). |
 | `request.headersMatch` | no | `exact` (default) or `regex` for header values. |
 | `request.queryParams` | no | Query params that must be present. Extra params are ignored. |
@@ -122,7 +121,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 | `response.statusCode` | yes* | Any HTTP status, 100 to 599. *The whole `response` block can be left out when `failure` is set; if `response` is present (for example to add `delayMillis` before a failure), `statusCode` is still required. |
 | `response.headers` | no | Response headers. |
 | `response.body` | no | Inline JSON value or string. |
-| `response.bodyFile` | no | Path relative to this file's folder, to a `*.body.json` file under `mocks/` (`../` is allowed, leaving `mocks/` is not). Exclusive with `body`. |
 | `response.delayMillis` | no | Simulated latency (also applied before a simulated failure). |
 | `scenario` | no | Stateful sequences. Every scenario starts in state `Started`. A mock with `requiredState` matches only in that state; after it answers, `newState` becomes the state. `name` is required when a state is set. |
 | `failure` | no | `timeout` (`Failure.Timeout`), `no-connection` (`Failure.Generic`), `malformed-response` (`Failure.Serialization` for typed calls). |
@@ -135,7 +133,7 @@ Unknown keys are rejected, so typos are reported. Without a `Content-Type` respo
 1. All files are loaded and validated once (on the first request) and cached.
 2. A request matches when method, URL and every declared header, query param and body rule match.
 3. If several mocks match, the most specific wins (`exact` > `template` > `prefix` > `regex`; more constraints beat fewer). A tie is a configuration error naming both files, and the call returns `Failure.Generic`.
-4. If none match, the call returns `Failure.Generic` ("No mock found for GET /x") and the request is logged.
+4. If none match, the call returns `Failure.Generic` ("No mock found for GET https://api.example.com/x") and the request is logged.
 5. Invalid files are skipped and logged with path and reason; they never crash the app.
 
 Not supported yet: response templating (`{{path.id}}`), GraphQL, recording real responses into mock files.

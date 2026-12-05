@@ -1,7 +1,6 @@
 package com.bernardo.whitelabel.core.network.di
 
 import com.bernardo.whitelabel.core.network.MockFileSource
-import com.bernardo.whitelabel.core.network.NetworkConfig
 import com.bernardo.whitelabel.core.networkmock.createMockEngine
 import io.ktor.client.engine.HttpClientEngine
 import org.koin.core.module.Module
@@ -15,8 +14,7 @@ import org.koin.dsl.module
  * Engine module that answers every call from the project's JSON mock files. Load it together with
  * [networkModule]; its counterpart is [liveNetworkEngineModule].
  *
- * It needs a [MockFileSource] (provided by the project), a `NetworkConfig` (for the base path)
- * and an `AppLogger`.
+ * It needs a [MockFileSource] (provided by the project) and an `AppLogger`.
  */
 val mockNetworkEngineModule: Module = module {
     single<HttpClientEngine> {
@@ -25,7 +23,6 @@ val mockNetworkEngineModule: Module = module {
             listFiles = files::listMockFiles,
             readFile = files::read,
             logger = get(),
-            baseUrl = get<NetworkConfig>().baseUrl,
         )
     } withOptions {
         onClose { it?.close() }

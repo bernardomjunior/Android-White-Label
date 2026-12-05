@@ -31,11 +31,13 @@ internal class RecordingLogger : AppLogger {
     override fun error(tag: String, message: String, throwable: Throwable?) = Unit
 }
 
+internal const val BASE = "https://api.example.com/v1"
+
 /** A minimal valid mock file. */
 internal fun mockJson(
     name: String = "mock",
     method: String = "GET",
-    url: String = "/users",
+    url: String = "$BASE/users",
     extraRequest: String = "",
     response: String = """{ "statusCode": 200, "body": { "ok": true } }""",
     extra: String = "",

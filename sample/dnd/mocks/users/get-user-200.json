@@ -3,7 +3,7 @@
   "description": "Returns user 1",
   "request": {
     "method": "GET",
-    "url": "/users/1"
+    "url": "https://www.dnd5eapi.co/api/2014/users/1"
   },
   "response": {
     "statusCode": 200,

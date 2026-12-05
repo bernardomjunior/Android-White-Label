@@ -1,7 +1,7 @@
 {
   "name": "Equipment detail - longsword",
   "description": "Real API payload (captured 2026-12-01): a weapon with cost, weight, damage, two-handed damage, range and properties.",
-  "request": { "method": "GET", "url": "/equipment/longsword" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/equipment/longsword" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

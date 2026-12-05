@@ -3,7 +3,7 @@
   "description": "Any index without its own mock answers 404 (template is less specific than the exact mocks). Opening 'Unknown Horror' from the list shows the error state.",
   "request": {
     "method": "GET",
-    "url": "/monsters/{index}",
+    "url": "https://www.dnd5eapi.co/api/2014/monsters/{index}",
     "urlMatch": "template"
   },
   "response": {

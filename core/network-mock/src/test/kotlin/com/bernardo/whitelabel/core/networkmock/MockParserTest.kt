@@ -29,7 +29,7 @@ class MockParserTest {
               "description": "Returns a user by id",
               "request": {
                 "method": "GET",
-                "url": "/users/{id}",
+                "url": "$BASE/users/{id}",
                 "urlMatch": "template",
                 "headers": { "Authorization": "Bearer .*" },
                 "headersMatch": "regex",
@@ -41,7 +41,6 @@ class MockParserTest {
                 "statusCode": 200,
                 "headers": { "Content-Type": "application/json" },
                 "body": { "id": "1", "name": "Jane" },
-                "bodyFile": null,
                 "delayMillis": 300
               },
               "scenario": { "name": null, "requiredState": null, "newState": null },
@@ -64,7 +63,6 @@ class MockParserTest {
             },
             definition.response?.body,
         )
-        assertNull(mock.bodyFilePath)
     }
 
     @Test
@@ -95,21 +93,11 @@ class MockParserTest {
     @Test
     fun aFailureMockDoesNotNeedAResponse() {
         val definition = parseOk(
-            """{ "name": "slow", "request": { "method": "GET", "url": "/slow" }, "failure": "timeout" }""",
+            """{ "name": "slow", "request": { "method": "GET", "url": "$BASE/slow" }, "failure": "timeout" }""",
         ).definition
 
         assertEquals(MockFailure.TIMEOUT, definition.failure)
         assertNull(definition.response)
-    }
-
-    @Test
-    fun resolvesBodyFileRelativeToTheMockFolder() {
-        val mock = parseOk(
-            mockJson(response = """{ "statusCode": 200, "bodyFile": "../bodies/user.body.json" }"""),
-            path = "api/users/get-user.json",
-        )
-
-        assertEquals("api/bodies/user.body.json", mock.bodyFilePath)
     }
 
     @Test
@@ -120,7 +108,7 @@ class MockParserTest {
 
     @Test
     fun rejectsMissingRequiredFieldsAndUnknownKeys() {
-        assertTrue(parseError("""{ "request": { "method": "GET", "url": "/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError("""{ "request": { "method": "GET", "url": "$BASE/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
         assertTrue(parseError("""{ "name": "a", "request": { "method": "GET" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "glob"""")).contains("not a valid mock"))
@@ -130,17 +118,19 @@ class MockParserTest {
     fun rejectsInvalidValues() {
         assertTrue(parseError(mockJson(method = "FETCH")).contains("request.method"))
         assertTrue(parseError(mockJson(url = " ")).contains("request.url"))
+        assertTrue(parseError(mockJson(url = "/users")).contains("full URL"))
+        assertTrue(parseError(mockJson(url = "/users", extraRequest = """"urlMatch": "regex"""")).contains("full URL"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 42 }""")).contains("statusCode"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 200, "delayMillis": -1 }""")).contains("delayMillis"))
         assertTrue(
-            parseError("""{ "name": "a", "request": { "method": "GET", "url": "/a" } }""")
+            parseError("""{ "name": "a", "request": { "method": "GET", "url": "$BASE/a" } }""")
                 .contains("\"response\" is required"),
         )
     }
 
     @Test
     fun rejectsInvalidRegexes() {
-        assertTrue(parseError(mockJson(url = "/users/(", extraRequest = """"urlMatch": "regex"""")).contains("valid regex"))
+        assertTrue(parseError(mockJson(url = "$BASE/users/(", extraRequest = """"urlMatch": "regex"""")).contains("valid regex"))
         assertTrue(
             parseError(mockJson(extraRequest = """"headers": { "X-Id": "[" }, "headersMatch": "regex"""")).contains("X-Id"),
         )
@@ -150,19 +140,6 @@ class MockParserTest {
     @Test
     fun bodyMatchNeedsABody() {
         assertTrue(parseError(mockJson(extraRequest = """"bodyMatch": "exact"""")).contains("needs \"request.body\""))
-    }
-
-    @Test
-    fun rejectsBadBodyFiles() {
-        assertTrue(
-            parseError(mockJson(response = """{ "statusCode": 200, "body": "x", "bodyFile": "a.body.json" }"""))
-                .contains("cannot both be set"),
-        )
-        assertTrue(parseError(mockJson(response = """{ "statusCode": 200, "bodyFile": "user.json" }""")).contains(".body.json"))
-        assertTrue(
-            parseError(mockJson(response = """{ "statusCode": 200, "bodyFile": "../../outside.body.json" }"""))
-                .contains("outside mocks/"),
-        )
     }
 
     @Test

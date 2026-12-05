@@ -3,7 +3,7 @@
   "description": "Slow response that ends in a timeout (Failure.Timeout), to exercise the loading and retry states.",
   "request": {
     "method": "GET",
-    "url": "/monsters/tarrasque"
+    "url": "https://www.dnd5eapi.co/api/2014/monsters/tarrasque"
   },
   "response": {
     "statusCode": 200,

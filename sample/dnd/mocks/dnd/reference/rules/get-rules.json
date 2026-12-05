@@ -1,7 +1,7 @@
 {
   "name": "List rules - success",
   "description": "A subset of the SRD rules list (the real list has 137 entries, top-level and nested together).",
-  "request": { "method": "GET", "url": "/rules" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/rules" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

@@ -1,7 +1,7 @@
 {
   "name": "List conditions - success",
   "description": "A subset of the SRD condition list.",
-  "request": { "method": "GET", "url": "/conditions" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/conditions" },
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },

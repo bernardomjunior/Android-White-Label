@@ -3,7 +3,7 @@
   "description": "Any index without its own mock answers 404. Opening 'Forgotten Spell' from the list shows the error state.",
   "request": {
     "method": "GET",
-    "url": "/spells/{index}",
+    "url": "https://www.dnd5eapi.co/api/2014/spells/{index}",
     "urlMatch": "template"
   },
   "response": {

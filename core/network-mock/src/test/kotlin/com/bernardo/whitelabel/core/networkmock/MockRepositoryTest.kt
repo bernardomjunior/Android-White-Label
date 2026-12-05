@@ -15,10 +15,10 @@ class MockRepositoryTest {
     fun loadsMocksFromTheRootAndNestedFoldersAtAnyDepth() = runTest {
         val repository = repository(
             mapOf(
-                "root.json" to mockJson(name = "root", url = "/root"),
-                "users/get-user.json" to mockJson(name = "user", url = "/user"),
-                "folder1/folder1-1/folder1-1-1/some-mock.json" to mockJson(name = "deep", url = "/deep"),
-                "a/b/c/d/e/deeper.json" to mockJson(name = "deeper", url = "/deeper"),
+                "root.json" to mockJson(name = "root", url = "$BASE/root"),
+                "users/get-user.json" to mockJson(name = "user", url = "$BASE/user"),
+                "folder1/folder1-1/folder1-1-1/some-mock.json" to mockJson(name = "deep", url = "$BASE/deep"),
+                "a/b/c/d/e/deeper.json" to mockJson(name = "deeper", url = "$BASE/deeper"),
             ),
         )
 
@@ -29,26 +29,11 @@ class MockRepositoryTest {
     }
 
     @Test
-    fun bodyFilesAreReadableButNotParsedAsMocks() = runTest {
-        val repository = repository(
-            mapOf(
-                "users/list.json" to mockJson(response = """{ "statusCode": 200, "bodyFile": "bodies/list.body.json" }"""),
-                "users/bodies/list.body.json" to """[{"id":1}]""",
-            ),
-        )
-
-        val mocks = repository.mocks()
-
-        assertEquals(listOf("users/list.json"), mocks.map { it.path })
-        assertEquals("""[{"id":1}]""", repository.readBody(mocks.single().bodyFilePath.orEmpty()))
-    }
-
-    @Test
     fun sameFileNameInDifferentFoldersDoesNotClash() = runTest {
         val repository = repository(
             mapOf(
-                "users/get.json" to mockJson(name = "users", url = "/users"),
-                "orders/get.json" to mockJson(name = "orders", url = "/orders"),
+                "users/get.json" to mockJson(name = "users", url = "$BASE/users"),
+                "orders/get.json" to mockJson(name = "orders", url = "$BASE/orders"),
             ),
         )
 
@@ -62,8 +47,8 @@ class MockRepositoryTest {
             mapOf(
                 "good.json" to mockJson(name = "good"),
                 "broken.json" to "{ nope",
-                "missing-body.json" to mockJson(response = """{ "statusCode": 200, "bodyFile": "gone.body.json" }"""),
-                "escape/out.json" to mockJson(response = """{ "statusCode": 200, "bodyFile": "../../x.body.json" }"""),
+                "body-file.json" to mockJson(response = """{ "statusCode": 200, "bodyFile": "x.json" }"""),
+                "path-only.json" to mockJson(url = "/users"),
             ),
             logger,
         )
@@ -71,8 +56,8 @@ class MockRepositoryTest {
         assertEquals(listOf("good"), repository.mocks().map { it.definition.name })
         assertEquals(3, logger.warnings.size)
         assertTrue(logger.warnings.any { "broken.json" in it })
-        assertTrue(logger.warnings.any { "missing-body.json" in it && "gone.body.json" in it })
-        assertTrue(logger.warnings.any { "escape/out.json" in it })
+        assertTrue(logger.warnings.any { "body-file.json" in it && "bodyFile" in it })
+        assertTrue(logger.warnings.any { "path-only.json" in it && "full URL" in it })
     }
 
     @Test
