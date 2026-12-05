@@ -20,7 +20,6 @@ internal data class MockDefinition(
 internal data class MockRequest(
     val method: String,
     val url: String,
-    val urlMatch: UrlMatch = UrlMatch.EXACT,
     val headers: Map<String, String> = emptyMap(),
     val headersMatch: HeadersMatch = HeadersMatch.EXACT,
     val queryParams: Map<String, String> = emptyMap(),
@@ -44,13 +43,14 @@ internal data class MockScenario(
     val newState: String? = null,
 )
 
-@Serializable
-internal enum class UrlMatch {
-    @SerialName("exact") EXACT,
-    @SerialName("prefix") PREFIX,
-    @SerialName("regex") REGEX,
-    @SerialName("template") TEMPLATE,
-}
+/** A whole URL segment written as `{name}`. */
+private val URL_PLACEHOLDER = Regex("""\{[^{}]+\}""")
+
+internal fun isUrlPlaceholder(segment: String): Boolean = URL_PLACEHOLDER.matches(segment)
+
+/** A URL with at least one `{name}` segment is a template; any other URL is matched exactly. */
+internal val MockRequest.isUrlTemplate: Boolean
+    get() = url.split('/').any(::isUrlPlaceholder)
 
 @Serializable
 internal enum class HeadersMatch {

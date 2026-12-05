@@ -36,7 +36,6 @@ class MockEngineFactoryTest {
             mapOf(
                 "users/get-user.json" to mockJson(
                     url = "$BASE/users/{id}",
-                    extraRequest = """"urlMatch": "template"""",
                     response = """{ "statusCode": 200, "headers": { "X-Mock": "yes" }, "body": { "id": 1, "name": "Jane" } }""",
                 ),
             ),
@@ -91,23 +90,32 @@ class MockEngineFactoryTest {
     }
 
     @Test
-    fun noMatchingMockFailsAndIsLogged() = runTest {
+    fun noMatchingMockAnswersWithTheDefaultErrorAndIsLogged() = runTest {
         val logger = RecordingLogger()
         val client = clientFor(mapOf("a.json" to mockJson(url = "$BASE/a")), logger = logger)
 
-        val failure = assertFailsWith<MockNotFoundException> { client.get("$BASE/x") }
+        val response = client.get("$BASE/x?page=2")
 
-        assertEquals("No mock found for GET $BASE/x", failure.message)
-        assertTrue(logger.warnings.any { it == "No mock found for GET $BASE/x" })
+        val message = "Mock not available: no mock file matches GET $BASE/x?page=2. Add a .json file for this request under mocks/."
+        assertEquals(HttpStatusCode.NotImplemented, response.status)
+        assertEquals("application/json", response.headers[HttpHeaders.ContentType])
+        assertEquals("""{"error":"mock_not_available","message":"$message"}""", response.bodyAsText())
+        assertTrue(message in logger.warnings)
     }
 
     @Test
-    fun ambiguousMocksFailNamingBothFiles() = runTest {
-        val client = clientFor(mapOf("one/a.json" to mockJson(url = "$BASE/a"), "two/a.json" to mockJson(url = "$BASE/a")))
+    fun equallySpecificMocksAlwaysAnswerWithTheFirstPathAndWarn() = runTest {
+        val logger = RecordingLogger()
+        val client = clientFor(
+            mapOf(
+                "two/a.json" to mockJson(url = "$BASE/a", response = """{ "statusCode": 200, "body": "two" }"""),
+                "one/a.json" to mockJson(url = "$BASE/a", response = """{ "statusCode": 200, "body": "one" }"""),
+            ),
+            logger = logger,
+        )
 
-        val failure = assertFailsWith<MockNotFoundException> { client.get("$BASE/a") }
-
-        assertTrue(failure.message.orEmpty().contains("one/a.json, two/a.json"))
+        repeat(3) { assertEquals("one", client.get("$BASE/a").bodyAsText()) }
+        assertTrue(logger.warnings.any { "using one/a.json, ignoring two/a.json" in it })
     }
 
     @Test
@@ -136,7 +144,7 @@ class MockEngineFactoryTest {
         }
 
         assertEquals(HttpStatusCode.NoContent, login("jane").status)
-        assertFailsWith<MockNotFoundException> { login("john") }
+        assertEquals(HttpStatusCode.NotImplemented, login("john").status)
     }
 
     @Test

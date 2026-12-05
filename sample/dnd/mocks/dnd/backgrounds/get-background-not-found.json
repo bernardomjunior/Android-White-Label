@@ -1,7 +1,7 @@
 {
   "name": "Background detail - not found",
   "description": "Any background without its own mock answers 404.",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/backgrounds/{index}", "urlMatch": "template" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/backgrounds/{index}" },
   "response": {
     "statusCode": 404,
     "headers": { "Content-Type": "application/json" },

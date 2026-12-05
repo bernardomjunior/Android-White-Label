@@ -43,6 +43,16 @@ class MockNetworkEndToEndTest {
     }
 
     @Test
+    fun requestsWithoutAMockGetTheDefaultError() = runTest {
+        if (!mockBuild) return@runTest
+
+        val failure = assertIs<NetworkResult.Failure.Http>(client().execute<String>(get("/magic-items")))
+
+        assertEquals(501, failure.statusCode)
+        assertTrue("Mock not available" in failure.body.orEmpty())
+    }
+
+    @Test
     fun dndMonsterListAndFilteredList() = runTest {
         if (!mockBuild) return@runTest
         val client = client()

@@ -42,8 +42,8 @@ internal class MockParser(
             add("\"request.method\" ${request.method} is not one of ${HTTP_METHODS.joinToString()}")
         }
         if (!isFullUrl(request)) add("\"request.url\" must be a full URL starting with http:// or https://")
-        if (request.urlMatch == UrlMatch.REGEX && !isValidRegex(request.url)) {
-            add("\"request.url\" is not a valid regex")
+        if (request.url.split('/').any { segment -> segment.any { it == '{' || it == '}' } && !isUrlPlaceholder(segment) }) {
+            add("\"request.url\" may only use braces for a whole segment, such as /{id}")
         }
         if (request.headersMatch == HeadersMatch.REGEX) {
             request.headers.filterValues { !isValidRegex(it) }.keys.forEach {
@@ -72,11 +72,8 @@ internal class MockParser(
         }
     }
 
-    /** A regex only has to start with `http`, so that patterns such as `https?://...` are allowed. */
-    private fun isFullUrl(request: MockRequest): Boolean {
-        val prefixes = if (request.urlMatch == UrlMatch.REGEX) listOf("http") else listOf("http://", "https://")
-        return prefixes.any { request.url.startsWith(it, ignoreCase = true) }
-    }
+    private fun isFullUrl(request: MockRequest): Boolean =
+        listOf("http://", "https://").any { request.url.startsWith(it, ignoreCase = true) }
 
     private fun isValidRegex(pattern: String): Boolean = runCatching { Regex(pattern) }.isSuccess
 

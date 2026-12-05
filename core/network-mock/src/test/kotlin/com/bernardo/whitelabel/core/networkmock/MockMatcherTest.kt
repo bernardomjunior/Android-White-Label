@@ -44,14 +44,9 @@ class MockMatcherTest {
     }
 
     @Test
-    fun prefixRegexAndTemplateUrls() {
-        val prefix = mock("prefix.json", mockJson(url = "$BASE/files/", extraRequest = """"urlMatch": "prefix""""))
-        val regex = mock("regex.json", mockJson(url = """$BASE/orders/\\d+""", extraRequest = """"urlMatch": "regex""""))
-        val template = mock("template.json", mockJson(url = "$BASE/users/{id}/posts", extraRequest = """"urlMatch": "template""""))
+    fun urlsWithPlaceholdersAreTemplates() {
+        val template = mock("template.json", mockJson(url = "$BASE/users/{id}/posts"))
 
-        assertFound(prefix, match(request("/files/a/b.png"), prefix))
-        assertFound(regex, match(request("/orders/42"), regex))
-        assertIs<MockMatch.NotFound>(match(request("/orders/abc"), regex))
         assertFound(template, match(request("/users/7/posts"), template))
         assertIs<MockMatch.NotFound>(match(request("/users/7"), template))
         assertIs<MockMatch.NotFound>(match(request("/users//posts"), template))
@@ -106,19 +101,16 @@ class MockMatcherTest {
     }
 
     @Test
-    fun mostSpecificUrlModeWins() {
+    fun exactUrlsWinOverTemplates() {
         val exact = mock("exact.json", mockJson(url = "$BASE/users/1"))
-        val template = mock("template.json", mockJson(url = "$BASE/users/{id}", extraRequest = """"urlMatch": "template""""))
-        val prefix = mock("prefix.json", mockJson(url = "$BASE/users", extraRequest = """"urlMatch": "prefix""""))
-        val regex = mock("regex.json", mockJson(url = "$BASE/users/.*", extraRequest = """"urlMatch": "regex""""))
+        val template = mock("template.json", mockJson(url = "$BASE/users/{id}"))
 
-        assertFound(exact, match(request("/users/1"), regex, prefix, template, exact))
-        assertFound(template, match(request("/users/2"), regex, prefix, template))
-        assertFound(prefix, match(request("/users/2"), regex, prefix))
+        assertFound(exact, match(request("/users/1"), template, exact))
+        assertFound(template, match(request("/users/2"), template, exact))
     }
 
     @Test
-    fun moreConstraintsWinWithTheSameUrlMode() {
+    fun moreConstraintsWinWithTheSameUrlKind() {
         val plain = mock("plain.json", mockJson())
         val withHeader = mock("header.json", mockJson(extraRequest = """"headers": { "X-A": "1" }"""))
 
@@ -127,12 +119,13 @@ class MockMatcherTest {
     }
 
     @Test
-    fun equallySpecificMocksAreAmbiguous() {
+    fun equallySpecificMocksResolveByPathWhateverTheOrder() {
         val first = mock("a/mock.json", mockJson(name = "first"))
         val second = mock("b/mock.json", mockJson(name = "second"))
+        val expected = MockMatch.Found(mock = first, tied = listOf(second))
 
-        val result = assertIs<MockMatch.Ambiguous>(match(request(), first, second))
-        assertEquals(listOf("a/mock.json", "b/mock.json"), result.mocks.map { it.path })
+        assertEquals(expected, match(request(), first, second))
+        assertEquals(expected, match(request(), second, first))
     }
 
     @Test

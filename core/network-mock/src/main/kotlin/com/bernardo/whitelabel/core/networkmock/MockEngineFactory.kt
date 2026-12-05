@@ -18,6 +18,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /**
  * Creates the Ktor engine that answers every call from mock files, for `:core:network`.
@@ -40,9 +42,6 @@ fun createMockEngine(
     return MockEngineFactory(repository, ScenarioStateStore(), logger).create()
 }
 
-/** No mock matched the request, or several matched equally. Mapped to `NetworkResult.Failure.Generic`. */
-internal class MockNotFoundException(message: String) : IllegalStateException(message)
-
 /** Simulated `no-connection` failure. Mapped to `NetworkResult.Failure.Generic`. */
 internal class MockNoConnectionException(message: String) : IllegalStateException(message)
 
@@ -62,18 +61,18 @@ internal class MockEngineFactory(
         val mock = scenarios.withStates { states ->
             when (val match = MockMatcher.match(snapshot, mocks, states::current)) {
                 is MockMatch.Found -> match.mock.also { found ->
+                    if (match.tied.isNotEmpty()) {
+                        val ignored = match.tied.joinToString { it.path }
+                        logger.warn(TAG, "Several mocks match $snapshot equally: using ${found.path}, ignoring $ignored")
+                    }
                     val scenario = found.definition.scenario
                     val name = scenario?.name
                     val newState = scenario?.newState
                     if (name != null && newState != null) states.move(name, newState)
                 }
-                is MockMatch.Ambiguous -> throw MockNotFoundException(
-                    "Several mocks match $snapshot equally: ${match.mocks.joinToString { it.path }}",
-                )
-                MockMatch.NotFound -> throw MockNotFoundException("No mock found for $snapshot")
-                    .also { logger.warn(TAG, it.message.orEmpty()) }
+                MockMatch.NotFound -> null
             }
-        }
+        } ?: return respondMockNotAvailable(request)
         logger.debug(TAG, "$snapshot answered by '${mock.definition.name}' (${mock.path})")
 
         val response = mock.definition.response
@@ -91,7 +90,7 @@ internal class MockEngineFactory(
         }
 
         // The parser guarantees a response when there is no failure.
-        val definedResponse = response ?: throw MockNotFoundException("Mock ${mock.path} has no response")
+        val definedResponse = checkNotNull(response) { "Mock ${mock.path} has no response" }
         val (content, defaultContentType) = bodyOf(definedResponse)
         val headers = definedResponse.headers.mapValues { listOf(it.value) }.toMutableMap()
         if (defaultContentType != null && headers.keys.none { it.equals(HttpHeaders.ContentType, ignoreCase = true) }) {
@@ -102,6 +101,22 @@ internal class MockEngineFactory(
             content = content,
             status = HttpStatusCode.fromValue(definedResponse.statusCode),
             headers = io.ktor.http.headers { headers.forEach { (name, values) -> appendAll(name, values) } },
+        )
+    }
+
+    /** The default answer for a request that no mock file matches. */
+    private fun MockRequestHandleScope.respondMockNotAvailable(request: HttpRequestData): HttpResponseData {
+        val message = "Mock not available: no mock file matches ${request.method.value} ${request.url}. " +
+            "Add a .json file for this request under mocks/."
+        logger.warn(TAG, message)
+        val body = buildJsonObject {
+            put("error", MOCK_NOT_AVAILABLE_ERROR)
+            put("message", message)
+        }
+        return respond(
+            content = Json.encodeToString(JsonElement.serializer(), body),
+            status = HttpStatusCode.NotImplemented,
+            headers = headersOf(HttpHeaders.ContentType, JSON_CONTENT_TYPE),
         )
     }
 
@@ -118,6 +133,7 @@ internal class MockEngineFactory(
         const val TAG = "MockEngine"
         const val JSON_CONTENT_TYPE = "application/json"
         const val TEXT_CONTENT_TYPE = "text/plain"
+        const val MOCK_NOT_AVAILABLE_ERROR = "mock_not_available"
         const val MALFORMED_BODY = "{ this is not valid json"
     }
 }

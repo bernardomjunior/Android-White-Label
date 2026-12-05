@@ -6,6 +6,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -30,7 +31,6 @@ class MockParserTest {
               "request": {
                 "method": "GET",
                 "url": "$BASE/users/{id}",
-                "urlMatch": "template",
                 "headers": { "Authorization": "Bearer .*" },
                 "headersMatch": "regex",
                 "queryParams": { "expand": "profile" },
@@ -52,7 +52,7 @@ class MockParserTest {
 
         val definition = mock.definition
         assertEquals("Get user - success", definition.name)
-        assertEquals(UrlMatch.TEMPLATE, definition.request.urlMatch)
+        assertTrue(definition.request.isUrlTemplate)
         assertEquals(HeadersMatch.REGEX, definition.request.headersMatch)
         assertEquals(mapOf("expand" to "profile"), definition.request.queryParams)
         assertEquals(300, definition.response?.delayMillis)
@@ -69,7 +69,7 @@ class MockParserTest {
     fun appliesDefaultsToAMinimalFile() {
         val definition = parseOk(mockJson()).definition
 
-        assertEquals(UrlMatch.EXACT, definition.request.urlMatch)
+        assertFalse(definition.request.isUrlTemplate)
         assertEquals(HeadersMatch.EXACT, definition.request.headersMatch)
         assertEquals(BodyMatch.NONE, definition.request.bodyMatch)
         assertTrue(definition.enabled)
@@ -111,7 +111,7 @@ class MockParserTest {
         assertTrue(parseError("""{ "request": { "method": "GET", "url": "$BASE/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
         assertTrue(parseError("""{ "name": "a", "request": { "method": "GET" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
-        assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "glob"""")).contains("not a valid mock"))
+        assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "template"""")).contains("not a valid mock"))
     }
 
     @Test
@@ -119,7 +119,8 @@ class MockParserTest {
         assertTrue(parseError(mockJson(method = "FETCH")).contains("request.method"))
         assertTrue(parseError(mockJson(url = " ")).contains("request.url"))
         assertTrue(parseError(mockJson(url = "/users")).contains("full URL"))
-        assertTrue(parseError(mockJson(url = "/users", extraRequest = """"urlMatch": "regex"""")).contains("full URL"))
+        assertTrue(parseError(mockJson(url = "$BASE/users/user-{id}")).contains("braces"))
+        assertTrue(parseError(mockJson(url = "$BASE/users/{}")).contains("braces"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 42 }""")).contains("statusCode"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 200, "delayMillis": -1 }""")).contains("delayMillis"))
         assertTrue(
@@ -130,7 +131,6 @@ class MockParserTest {
 
     @Test
     fun rejectsInvalidRegexes() {
-        assertTrue(parseError(mockJson(url = "$BASE/users/(", extraRequest = """"urlMatch": "regex"""")).contains("valid regex"))
         assertTrue(
             parseError(mockJson(extraRequest = """"headers": { "X-Id": "[" }, "headersMatch": "regex"""")).contains("X-Id"),
         )

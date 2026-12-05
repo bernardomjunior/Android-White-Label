@@ -18,10 +18,9 @@ internal data class MockRequestSnapshot(
 }
 
 internal sealed interface MockMatch {
-    data class Found(val mock: LoadedMock) : MockMatch
+    /** @property tied other mocks that matched with the same specificity and lost on file path order. */
+    data class Found(val mock: LoadedMock, val tied: List<LoadedMock> = emptyList()) : MockMatch
     data object NotFound : MockMatch
-    /** Several mocks match with the same specificity: a configuration error. */
-    data class Ambiguous(val mocks: List<LoadedMock>) : MockMatch
 }
 
 /** Pure matching: `(request, mocks, scenario states) -> mock`. See the matching rules in `core/network/README.md`. */
@@ -30,6 +29,9 @@ internal object MockMatcher {
     private val json = Json
 
     /**
+     * The result never depends on the order of [mocks]: the most specific candidate wins, and a tie
+     * goes to the first file path in alphabetical order.
+     *
      * @param scenarioState returns the current state of a scenario by name.
      */
     fun match(
@@ -41,8 +43,8 @@ internal object MockMatcher {
         if (candidates.isEmpty()) return MockMatch.NotFound
 
         val topScore = candidates.maxOf { specificity(it.definition) }
-        val best = candidates.filter { specificity(it.definition) == topScore }
-        return if (best.size == 1) MockMatch.Found(best.single()) else MockMatch.Ambiguous(best)
+        val best = candidates.filter { specificity(it.definition) == topScore }.sortedBy { it.path }
+        return MockMatch.Found(mock = best.first(), tied = best.drop(1))
     }
 
     internal fun matches(
@@ -59,15 +61,10 @@ internal object MockMatcher {
             scenarioMatches(mock.scenario, scenarioState)
     }
 
-    /** Higher wins: URL mode first (exact > template > prefix > regex), then number of constraints. */
+    /** Higher wins: URL kind first (exact > template), then number of constraints. */
     private fun specificity(mock: MockDefinition): Int {
         val request = mock.request
-        val urlRank = when (request.urlMatch) {
-            UrlMatch.EXACT -> 4
-            UrlMatch.TEMPLATE -> 3
-            UrlMatch.PREFIX -> 2
-            UrlMatch.REGEX -> 1
-        }
+        val urlRank = if (request.isUrlTemplate) 1 else 2
         val constraints = request.headers.size +
             request.queryParams.size +
             (if (request.bodyMatch != BodyMatch.NONE) 1 else 0) +
@@ -75,17 +72,11 @@ internal object MockMatcher {
         return urlRank * URL_RANK_WEIGHT + constraints
     }
 
-    /** Larger than any realistic number of constraints, so the URL mode always dominates. */
+    /** Larger than any realistic number of constraints, so the URL kind always dominates. */
     private const val URL_RANK_WEIGHT = 10_000
 
-    private fun urlMatches(request: MockRequestSnapshot, expected: MockRequest): Boolean {
-        return when (expected.urlMatch) {
-            UrlMatch.EXACT -> request.url == expected.url
-            UrlMatch.PREFIX -> request.url.startsWith(expected.url)
-            UrlMatch.REGEX -> Regex(expected.url).matches(request.url)
-            UrlMatch.TEMPLATE -> templateMatches(expected.url, request.url)
-        }
-    }
+    private fun urlMatches(request: MockRequestSnapshot, expected: MockRequest): Boolean =
+        if (expected.isUrlTemplate) templateMatches(expected.url, request.url) else request.url == expected.url
 
     /** `.../users/{id}` matches `.../users/42`: each `{name}` stands for exactly one non-empty segment. */
     private fun templateMatches(template: String, actual: String): Boolean {
@@ -93,7 +84,7 @@ internal object MockMatcher {
         val actualSegments = actual.split('/')
         if (expectedSegments.size != actualSegments.size) return false
         return expectedSegments.zip(actualSegments).all { (expected, value) ->
-            if (expected.startsWith("{") && expected.endsWith("}")) value.isNotEmpty() else expected == value
+            if (isUrlPlaceholder(expected)) value.isNotEmpty() else expected == value
         }
     }
 

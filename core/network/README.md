@@ -16,7 +16,7 @@ when (result) {
     is NetworkResult.Failure.Http -> result.statusCode      // non-2xx
     is NetworkResult.Failure.Timeout -> result.cause
     is NetworkResult.Failure.Serialization -> result.cause
-    is NetworkResult.Failure.Generic -> result.cause        // no connectivity, DNS, TLS, no mock found, ...
+    is NetworkResult.Failure.Generic -> result.cause        // no connectivity, DNS, TLS, ...
 }
 ```
 
@@ -87,7 +87,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
   "request": {
     "method": "GET",
     "url": "https://api.example.com/v1/users/{id}",
-    "urlMatch": "template",
     "headers": { "Authorization": "Bearer .*" },
     "headersMatch": "regex",
     "queryParams": { "expand": "profile" },
@@ -111,8 +110,7 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 | `name` | yes | Used in logs and errors. |
 | `description` | no | Free text. |
 | `request.method` | yes | HTTP verb. |
-| `request.url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). A path alone is rejected. It must match the project's base URL. |
-| `request.urlMatch` | no | `exact` (default), `prefix`, `regex`, `template` (`https://api.example.com/users/{id}`). A `regex` must start with `http` and match the full URL. |
+| `request.url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). It is matched exactly, unless it has `{name}` segments (`https://api.example.com/users/{id}`): then it is a template and each placeholder stands for exactly one non-empty segment. Braces are only allowed around a whole segment. A path alone is rejected. It must match the project's base URL. |
 | `request.headers` | no | Headers that must be present (names are case-insensitive). |
 | `request.headersMatch` | no | `exact` (default) or `regex` for header values. |
 | `request.queryParams` | no | Query params that must be present. Extra params are ignored. |
@@ -132,8 +130,11 @@ Unknown keys are rejected, so typos are reported. Without a `Content-Type` respo
 
 1. All files are loaded and validated once (on the first request) and cached.
 2. A request matches when method, URL and every declared header, query param and body rule match.
-3. If several mocks match, the most specific wins (`exact` > `template` > `prefix` > `regex`; more constraints beat fewer). A tie is a configuration error naming both files, and the call returns `Failure.Generic`.
-4. If none match, the call returns `Failure.Generic` ("No mock found for GET https://api.example.com/x") and the request is logged.
+3. If several mocks match, the most specific wins (an exact URL > a template; more constraints beat fewer). A tie goes to the first file path in alphabetical order, and a warning names the ignored files. The result never depends on the order the files are listed in (scenarios are the only thing that changes an answer between identical calls).
+4. If none match, the engine answers with a default error and logs it: the call returns `Failure.Http` with status `501` and this `body`:
+   ```json
+   { "error": "mock_not_available", "message": "Mock not available: no mock file matches GET https://api.example.com/x. Add a .json file for this request under mocks/." }
+   ```
 5. Invalid files are skipped and logged with path and reason; they never crash the app.
 
 Not supported yet: response templating (`{{path.id}}`), GraphQL, recording real responses into mock files.

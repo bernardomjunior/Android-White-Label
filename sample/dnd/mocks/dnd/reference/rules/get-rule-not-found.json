@@ -1,7 +1,7 @@
 {
   "name": "Rule detail - not found",
   "description": "Any rule without its own mock answers 404 (Traps shows the error state).",
-  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/rules/{index}", "urlMatch": "template" },
+  "request": { "method": "GET", "url": "https://www.dnd5eapi.co/api/2014/rules/{index}" },
   "response": {
     "statusCode": 404,
     "headers": { "Content-Type": "application/json" },
