@@ -1,11 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.common.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.core.network.HttpMethod
 import com.bernardo.whitelabel.core.network.NetworkClient
-import com.bernardo.whitelabel.core.network.NetworkRequest
 import com.bernardo.whitelabel.core.network.NetworkResult
-import com.bernardo.whitelabel.core.network.execute
+import com.bernardo.whitelabel.core.network.get
 import com.bernardo.whitelabel.sample.dnd.DndCacheConfig
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.CachedResponseDao
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.CachedResponseEntity
@@ -52,7 +50,7 @@ internal class SrdApi(
             decode(cached.body, serializer)?.let { return DataResult.Success(it) }
         }
 
-        return when (val result = client.execute<String>(NetworkRequest(HttpMethod.GET, path, queryParams = query))) {
+        return when (val result = client.get<String>(path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
                 val value = decode(result.data, serializer) ?: return DataResult.Failure(DataError.Unexpected)

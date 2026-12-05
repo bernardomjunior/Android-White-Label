@@ -1,5 +1,6 @@
 package com.bernardo.whitelabel.core.network.internal
 
+import com.bernardo.whitelabel.core.network.HttpMethod
 import com.bernardo.whitelabel.core.network.NetworkBody
 import com.bernardo.whitelabel.core.network.NetworkClient
 import com.bernardo.whitelabel.core.network.NetworkConfig
@@ -23,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import kotlin.reflect.KType
+import kotlin.reflect.typeOf
 import io.ktor.http.HttpMethod as KtorHttpMethod
 
 /**
@@ -38,7 +40,74 @@ internal class KtorNetworkClient(
     private val json: Json,
 ) : NetworkClient {
 
-    override suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> =
+    override suspend fun <T> get(
+        path: String,
+        responseType: KType,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.GET, path, headers, queryParams, null, timeoutMillis), responseType)
+
+    override suspend fun <T> post(
+        path: String,
+        responseType: KType,
+        body: NetworkBody?,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.POST, path, headers, queryParams, body, timeoutMillis), responseType)
+
+    override suspend fun <T> put(
+        path: String,
+        responseType: KType,
+        body: NetworkBody?,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.PUT, path, headers, queryParams, body, timeoutMillis), responseType)
+
+    override suspend fun <T> patch(
+        path: String,
+        responseType: KType,
+        body: NetworkBody?,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.PATCH, path, headers, queryParams, body, timeoutMillis), responseType)
+
+    override suspend fun <T> delete(
+        path: String,
+        responseType: KType,
+        body: NetworkBody?,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.DELETE, path, headers, queryParams, body, timeoutMillis), responseType)
+
+    override suspend fun head(
+        path: String,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<Unit> =
+        execute(NetworkRequest(HttpMethod.HEAD, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+
+    override suspend fun <T> options(
+        path: String,
+        responseType: KType,
+        queryParams: Map<String, String>,
+        headers: Map<String, String>,
+        timeoutMillis: Long?,
+    ): NetworkResult<T> =
+        execute(NetworkRequest(HttpMethod.OPTIONS, path, headers, queryParams, null, timeoutMillis), responseType)
+
+    /** Sends [request] after the interceptors ran. Every verb function goes through here. */
+    private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> =
         try {
             val prepared = interceptors.fold(request) { current, interceptor -> interceptor.intercept(current) }
             val response = client.request { applyRequest(prepared) }

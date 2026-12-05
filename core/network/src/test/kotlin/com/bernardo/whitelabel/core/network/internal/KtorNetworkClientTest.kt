@@ -4,11 +4,15 @@ import com.bernardo.whitelabel.core.common.logging.AppLogger
 import com.bernardo.whitelabel.core.network.HttpMethod
 import com.bernardo.whitelabel.core.network.NetworkBody
 import com.bernardo.whitelabel.core.network.NetworkConfig
-import com.bernardo.whitelabel.core.network.NetworkRequest
 import com.bernardo.whitelabel.core.network.NetworkResult
 import com.bernardo.whitelabel.core.network.RequestInterceptor
-import com.bernardo.whitelabel.core.network.execute
+import com.bernardo.whitelabel.core.network.delete
+import com.bernardo.whitelabel.core.network.get
 import com.bernardo.whitelabel.core.network.jsonBody
+import com.bernardo.whitelabel.core.network.options
+import com.bernardo.whitelabel.core.network.patch
+import com.bernardo.whitelabel.core.network.post
+import com.bernardo.whitelabel.core.network.put
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
@@ -67,7 +71,7 @@ class KtorNetworkClientTest {
     fun successDecodesTheBodyAndKeepsStatusAndHeaders() = runTest {
         val client = clientFor { respond("""{"id":1,"name":"Jane","extra":true}""", HttpStatusCode.OK, jsonHeaders) }
 
-        val result = client.execute<User>(NetworkRequest(HttpMethod.GET, "users/1"))
+        val result = client.get<User>("users/1")
 
         val success = assertIs<NetworkResult.Success<User>>(result)
         assertEquals(User(1, "Jane"), success.data)
@@ -79,8 +83,8 @@ class KtorNetworkClientTest {
     fun unitAndStringResponseTypesSkipJsonDecoding() = runTest {
         val client = clientFor { respond("plain text", HttpStatusCode.OK) }
 
-        val unit = client.execute<Unit>(NetworkRequest(HttpMethod.DELETE, "users/1"))
-        val text = client.execute<String>(NetworkRequest(HttpMethod.GET, "users/1"))
+        val unit = client.delete<Unit>("users/1")
+        val text = client.get<String>("users/1")
 
         assertEquals(Unit, assertIs<NetworkResult.Success<Unit>>(unit).data)
         assertEquals("plain text", assertIs<NetworkResult.Success<String>>(text).data)
@@ -94,8 +98,8 @@ class KtorNetworkClientTest {
             respond("{}", HttpStatusCode.OK)
         }
 
-        client.execute<String>(NetworkRequest(HttpMethod.GET, "/users"))
-        client.execute<String>(NetworkRequest(HttpMethod.GET, "https://other.example.org/ping"))
+        client.get<String>("/users")
+        client.get<String>("https://other.example.org/ping")
 
         assertEquals(listOf("https://api.example.com/v1/users", "https://other.example.org/ping"), urls)
     }
@@ -109,13 +113,10 @@ class KtorNetworkClientTest {
             respond("{}", HttpStatusCode.OK)
         }
 
-        client.execute<String>(
-            NetworkRequest(
-                method = HttpMethod.GET,
-                path = "users",
-                headers = mapOf("x-brand" to "request"),
-                queryParams = mapOf("page" to "2", "q" to "a b"),
-            ),
+        client.get<String>(
+            path = "users",
+            headers = mapOf("x-brand" to "request"),
+            queryParams = mapOf("page" to "2", "q" to "a b"),
         )
 
         assertEquals("2", captured.url.parameters["page"])
@@ -132,8 +133,8 @@ class KtorNetworkClientTest {
             respond("{}", HttpStatusCode.OK)
         }
 
-        client.execute<String>(NetworkRequest(HttpMethod.POST, "users", body = jsonBody(User(1, "Jane"))))
-        client.execute<String>(NetworkRequest(HttpMethod.POST, "notes", body = NetworkBody.Text("hello", "text/markdown")))
+        client.post<String>("users", jsonBody(User(1, "Jane")))
+        client.post<String>("notes", NetworkBody.Text("hello", "text/markdown"))
 
         assertEquals("""{"id":1,"name":"Jane"}""", bodies[0].text)
         assertEquals("application/json", bodies[0].contentType.toString())
@@ -151,7 +152,7 @@ class KtorNetworkClientTest {
             respond("{}", HttpStatusCode.OK)
         }
 
-        client.execute<String>(NetworkRequest(HttpMethod.GET, "users"))
+        client.get<String>("users")
 
         assertEquals("12", captured.headers["X-Step"])
     }
@@ -160,7 +161,7 @@ class KtorNetworkClientTest {
     fun nonSuccessStatusBecomesAnHttpFailureWithTheBody() = runTest {
         val client = clientFor { respondError(HttpStatusCode.NotFound, """{"error":"missing"}""", jsonHeaders) }
 
-        val result = client.execute<User>(NetworkRequest(HttpMethod.GET, "users/9"))
+        val result = client.get<User>("users/9")
 
         val failure = assertIs<NetworkResult.Failure.Http>(result)
         assertEquals(404, failure.statusCode)
@@ -171,7 +172,7 @@ class KtorNetworkClientTest {
     fun invalidJsonBecomesASerializationFailure() = runTest {
         val client = clientFor { respond("not json", HttpStatusCode.OK, jsonHeaders) }
 
-        val result = client.execute<User>(NetworkRequest(HttpMethod.GET, "users/1"))
+        val result = client.get<User>("users/1")
 
         assertIs<NetworkResult.Failure.Serialization>(result)
     }
@@ -181,15 +182,15 @@ class KtorNetworkClientTest {
         val requestTimeout = clientFor { throw HttpRequestTimeoutException("https://api.example.com", 1_000) }
         val connectTimeout = clientFor { throw ConnectTimeoutException("connect timed out") }
 
-        assertIs<NetworkResult.Failure.Timeout>(requestTimeout.execute<String>(NetworkRequest(HttpMethod.GET, "a")))
-        assertIs<NetworkResult.Failure.Timeout>(connectTimeout.execute<String>(NetworkRequest(HttpMethod.GET, "a")))
+        assertIs<NetworkResult.Failure.Timeout>(requestTimeout.get<String>("a"))
+        assertIs<NetworkResult.Failure.Timeout>(connectTimeout.get<String>("a"))
     }
 
     @Test
     fun otherExceptionsBecomeNetworkFailures() = runTest {
         val client = clientFor { throw IllegalStateException("offline") }
 
-        val result = client.execute<String>(NetworkRequest(HttpMethod.GET, "a"))
+        val result = client.get<String>("a")
 
         assertIs<NetworkResult.Failure.Generic>(result)
     }
@@ -199,8 +200,27 @@ class KtorNetworkClientTest {
         val client = clientFor { throw CancellationException("cancelled") }
 
         assertFailsWith<CancellationException> {
-            client.execute<String>(NetworkRequest(HttpMethod.GET, "a"))
+            client.get<String>("a")
         }
+    }
+
+    @Test
+    fun everyVerbFunctionSendsItsMethod() = runTest {
+        val methods = mutableListOf<String>()
+        val client = clientFor { request ->
+            methods += request.method.value
+            respond("", HttpStatusCode.OK)
+        }
+
+        client.get<Unit>("a")
+        client.post<Unit>("a")
+        client.put<Unit>("a")
+        client.patch<Unit>("a")
+        client.delete<Unit>("a")
+        client.head("a")
+        client.options<Unit>("a")
+
+        assertEquals(HttpMethod.entries.map { it.name }, methods)
     }
 
     @Test

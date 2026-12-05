@@ -7,9 +7,8 @@ Kotlin Multiplatform network module (targets: `android`, `jvm`). It wraps Ktor C
 Package `com.bernardo.whitelabel.core.network`, pure Kotlin, no Ktor or Android types.
 
 ```kotlin
-val result: NetworkResult<User> = networkClient.execute(
-    NetworkRequest(method = HttpMethod.GET, path = "/users/1"),
-)
+val result = networkClient.get<User>("/users/1")
+val created = networkClient.post<User>("/users", body = jsonBody(newUser))
 
 when (result) {
     is NetworkResult.Success -> result.data
@@ -22,7 +21,7 @@ when (result) {
 
 | Type | Purpose |
 |---|---|
-| `NetworkClient` | `suspend fun <T> execute(request, responseType: KType): NetworkResult<T>`, plus the inline `execute<T>(request)` helper |
+| `NetworkClient` | One function per HTTP verb (`get`, `post`, `put`, `patch`, `delete`, `head`, `options`), each with an inline `<T>` helper (`head` has no response type and returns `NetworkResult<Unit>`). `post`, `put`, `patch` and `delete` take a `body`. An implementation provides all seven (`KtorNetworkClient` funnels them into a private `execute`) |
 | `NetworkRequest` | `method`, `path` (relative to the base URL, or absolute), `headers`, `queryParams`, `body`, `timeoutMillis` |
 | `NetworkBody` | `Json` (value + serializer), `Text`, `Empty`. Use `jsonBody(value)` to build a JSON body |
 | `NetworkResult` | `Success` or one of `Failure.Http`, `Generic`, `Timeout`, `Serialization`. Failures are returned, never thrown (except `CancellationException`) |
