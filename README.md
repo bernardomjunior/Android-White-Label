@@ -16,6 +16,22 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 | `:core:network-mock` | Mock engine, used only by `:core:network` and only in mock builds. |
 | `build-logic` | Gradle plugins that package the mock files and keep them out of release builds. |
 
+## Source folders
+
+The multiplatform modules drop the `Main` suffix from their source folders. Source sets keep their Gradle names (the mapping is in the root `build.gradle.kts`).
+
+| Source set | Folder |
+|---|---|
+| `commonMain` | `src/main/` |
+| `commonTest` | `src/test/` |
+| `androidMain` | `src/android/` |
+| `jvmMain` | `src/jvm/` |
+| `jvmTest` | `src/jvmTest/` |
+
+A module with Compose resources also registers `src/main/composeResources` in its build file (see `sample/dnd/build.gradle.kts`).
+
+## Versions
+
 Compose Multiplatform and Material 3 are on `1.13.0-rc01` (public Expressive APIs), which needs Android SDK platform **37.1** installed (`compileSdk`). `minSdk` is 30.
 
 ## Commands

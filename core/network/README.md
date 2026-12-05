@@ -146,11 +146,11 @@ Not supported yet: response templating (`{{path.id}}`), GraphQL, recording real 
 
 ```
 core/network/
-  src/commonMain/                 Contract (incl. MockFileSource), KtorNetworkClient, error mapping, Koin modules
+  src/main/                       commonMain: contract (incl. MockFileSource), KtorNetworkClient, error mapping, Koin modules
   src/mockEnabled/                Real mockNetworkEngineModule (compiled only when USE_MOCK_NETWORK=true)
   src/mockDisabled/               Stub mockNetworkEngineModule (compiled in every other build)
-  src/androidMain, src/jvmMain/   OkHttp engine binding (internal expect/actual platformEngineModule)
-  src/commonTest/                 Tests (run on JVM and the Android host)
+  src/android/, src/jvm/          OkHttp engine binding (internal expect/actual platformEngineModule)
+  src/test/                       commonTest: tests (run on JVM and the Android host)
 core/network-mock/                Mock engine: parser, matcher, scenarios, createMockEngine(). Never depends on :core:network.
 sample/dnd/mocks/                 This project's mock JSON files (packaged only when USE_MOCK_NETWORK=true)
 ```

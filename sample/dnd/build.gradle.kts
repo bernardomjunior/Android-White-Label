@@ -90,6 +90,12 @@ compose.resources {
     publicResClass = false
     packageOfResClass = "com.bernardo.whitelabel.sample.dnd.generated.resources"
 
+    // Strings, drawables and fonts live in src/main/, like the shared code (see the root build file).
+    customDirectory(
+        sourceSetName = "commonMain",
+        directoryProvider = provider { layout.projectDirectory.dir("src/main/composeResources") },
+    )
+
     // This project owns the mock JSON files (sample/dnd/mocks/). They are packaged only when
     // USE_MOCK_NETWORK=true. Otherwise this directory is never registered, so no mock file ships.
     // Registered on the platform source sets, not on commonMain: a custom directory on commonMain
