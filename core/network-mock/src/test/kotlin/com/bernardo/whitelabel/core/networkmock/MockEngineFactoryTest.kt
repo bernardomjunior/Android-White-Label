@@ -17,13 +17,9 @@ import kotlin.test.assertTrue
 /** Exercises the engine through a plain Ktor client, the way `:core:network` uses it. */
 class MockEngineFactoryTest {
 
-    private fun clientFor(
-        files: Map<String, String>,
-        logger: RecordingLogger = RecordingLogger(),
-        scenarios: ScenarioStateStore = ScenarioStateStore(),
-    ): HttpClient {
+    private fun clientFor(files: Map<String, String>, logger: RecordingLogger = RecordingLogger()): HttpClient {
         val repository = MockRepository(FakeMockFileSource(files), MockParser(), logger)
-        return HttpClient(MockEngineFactory(repository, scenarios, logger).create())
+        return HttpClient(MockEngineFactory(repository, logger).create())
     }
 
     @Test
@@ -132,31 +128,5 @@ class MockEngineFactoryTest {
         assertEquals(HttpStatusCode.NoContent, login("2").status)
         assertEquals(HttpStatusCode.NotImplemented, login("1").status)
         assertEquals(HttpStatusCode.NotImplemented, client.get("$BASE/login?v=2").status)
-    }
-
-    @Test
-    fun scenariosMoveFromOneResponseToTheNext() = runTest {
-        val scenarios = ScenarioStateStore()
-        val client = clientFor(
-            mapOf(
-                "login/first.json" to mockJson(
-                    url = "$BASE/me",
-                    response = """{ "statusCode": 401 }""",
-                    extra = """"scenario": { "name": "login", "newState": "authed" }""",
-                ),
-                "login/second.json" to mockJson(
-                    url = "$BASE/me",
-                    response = """{ "statusCode": 200, "body": "me" }""",
-                    extra = """"scenario": { "name": "login", "requiredState": "authed" }""",
-                ),
-            ),
-            scenarios = scenarios,
-        )
-
-        assertEquals(HttpStatusCode.Unauthorized, client.get("$BASE/me").status)
-        assertEquals("me", client.get("$BASE/me").bodyAsText())
-
-        scenarios.reset()
-        assertEquals(HttpStatusCode.Unauthorized, client.get("$BASE/me").status)
     }
 }

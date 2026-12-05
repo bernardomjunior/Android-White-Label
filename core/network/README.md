@@ -92,7 +92,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
     "body": { "id": "1", "name": "Jane" },
     "delayMillis": 300
   },
-  "scenario": { "name": null, "requiredState": null, "newState": null },
   "failure": null,
   "enabled": true
 }
@@ -108,7 +107,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 | `response.headers` | no | Response headers. |
 | `response.body` | no | Inline JSON value or string. |
 | `response.delayMillis` | no | Simulated latency (also applied before a simulated failure). |
-| `scenario` | no | Stateful sequences. Every scenario starts in state `Started`. A mock with `requiredState` matches only in that state; after it answers, `newState` becomes the state. `name` is required when a state is set. |
 | `failure` | no | `timeout` (`Failure.Timeout`), `no-connection` (`Failure.Generic`), `malformed-response` (`Failure.Serialization` for typed calls). |
 | `enabled` | no | `false` skips the file. Default `true`. |
 
@@ -118,7 +116,7 @@ Unknown keys are rejected, so typos are reported. Without a `Content-Type` respo
 
 1. All files are loaded and validated once (on the first request) and cached.
 2. A request matches when method, URL and every declared query param match. Request headers and bodies are not matched.
-3. If several mocks match, the most specific wins (an exact URL > a template; more constraints beat fewer). A tie goes to the first file path in alphabetical order, and a warning names the ignored files. The result never depends on the order the files are listed in (scenarios are the only thing that changes an answer between identical calls).
+3. If several mocks match, the most specific wins (an exact URL > a template; more query params beat fewer). A tie goes to the first file path in alphabetical order, and a warning names the ignored files. The result never depends on the order the files are listed in, and identical calls always get the same answer.
 4. If none match, the engine answers with a default error and logs it: the call returns `Failure.Http` with status `501` and this `body`:
    ```json
    { "error": "mock_not_available", "message": "Mock not available: no mock file matches GET https://api.example.com/x. Add a .json file for this request under mocks/." }
@@ -136,7 +134,7 @@ core/network/
   src/mockDisabled/               Stub mockNetworkEngineModule (compiled in every other build)
   src/android/, src/jvm/          OkHttp engine binding (internal expect/actual platformEngineModule)
   src/test/                       commonTest: tests (run on JVM and the Android host)
-core/network-mock/                Mock engine: parser, matcher, scenarios, createMockEngine(). Never depends on :core:network.
+core/network-mock/                Mock engine: parser, matcher, createMockEngine(). Never depends on :core:network.
 sample/dnd/mocks/                 This project's mock JSON files (packaged only when USE_MOCK_NETWORK=true)
 ```
 

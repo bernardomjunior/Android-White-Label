@@ -38,7 +38,7 @@ fun createMockEngine(
         override suspend fun read(path: String): String = readFile(path)
     }
     val repository = MockRepository(source, MockParser(), logger, strict)
-    return MockEngineFactory(repository, ScenarioStateStore(), logger).create()
+    return MockEngineFactory(repository, logger).create()
 }
 
 /** Simulated `no-connection` failure. Mapped to `NetworkResult.Failure.Generic`. */
@@ -47,7 +47,6 @@ internal class MockNoConnectionException(message: String) : IllegalStateExceptio
 /** Builds the Ktor [MockEngine] that answers every call from [MockRepository]. */
 internal class MockEngineFactory(
     private val repository: MockRepository,
-    private val scenarios: ScenarioStateStore,
     private val logger: AppLogger,
 ) {
 
@@ -57,21 +56,12 @@ internal class MockEngineFactory(
         val snapshot = request.toSnapshot()
         val mocks = repository.mocks()
 
-        val mock = scenarios.withStates { states ->
-            when (val match = MockMatcher.match(snapshot, mocks, states::current)) {
-                is MockMatch.Found -> match.mock.also { found ->
-                    if (match.tied.isNotEmpty()) {
-                        val ignored = match.tied.joinToString { it.path }
-                        logger.warn(TAG, "Several mocks match $snapshot equally: using ${found.path}, ignoring $ignored")
-                    }
-                    val scenario = found.definition.scenario
-                    val name = scenario?.name
-                    val newState = scenario?.newState
-                    if (name != null && newState != null) states.move(name, newState)
-                }
-                MockMatch.NotFound -> null
-            }
-        } ?: return respondMockNotAvailable(request)
+        val match = MockMatcher.match(snapshot, mocks) as? MockMatch.Found ?: return respondMockNotAvailable(request)
+        val mock = match.mock
+        if (match.tied.isNotEmpty()) {
+            val ignored = match.tied.joinToString { it.path }
+            logger.warn(TAG, "Several mocks match $snapshot equally: using ${mock.path}, ignoring $ignored")
+        }
         logger.debug(TAG, "$snapshot answered by ${mock.path}")
 
         val response = mock.definition.response

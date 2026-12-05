@@ -16,7 +16,6 @@ internal data class MockDefinition(
     val url: String,
     val queryParams: Map<String, String> = emptyMap(),
     val response: MockResponse? = null,
-    val scenario: MockScenario? = null,
     val failure: MockFailure? = null,
     val enabled: Boolean = true,
 )
@@ -27,14 +26,6 @@ internal data class MockResponse(
     val headers: Map<String, String> = emptyMap(),
     val body: JsonElement? = null,
     val delayMillis: Long = 0,
-)
-
-/** Stateful sequences. All scenarios start in [ScenarioStateStore.STARTED]. */
-@Serializable
-internal data class MockScenario(
-    val name: String? = null,
-    val requiredState: String? = null,
-    val newState: String? = null,
 )
 
 /** A whole URL segment written as `{name}`. */

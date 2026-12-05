@@ -47,12 +47,6 @@ internal class MockParser(
             if (response.statusCode !in 100..599) add("\"response.statusCode\" must be between 100 and 599")
             if (response.delayMillis < 0) add("\"response.delayMillis\" must not be negative")
         }
-        val scenario = definition.scenario
-        if (scenario != null && scenario.name.isNullOrBlank() &&
-            (scenario.requiredState != null || scenario.newState != null)
-        ) {
-            add("\"scenario.name\" is required when a scenario state is set")
-        }
     }
 
     private fun isFullUrl(url: String): Boolean =

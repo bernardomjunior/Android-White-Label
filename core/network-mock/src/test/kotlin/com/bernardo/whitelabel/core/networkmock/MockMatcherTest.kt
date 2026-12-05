@@ -22,8 +22,8 @@ class MockMatcherTest {
         queryParams = query,
     )
 
-    private fun match(request: MockRequestSnapshot, vararg mocks: LoadedMock, state: String = ScenarioStateStore.STARTED) =
-        MockMatcher.match(request, mocks.toList()) { state }
+    private fun match(request: MockRequestSnapshot, vararg mocks: LoadedMock) =
+        MockMatcher.match(request, mocks.toList())
 
     private fun assertFound(expected: LoadedMock, result: MockMatch) {
         assertEquals(expected, assertIs<MockMatch.Found>(result).mock)
@@ -97,14 +97,5 @@ class MockMatcherTest {
         val disabled = mock("off.json", mockJson(extra = """"enabled": false"""))
 
         assertIs<MockMatch.NotFound>(match(request(), disabled))
-    }
-
-    @Test
-    fun requiredScenarioStateIsChecked() {
-        val first = mock("first.json", mockJson(response = """{ "statusCode": 401 }""", extra = """"scenario": { "name": "login", "newState": "authed" }"""))
-        val second = mock("second.json", mockJson(extra = """"scenario": { "name": "login", "requiredState": "authed" }"""))
-
-        assertFound(first, match(request(), first, second, state = ScenarioStateStore.STARTED))
-        assertFound(second, match(request(), first, second, state = "authed"))
     }
 }

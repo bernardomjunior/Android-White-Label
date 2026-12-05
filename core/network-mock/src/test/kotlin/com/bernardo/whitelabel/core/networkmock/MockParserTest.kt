@@ -36,7 +36,6 @@ class MockParserTest {
                 "body": { "id": "1", "name": "Jane" },
                 "delayMillis": 300
               },
-              "scenario": { "name": null, "requiredState": null, "newState": null },
               "failure": null,
               "enabled": true
             }
@@ -98,6 +97,7 @@ class MockParserTest {
         assertTrue(parseError(mockJson(extra = """"name": "a"""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"request": { "method": "GET" }""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
+        assertTrue(parseError(mockJson(extra = """"scenario": { "name": "login" }""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "template"""")).contains("not a valid mock"))
         listOf(""""headers": {}""", """"headersMatch": "exact"""", """"body": {}""", """"bodyMatch": "none"""").forEach {
             assertTrue(parseError(mockJson(extraRequest = it)).contains("not a valid mock"), it)
@@ -117,11 +117,6 @@ class MockParserTest {
             parseError("""{ "method": "GET", "url": "$BASE/a" }""")
                 .contains("\"response\" is required"),
         )
-    }
-
-    @Test
-    fun scenarioStatesNeedAName() {
-        assertTrue(parseError(mockJson(extra = """"scenario": { "newState": "done" }""")).contains("scenario.name"))
     }
 
     @Test
