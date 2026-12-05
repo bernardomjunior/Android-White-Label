@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Get user - not found",
   "description": "Any user id other than 1 does not exist (template match is less specific than the exact /users/1 mock)",
   "request": {

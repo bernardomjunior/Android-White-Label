@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List rules - success",
   "description": "A subset of the SRD rules list (the real list has 137 entries, top-level and nested together).",
   "request": { "method": "GET", "url": "/rules" },

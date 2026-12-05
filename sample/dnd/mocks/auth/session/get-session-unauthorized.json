@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Get session - first call unauthorized",
   "description": "Scenario: the first call returns 401, then the scenario moves to Refreshed",
   "request": {

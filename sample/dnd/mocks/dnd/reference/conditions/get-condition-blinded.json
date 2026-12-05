@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Condition detail - blinded",
   "description": "Real API payload (captured 2026-12-01): each effect is a '- ' bullet.",
   "request": { "method": "GET", "url": "/conditions/blinded" },

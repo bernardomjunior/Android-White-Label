@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List backgrounds - success",
   "description": "The SRD has one background. Real payload shape (captured 2026-12-01).",
   "request": { "method": "GET", "url": "/backgrounds" },

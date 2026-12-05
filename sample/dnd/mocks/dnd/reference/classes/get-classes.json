@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List classes - success",
   "description": "A subset of the SRD class list.",
   "request": { "method": "GET", "url": "/classes" },

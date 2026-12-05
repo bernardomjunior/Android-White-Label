@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List equipment - success",
   "description": "A subset of the SRD equipment list.",
   "request": { "method": "GET", "url": "/equipment" },

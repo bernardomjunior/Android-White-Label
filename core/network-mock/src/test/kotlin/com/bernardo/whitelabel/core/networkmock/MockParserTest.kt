@@ -25,7 +25,6 @@ class MockParserTest {
         val mock = parseOk(
             """
             {
-              "schemaVersion": 1,
               "name": "Get user - success",
               "description": "Returns a user by id",
               "request": {
@@ -96,7 +95,7 @@ class MockParserTest {
     @Test
     fun aFailureMockDoesNotNeedAResponse() {
         val definition = parseOk(
-            """{ "schemaVersion": 1, "name": "slow", "request": { "method": "GET", "url": "/slow" }, "failure": "timeout" }""",
+            """{ "name": "slow", "request": { "method": "GET", "url": "/slow" }, "failure": "timeout" }""",
         ).definition
 
         assertEquals(MockFailure.TIMEOUT, definition.failure)
@@ -120,16 +119,9 @@ class MockParserTest {
     }
 
     @Test
-    fun rejectsMissingOrUnknownSchemaVersion() {
-        assertTrue(parseError("""{ "name": "x" }""").contains("missing \"schemaVersion\""))
-        assertTrue(parseError(mockJson().replace("\"schemaVersion\": 1", "\"schemaVersion\": 2")).contains("unsupported schemaVersion 2"))
-        assertTrue(parseError(mockJson().replace("\"schemaVersion\": 1", "\"schemaVersion\": \"1\"")).contains("invalid \"schemaVersion\""))
-    }
-
-    @Test
     fun rejectsMissingRequiredFieldsAndUnknownKeys() {
-        assertTrue(parseError("""{ "schemaVersion": 1, "request": { "method": "GET", "url": "/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
-        assertTrue(parseError("""{ "schemaVersion": 1, "name": "a", "request": { "method": "GET" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError("""{ "request": { "method": "GET", "url": "/a" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
+        assertTrue(parseError("""{ "name": "a", "request": { "method": "GET" }, "response": { "statusCode": 200 } }""").contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "glob"""")).contains("not a valid mock"))
     }
@@ -141,7 +133,7 @@ class MockParserTest {
         assertTrue(parseError(mockJson(response = """{ "statusCode": 42 }""")).contains("statusCode"))
         assertTrue(parseError(mockJson(response = """{ "statusCode": 200, "delayMillis": -1 }""")).contains("delayMillis"))
         assertTrue(
-            parseError("""{ "schemaVersion": 1, "name": "a", "request": { "method": "GET", "url": "/a" } }""")
+            parseError("""{ "name": "a", "request": { "method": "GET", "url": "/a" } }""")
                 .contains("\"response\" is required"),
         )
     }

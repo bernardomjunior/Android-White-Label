@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List active users - success",
   "description": "Nested four folders deep; the payload lives in a *.body.json file",
   "request": {

@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Rule detail - not found",
   "description": "Any rule without its own mock answers 404 (Traps shows the error state).",
   "request": { "method": "GET", "url": "/rules/{index}", "urlMatch": "template" },

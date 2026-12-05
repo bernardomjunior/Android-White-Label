@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Monster detail - goblin",
   "description": "Real API payload (captured 2026-11-30). Fractional challenge rating (0.25), a subtype and armor made of equipment.",
   "request": {

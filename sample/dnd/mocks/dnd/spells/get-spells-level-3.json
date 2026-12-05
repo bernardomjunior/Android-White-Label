@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List spells - level 3",
   "description": "Filtered list. Wins over the unfiltered list because it has more constraints.",
   "request": {

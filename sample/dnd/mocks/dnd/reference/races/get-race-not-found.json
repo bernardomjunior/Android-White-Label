@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Race detail - not found",
   "description": "Any race without its own mock answers 404.",
   "request": { "method": "GET", "url": "/races/{index}", "urlMatch": "template" },

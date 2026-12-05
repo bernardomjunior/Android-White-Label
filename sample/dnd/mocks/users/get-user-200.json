@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Get user - success",
   "description": "Returns user 1",
   "request": {

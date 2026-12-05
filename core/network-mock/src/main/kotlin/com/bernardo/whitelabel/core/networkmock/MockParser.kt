@@ -5,7 +5,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.intOrNull
 
 /** Parses and validates one mock file. Errors are returned as readable reasons, never thrown. */
 internal class MockParser(
@@ -19,13 +18,6 @@ internal class MockParser(
             return failure("is not valid JSON: ${exception.message}")
         }
         if (root !is JsonObject) return failure("must be a JSON object")
-
-        val versionElement = root["schemaVersion"] ?: return failure("is missing \"schemaVersion\"")
-        val version = (versionElement as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
-            ?: return failure("has an invalid \"schemaVersion\": $versionElement")
-        if (version !in SUPPORTED_VERSIONS) {
-            return failure("uses unsupported schemaVersion $version (supported: ${SUPPORTED_VERSIONS.joinToString()})")
-        }
 
         val definition = try {
             json.decodeFromJsonElement(MockDefinition.serializer(), root)
@@ -95,8 +87,6 @@ internal class MockParser(
     private fun failure(reason: String): DataResult<Nothing, String> = DataResult.Failure("Mock file $reason")
 
     companion object {
-        val SUPPORTED_VERSIONS = setOf(1)
-
         /** HTTP verbs a mock may use. Same list as the network contract; this module does not depend on it. */
         val HTTP_METHODS = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
     }

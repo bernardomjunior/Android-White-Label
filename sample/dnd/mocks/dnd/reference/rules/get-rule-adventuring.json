@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Rule detail - adventuring",
   "description": "Real API payload (captured 2026-12-01): a top-level rule has no text, only children.",
   "request": { "method": "GET", "url": "/rules/adventuring" },

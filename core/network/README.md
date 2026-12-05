@@ -78,11 +78,10 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 - Large payloads go in a `*.body.json` file next to the mock (or in a subfolder) and are referenced with `response.bodyFile`. They are not parsed as mocks.
 - `mocks/index.json` is reserved for the generated index.
 
-### Mock file format (v1)
+### Mock file format
 
 ```json
 {
-  "schemaVersion": 1,
   "name": "Get user - success",
   "description": "Returns user 1",
   "request": {
@@ -110,7 +109,6 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 
 | Field | Required | Description |
 |---|---|---|
-| `schemaVersion` | yes | Currently `1`. Other versions are rejected. |
 | `name` | yes | Used in logs and errors. |
 | `description` | no | Free text. |
 | `request.method` | yes | HTTP verb. |

@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List monsters - success",
   "description": "A subset of the SRD monster list. Slightly slow so the loading state is visible in mock mode. Also answers name searches (extra query params are ignored).",
   "request": {

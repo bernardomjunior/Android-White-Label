@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Monster detail - not found",
   "description": "Any index without its own mock answers 404 (template is less specific than the exact mocks). Opening 'Unknown Horror' from the list shows the error state.",
   "request": {

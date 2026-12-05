@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Background detail - acolyte",
   "description": "Real API payload (captured 2026-12-01), trimmed to the fields the character builder reads (the API also sends personality traits, ideals, bonds, flaws and the feature).",
   "request": { "method": "GET", "url": "/backgrounds/acolyte" },

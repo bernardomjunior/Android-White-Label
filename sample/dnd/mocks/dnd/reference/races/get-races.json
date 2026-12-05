@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List races - success",
   "description": "A subset of the SRD race list.",
   "request": { "method": "GET", "url": "/races" },

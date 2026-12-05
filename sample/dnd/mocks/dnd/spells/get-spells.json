@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "List spells - success",
   "description": "A subset of the SRD spell list (list entries carry the level). Also answers name searches (extra query params are ignored).",
   "request": {

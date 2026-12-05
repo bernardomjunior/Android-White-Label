@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Get session - after refresh",
   "description": "Scenario: every call after the first 401 succeeds",
   "request": {

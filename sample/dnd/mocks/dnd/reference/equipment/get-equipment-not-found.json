@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Equipment detail - not found",
   "description": "Any item without its own mock answers 404.",
   "request": { "method": "GET", "url": "/equipment/{index}", "urlMatch": "template" },

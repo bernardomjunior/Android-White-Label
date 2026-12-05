@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Monster detail - tarrasque times out",
   "description": "Slow response that ends in a timeout (Failure.Timeout), to exercise the loading and retry states.",
   "request": {

@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Spell detail - fire bolt",
   "description": "Real API payload (captured 2026-12-01). A cantrip (level 0), no material, no higher-level text.",
   "request": {

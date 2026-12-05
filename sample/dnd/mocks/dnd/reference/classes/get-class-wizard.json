@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Class detail - wizard",
   "description": "Real API payload (captured 2026-12-01), trimmed to the fields the app reads (the reference detail and the character builder). The API also sends equipment option sets, multi-classing and level links.",
   "request": { "method": "GET", "url": "/classes/wizard" },

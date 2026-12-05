@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "name": "Race detail - elf",
   "description": "Real API payload (captured 2026-12-01).",
   "request": { "method": "GET", "url": "/races/elf" },

@@ -78,7 +78,7 @@ class MockRepositoryTest {
     @Test
     fun strictModeThrowsWithEveryError() = runTest {
         val repository = repository(
-            mapOf("a.json" to "{", "b.json" to """{ "schemaVersion": 9 }""", "ok.json" to mockJson()),
+            mapOf("a.json" to "{", "b.json" to """{ "name": "incomplete" }""", "ok.json" to mockJson()),
             strict = true,
         )
 

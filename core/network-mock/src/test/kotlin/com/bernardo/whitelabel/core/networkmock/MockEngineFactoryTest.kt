@@ -89,7 +89,7 @@ class MockEngineFactoryTest {
     @Test
     fun simulatedFailures() = runTest {
         fun failing(url: String, type: String) =
-            """{ "schemaVersion": 1, "name": "$type", "request": { "method": "GET", "url": "$url" }, "failure": "$type" }"""
+            """{ "name": "$type", "request": { "method": "GET", "url": "$url" }, "failure": "$type" }"""
 
         val client = clientFor(
             mapOf(

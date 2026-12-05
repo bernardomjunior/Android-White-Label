@@ -41,7 +41,6 @@ internal fun mockJson(
     extra: String = "",
 ): String = """
     {
-      "schemaVersion": 1,
       "name": "$name",
       "request": { "method": "$method", "url": "$url"${if (extraRequest.isBlank()) "" else ", $extraRequest"} },
       "response": $response${if (extra.isBlank()) "" else ", $extra"}
