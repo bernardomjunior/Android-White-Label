@@ -7,18 +7,14 @@ import kotlinx.serialization.json.JsonElement
 /**
  * One mock file. See `core/network/README.md` for the format. A mock is identified by its file path.
  *
- * [method], [url], [headers], [queryParams] and [body] describe the request the mock answers.
+ * [method], [url] and [queryParams] describe the request the mock answers.
  */
 @Serializable
 internal data class MockDefinition(
     val description: String? = null,
     val method: String,
     val url: String,
-    val headers: Map<String, String> = emptyMap(),
-    val headersMatch: HeadersMatch = HeadersMatch.EXACT,
     val queryParams: Map<String, String> = emptyMap(),
-    val body: JsonElement? = null,
-    val bodyMatch: BodyMatch = BodyMatch.NONE,
     val response: MockResponse? = null,
     val scenario: MockScenario? = null,
     val failure: MockFailure? = null,
@@ -49,20 +45,6 @@ internal fun isUrlPlaceholder(segment: String): Boolean = URL_PLACEHOLDER.matche
 /** A URL with at least one `{name}` segment is a template; any other URL is matched exactly. */
 internal val MockDefinition.isUrlTemplate: Boolean
     get() = url.split('/').any(::isUrlPlaceholder)
-
-@Serializable
-internal enum class HeadersMatch {
-    @SerialName("exact") EXACT,
-    @SerialName("regex") REGEX,
-}
-
-@Serializable
-internal enum class BodyMatch {
-    @SerialName("none") NONE,
-    @SerialName("exact") EXACT,
-    @SerialName("json-subset") JSON_SUBSET,
-    @SerialName("regex") REGEX,
-}
 
 @Serializable
 internal enum class MockFailure {

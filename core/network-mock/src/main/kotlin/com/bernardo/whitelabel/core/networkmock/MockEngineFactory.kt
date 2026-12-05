@@ -10,7 +10,6 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
@@ -139,15 +138,9 @@ internal class MockEngineFactory(
 }
 
 /** Converts a Ktor request into the library-independent [MockRequestSnapshot]. */
-internal fun HttpRequestData.toSnapshot(): MockRequestSnapshot {
-    val requestHeaders = headers.entries().associate { (name, values) -> name to values }.toMutableMap()
-    body.contentType?.let { requestHeaders.putIfAbsent(HttpHeaders.ContentType, listOf(it.toString())) }
-
-    return MockRequestSnapshot(
+internal fun HttpRequestData.toSnapshot(): MockRequestSnapshot =
+    MockRequestSnapshot(
         method = method.value,
         url = url.toString().substringBefore('?').substringBefore('#'),
         queryParams = url.parameters.entries().associate { (name, values) -> name to values },
-        headers = requestHeaders,
-        body = (body as? OutgoingContent.ByteArrayContent)?.bytes()?.decodeToString(),
     )
-}

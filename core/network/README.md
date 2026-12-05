@@ -85,11 +85,7 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
   "description": "Returns user 1",
   "method": "GET",
   "url": "https://api.example.com/v1/users/{id}",
-  "headers": { "Authorization": "Bearer .*" },
-  "headersMatch": "regex",
   "queryParams": { "expand": "profile" },
-  "body": null,
-  "bodyMatch": "none",
   "response": {
     "statusCode": 200,
     "headers": { "Content-Type": "application/json" },
@@ -107,11 +103,7 @@ Put a `.json` file anywhere under `sample/dnd/mocks/` (the project's mocks folde
 | `description` | no | Free text. |
 | `method` | yes | HTTP verb of the request to answer. |
 | `url` | yes | Full URL, starting with `http://` or `https://`, without the query string (use `queryParams`). It is matched exactly, unless it has `{name}` segments (`https://api.example.com/users/{id}`): then it is a template and each placeholder stands for exactly one non-empty segment. Braces are only allowed around a whole segment. A path alone is rejected. It must match the project's base URL. |
-| `headers` | no | Headers the request must have (names are case-insensitive). |
-| `headersMatch` | no | `exact` (default) or `regex` for header values. |
 | `queryParams` | no | Query params the request must have. Extra params are ignored. |
-| `body` | no | Expected **request** body (JSON value or string). The answer goes in `response.body`. |
-| `bodyMatch` | no | `none` (default), `exact`, `json-subset`, `regex`. |
 | `response.statusCode` | yes* | Any HTTP status, 100 to 599. *The whole `response` block can be left out when `failure` is set; if `response` is present (for example to add `delayMillis` before a failure), `statusCode` is still required. |
 | `response.headers` | no | Response headers. |
 | `response.body` | no | Inline JSON value or string. |
@@ -125,7 +117,7 @@ Unknown keys are rejected, so typos are reported. Without a `Content-Type` respo
 ### Matching rules
 
 1. All files are loaded and validated once (on the first request) and cached.
-2. A request matches when method, URL and every declared header, query param and body rule match.
+2. A request matches when method, URL and every declared query param match. Request headers and bodies are not matched.
 3. If several mocks match, the most specific wins (an exact URL > a template; more constraints beat fewer). A tie goes to the first file path in alphabetical order, and a warning names the ignored files. The result never depends on the order the files are listed in (scenarios are the only thing that changes an answer between identical calls).
 4. If none match, the engine answers with a default error and logs it: the call returns `Failure.Http` with status `501` and this `body`:
    ```json

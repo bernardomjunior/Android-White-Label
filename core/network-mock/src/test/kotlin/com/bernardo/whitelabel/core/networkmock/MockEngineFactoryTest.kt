@@ -3,15 +3,11 @@ package com.bernardo.whitelabel.core.networkmock
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.contentType
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -119,32 +115,23 @@ class MockEngineFactoryTest {
     }
 
     @Test
-    fun matchesOnQueryHeadersAndJsonBody() = runTest {
+    fun matchesOnMethodAndQueryParams() = runTest {
         val client = clientFor(
             mapOf(
                 "login.json" to mockJson(
                     method = "POST",
                     url = "$BASE/login",
-                    extraRequest = """
-                        "headers": { "X-Client": "app" },
-                        "queryParams": { "v": "2" },
-                        "body": { "user": "jane" },
-                        "bodyMatch": "json-subset"
-                    """.trimIndent(),
+                    extraRequest = """"queryParams": { "v": "2" }""",
                     response = """{ "statusCode": 204 }""",
                 ),
             ),
         )
 
-        suspend fun login(user: String) = client.post("$BASE/login") {
-            header("x-client", "app")
-            parameter("v", "2")
-            contentType(ContentType.Application.Json)
-            setBody("""{"user":"$user"}""")
-        }
+        suspend fun login(version: String) = client.post("$BASE/login") { parameter("v", version) }
 
-        assertEquals(HttpStatusCode.NoContent, login("jane").status)
-        assertEquals(HttpStatusCode.NotImplemented, login("john").status)
+        assertEquals(HttpStatusCode.NoContent, login("2").status)
+        assertEquals(HttpStatusCode.NotImplemented, login("1").status)
+        assertEquals(HttpStatusCode.NotImplemented, client.get("$BASE/login?v=2").status)
     }
 
     @Test

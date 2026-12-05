@@ -29,11 +29,7 @@ class MockParserTest {
               "description": "Returns a user by id",
               "method": "GET",
               "url": "$BASE/users/{id}",
-              "headers": { "Authorization": "Bearer .*" },
-              "headersMatch": "regex",
               "queryParams": { "expand": "profile" },
-              "body": null,
-              "bodyMatch": "none",
               "response": {
                 "statusCode": 200,
                 "headers": { "Content-Type": "application/json" },
@@ -50,7 +46,6 @@ class MockParserTest {
         val definition = mock.definition
         assertEquals("Returns a user by id", definition.description)
         assertTrue(definition.isUrlTemplate)
-        assertEquals(HeadersMatch.REGEX, definition.headersMatch)
         assertEquals(mapOf("expand" to "profile"), definition.queryParams)
         assertEquals(300, definition.response?.delayMillis)
         assertEquals(
@@ -67,8 +62,7 @@ class MockParserTest {
         val definition = parseOk(mockJson()).definition
 
         assertFalse(definition.isUrlTemplate)
-        assertEquals(HeadersMatch.EXACT, definition.headersMatch)
-        assertEquals(BodyMatch.NONE, definition.bodyMatch)
+        assertEquals(emptyMap(), definition.queryParams)
         assertTrue(definition.enabled)
         assertNull(definition.failure)
         assertEquals(0, definition.response?.delayMillis)
@@ -76,14 +70,8 @@ class MockParserTest {
 
     @Test
     fun parsesEnumsWrittenWithDashes() {
-        val definition = parseOk(
-            mockJson(
-                extraRequest = """"body": { "a": 1 }, "bodyMatch": "json-subset"""",
-                extra = """"failure": "malformed-response"""",
-            ),
-        ).definition
+        val definition = parseOk(mockJson(extra = """"failure": "malformed-response"""")).definition
 
-        assertEquals(BodyMatch.JSON_SUBSET, definition.bodyMatch)
         assertEquals(MockFailure.MALFORMED_RESPONSE, definition.failure)
     }
 
@@ -111,6 +99,9 @@ class MockParserTest {
         assertTrue(parseError(mockJson(extra = """"request": { "method": "GET" }""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extra = """"statuscode": 200""")).contains("not a valid mock"))
         assertTrue(parseError(mockJson(extraRequest = """"urlMatch": "template"""")).contains("not a valid mock"))
+        listOf(""""headers": {}""", """"headersMatch": "exact"""", """"body": {}""", """"bodyMatch": "none"""").forEach {
+            assertTrue(parseError(mockJson(extraRequest = it)).contains("not a valid mock"), it)
+        }
     }
 
     @Test
@@ -126,19 +117,6 @@ class MockParserTest {
             parseError("""{ "method": "GET", "url": "$BASE/a" }""")
                 .contains("\"response\" is required"),
         )
-    }
-
-    @Test
-    fun rejectsInvalidRegexes() {
-        assertTrue(
-            parseError(mockJson(extraRequest = """"headers": { "X-Id": "[" }, "headersMatch": "regex"""")).contains("X-Id"),
-        )
-        assertTrue(parseError(mockJson(extraRequest = """"body": { "a": 1 }, "bodyMatch": "regex"""")).contains("regex string"))
-    }
-
-    @Test
-    fun bodyMatchNeedsABody() {
-        assertTrue(parseError(mockJson(extraRequest = """"bodyMatch": "exact"""")).contains("needs \"body\""))
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.bernardo.whitelabel.core.common.result.DataResult
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 
 /** Parses and validates one mock file. Errors are returned as readable reasons, never thrown. */
 internal class MockParser(
@@ -43,25 +42,11 @@ internal class MockParser(
         if (definition.url.split('/').any { segment -> segment.any { it == '{' || it == '}' } && !isUrlPlaceholder(segment) }) {
             add("\"url\" may only use braces for a whole segment, such as /{id}")
         }
-        if (definition.headersMatch == HeadersMatch.REGEX) {
-            definition.headers.filterValues { !isValidRegex(it) }.keys.forEach {
-                add("\"headers.$it\" is not a valid regex")
-            }
-        }
-        if (definition.bodyMatch != BodyMatch.NONE && definition.body == null) {
-            add("\"bodyMatch\" needs \"body\"")
-        }
-        if (definition.bodyMatch == BodyMatch.REGEX) {
-            val pattern = (definition.body as? JsonPrimitive)?.takeIf { it.isString }?.content
-            if (pattern == null || !isValidRegex(pattern)) add("\"body\" must be a valid regex string")
-        }
-
         if (definition.failure == null && response == null) add("\"response\" is required unless \"failure\" is set")
         if (response != null) {
             if (response.statusCode !in 100..599) add("\"response.statusCode\" must be between 100 and 599")
             if (response.delayMillis < 0) add("\"response.delayMillis\" must not be negative")
         }
-
         val scenario = definition.scenario
         if (scenario != null && scenario.name.isNullOrBlank() &&
             (scenario.requiredState != null || scenario.newState != null)
@@ -72,8 +57,6 @@ internal class MockParser(
 
     private fun isFullUrl(url: String): Boolean =
         listOf("http://", "https://").any { url.startsWith(it, ignoreCase = true) }
-
-    private fun isValidRegex(pattern: String): Boolean = runCatching { Regex(pattern) }.isSuccess
 
     private fun failure(reason: String): DataResult<Nothing, String> = DataResult.Failure("Mock file $reason")
 

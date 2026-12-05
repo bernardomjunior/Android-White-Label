@@ -1,18 +1,11 @@
 package com.bernardo.whitelabel.core.networkmock
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-
 /** The parts of an outgoing request that mocks can match on. Independent from Ktor. */
 internal data class MockRequestSnapshot(
     val method: String,
     /** Full URL without query string or fragment. */
     val url: String,
     val queryParams: Map<String, List<String>> = emptyMap(),
-    val headers: Map<String, List<String>> = emptyMap(),
-    val body: String? = null,
 ) {
     override fun toString(): String = "$method $url"
 }
@@ -25,8 +18,6 @@ internal sealed interface MockMatch {
 
 /** Pure matching: `(request, mocks, scenario states) -> mock`. See the matching rules in `core/network/README.md`. */
 internal object MockMatcher {
-
-    private val json = Json
 
     /**
      * The result never depends on the order of [mocks]: the most specific candidate wins, and a tie
@@ -51,21 +42,16 @@ internal object MockMatcher {
         request: MockRequestSnapshot,
         mock: MockDefinition,
         scenarioState: (String) -> String,
-    ): Boolean {
-        return mock.method.equals(request.method, ignoreCase = true) &&
+    ): Boolean =
+        mock.method.equals(request.method, ignoreCase = true) &&
             urlMatches(request, mock) &&
-            headersMatch(request.headers, mock) &&
             queryMatches(request.queryParams, mock.queryParams) &&
-            bodyMatches(request.body, mock) &&
             scenarioMatches(mock.scenario, scenarioState)
-    }
 
     /** Higher wins: URL kind first (exact > template), then number of constraints. */
     private fun specificity(mock: MockDefinition): Int {
         val urlRank = if (mock.isUrlTemplate) 1 else 2
-        val constraints = mock.headers.size +
-            mock.queryParams.size +
-            (if (mock.bodyMatch != BodyMatch.NONE) 1 else 0) +
+        val constraints = mock.queryParams.size +
             (if (mock.scenario?.requiredState != null) 1 else 0)
         return urlRank * URL_RANK_WEIGHT + constraints
     }
@@ -86,50 +72,12 @@ internal object MockMatcher {
         }
     }
 
-    private fun headersMatch(actual: Map<String, List<String>>, expected: MockDefinition): Boolean =
-        expected.headers.all { (name, expectedValue) ->
-            val values = actual.entries.filter { it.key.equals(name, ignoreCase = true) }.flatMap { it.value }
-            when (expected.headersMatch) {
-                HeadersMatch.EXACT -> expectedValue in values
-                HeadersMatch.REGEX -> Regex(expectedValue).let { regex -> values.any { regex.matches(it) } }
-            }
-        }
-
     private fun queryMatches(actual: Map<String, List<String>>, expected: Map<String, String>): Boolean =
         expected.all { (name, value) -> actual[name].orEmpty().contains(value) }
-
-    private fun bodyMatches(actual: String?, expected: MockDefinition): Boolean {
-        val expectedBody = expected.body
-        return when (expected.bodyMatch) {
-            BodyMatch.NONE -> true
-            BodyMatch.EXACT -> when {
-                actual == null || expectedBody == null -> false
-                expectedBody is JsonPrimitive && expectedBody.isString -> actual == expectedBody.content
-                else -> parseOrNull(actual) == expectedBody
-            }
-            BodyMatch.JSON_SUBSET -> {
-                val parsed = actual?.let(::parseOrNull)
-                parsed != null && expectedBody != null && isSubset(expectedBody, parsed)
-            }
-            BodyMatch.REGEX -> {
-                val pattern = (expectedBody as? JsonPrimitive)?.takeIf { it.isString }?.content
-                actual != null && pattern != null && Regex(pattern).matches(actual)
-            }
-        }
-    }
-
-    /** Every field of [expected] must be present in [actual] with a matching value. Arrays must be equal. */
-    private fun isSubset(expected: JsonElement, actual: JsonElement): Boolean = when (expected) {
-        is JsonObject -> actual is JsonObject &&
-            expected.all { (key, value) -> actual[key]?.let { isSubset(value, it) } ?: false }
-        else -> expected == actual
-    }
 
     private fun scenarioMatches(scenario: MockScenario?, scenarioState: (String) -> String): Boolean {
         val name = scenario?.name ?: return true
         val required = scenario.requiredState ?: return true
         return scenarioState(name) == required
     }
-
-    private fun parseOrNull(text: String): JsonElement? = runCatching { json.parseToJsonElement(text) }.getOrNull()
 }
